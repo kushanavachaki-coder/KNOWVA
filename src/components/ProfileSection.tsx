@@ -328,12 +328,12 @@ export default function ProfileSection({
 
           <div className="space-y-4 text-xs leading-relaxed text-slate-600">
             <p>
-              Your study materials, saved notes, and chat messages are stored in Firebase Firestore and associated with your signed-in account. Your profile details and app preferences are currently saved in this browser's local storage.
+              Your study materials, saved notes, chat messages, profile details, and app preferences are stored in Firebase Firestore and associated with your signed-in account. A small browser cache may be used to help restore your preferences.
             </p>
 
             <div className="p-3.5 bg-sky-50 border border-sky-100 rounded-xl text-[10px] text-sky-700 space-y-1">
               <span className="font-extrabold block uppercase tracking-wider">Where your data is stored</span>
-              <p className="font-medium">Knowva uses Firebase Authentication for sign-in and Cloud Firestore for study materials, notes, and messages. Clearing local preferences below does not delete your cloud data.</p>
+              <p className="font-medium">Knowva uses Firebase Authentication for sign-in and Cloud Firestore for your profile, preferences, study materials, notes, and messages. Clearing the local browser cache below does not delete your Firebase account or cloud data.</p>
             </div>
 
             <div className="space-y-2 pt-2">
@@ -532,7 +532,7 @@ export default function ProfileSection({
                   </div>
                   <div className="space-y-0.5">
                     <span className="text-xs font-bold text-slate-700 block">Data & Privacy Sandbox</span>
-                    <span className="text-[9px] text-slate-400 font-medium block">Local cache files, device persistence bounds</span>
+                    <span className="text-[9px] text-slate-400 font-medium block">Firebase account data and local browser cache</span>
                   </div>
                 </div>
                 <motion.span whileHover={{ x: 3 }} transition={{ type: "spring", stiffness: 400, damping: 20 }}><ChevronRight className="h-4 w-4 text-slate-300 group-hover:text-sky-500 transition-colors" /></motion.span>

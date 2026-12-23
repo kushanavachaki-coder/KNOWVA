@@ -558,7 +558,7 @@ export default function App() {
 
   if (!user.id) {
     return (
-      <div className="min-h-screen bg-[#f8fafc] flex items-center justify-center p-4 font-sans text-center">
+      <div className="knowva-app knowva-auth min-h-screen bg-[#f3f8ff] flex items-center justify-center p-4 font-sans text-center">
         <div className="bg-white border border-slate-100 rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-[0_8px_30px_rgb(0,0,0,0.02)] space-y-6">
           
           {/* Header & Logo */}

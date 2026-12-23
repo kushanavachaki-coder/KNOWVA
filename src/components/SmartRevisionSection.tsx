@@ -384,7 +384,7 @@ export default function SmartRevisionSection({ userId, materials, onBack }: { us
 
   if (step === 'loading') {
     return (
-      <div className="max-w-xl mx-auto p-12 text-center space-y-4 font-sans">
+      <div className="knowva-revision-page max-w-2xl mx-auto p-8 sm:p-12 text-center space-y-4 font-sans">
         <Loader2 className="animate-spin mx-auto text-sky-500 h-10 w-10" />
         <h2 className="text-base font-bold text-slate-800">Building Your Personal Revision Focus</h2>
         <p className="text-xs text-slate-500">Analyzing your study material and recent activity...</p>
@@ -394,7 +394,7 @@ export default function SmartRevisionSection({ userId, materials, onBack }: { us
 
   if (step === 'error') {
     return (
-      <div className="max-w-xl mx-auto p-6 text-center space-y-4 font-sans">
+      <div className="knowva-revision-page max-w-2xl mx-auto p-6 text-center space-y-4 font-sans">
         <AlertCircle className="mx-auto text-red-500 h-12 w-12" />
         <h2 className="text-xl font-bold text-slate-800">Unable to generate revision plan</h2>
         <p className="text-sm text-slate-500">{errorMessage || "An unexpected error occurred."}</p>
@@ -413,7 +413,7 @@ export default function SmartRevisionSection({ userId, materials, onBack }: { us
   if (step === 'focus') {
     const concepts = session?.plan?.concepts || [];
     return (
-      <div className="max-w-xl mx-auto p-6 space-y-6 font-sans">
+      <div className="knowva-revision-page max-w-2xl mx-auto p-5 sm:p-6 space-y-6 font-sans">
         <button onClick={() => setStep('setup')} className="flex items-center gap-1 text-slate-500 font-bold text-xs hover:text-slate-800">
           <ArrowLeft className="h-4 w-4" /> Back to Setup
         </button>

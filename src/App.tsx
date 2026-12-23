@@ -676,7 +676,7 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-[#f8fafc] text-slate-700 flex flex-col antialiased pb-16 md:pb-0 font-sans">
+    <div className="knowva-app min-h-screen bg-[#f3f8ff] text-slate-700 flex flex-col antialiased pb-16 md:pb-0 font-sans">
       
       {/* Custom Clear Dialogue Confirmation Modal */}
       {showClearModal && (
@@ -724,7 +724,7 @@ export default function App() {
       />
 
       {/* Main Study Workspace Area */}
-      <main className="flex-1 flex flex-col w-full max-w-5xl mx-auto px-4 sm:px-6 py-4 sm:py-6 min-h-0">
+      <main className="knowva-workspace flex-1 flex flex-col w-full max-w-5xl mx-auto px-4 sm:px-6 py-4 sm:py-6 min-h-0">
         
         {/* HOME DASHBOARD */}
         {activeTab === 'home' && (

@@ -741,24 +741,24 @@ export default function App() {
 
         {/* ASK INTERACTIVE WORKSPACE */}
         {activeTab === 'ask' && (
-          <div className="flex flex-col gap-4 sm:gap-5 flex-1 min-h-0 max-w-3xl mx-auto w-full">
+          <div id="ask-workspace" className="knowva-ask-page flex flex-col gap-4 sm:gap-5 flex-1 min-h-0 max-w-4xl mx-auto w-full">
             
             {/* Header concept banner */}
-            <div className="flex items-center justify-between gap-4 p-4 bg-white border border-slate-100 rounded-2xl shadow-[0_2px_8px_rgba(0,0,0,0.015)] text-left">
+            <div className="ask-hero-panel relative isolate overflow-hidden flex items-center justify-between gap-4 p-5 sm:p-6 bg-gradient-to-br from-[#1677D2] via-[#258DE5] to-[#55B6F2] border border-sky-300/60 rounded-[26px] shadow-[0_14px_32px_rgba(28,117,190,0.18)] text-left text-white">
               <div className="flex items-center gap-3">
-                <div className="p-1.5 bg-violet-50 text-violet-600 border border-violet-100 rounded-xl">
+                <div className="p-2 bg-white/15 text-white border border-white/20 rounded-xl shadow-inner">
                   <Sparkles className="h-4 w-4" />
                 </div>
                 <div className="space-y-0.5">
-                  <h1 className="text-xs sm:text-sm font-bold text-slate-800 uppercase tracking-widest">STUDY WORKSPACE</h1>
-                  <p className="text-[10px] text-slate-500 font-medium">Your study material. Your questions. Your progress.</p>
+                  <h1 className="text-xs sm:text-sm font-extrabold text-white uppercase tracking-[0.16em]">STUDY WORKSPACE</h1>
+                  <p className="text-[10px] text-sky-50 font-medium">Your study material. Your questions. Your progress.</p>
                 </div>
               </div>
 
               {messages.length > 0 && (
                 <button
                   onClick={handleClearChat}
-                  className="px-3 py-1.5 bg-slate-50 hover:bg-rose-50 hover:text-rose-600 hover:border-rose-200 text-[10px] font-bold rounded-xl text-slate-500 transition-all cursor-pointer border border-slate-200/60"
+                  className="px-3 py-1.5 bg-white/15 hover:bg-rose-500/90 hover:text-white text-[10px] font-bold rounded-xl text-white transition-all cursor-pointer border border-white/25 backdrop-blur-sm"
                 >
                   Clear Dialogue
                 </button>
@@ -787,7 +787,7 @@ export default function App() {
             />
 
             {/* Chat Area */}
-            <div className="flex-1 bg-white border border-slate-100 rounded-2xl flex flex-col min-h-[420px] overflow-hidden shadow-[0_4px_24px_rgba(0,0,0,0.01)]">
+            <div className="ask-chat-panel flex-1 bg-white/90 border border-sky-100 rounded-[26px] flex flex-col min-h-[420px] overflow-hidden shadow-[0_12px_30px_rgba(27,112,181,0.08)]">
               <ChatSection 
                 userId={user.id}
                 materials={materials}

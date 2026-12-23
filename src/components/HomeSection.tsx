@@ -7,7 +7,6 @@ import { calculateStudyStreak } from '../utils/streakCalc';
 import React from 'react';
 import { motion } from 'motion/react';
 import {
-  Sparkles,
   MessageSquare,
   Upload,
   FileEdit,
@@ -81,9 +80,9 @@ export default function HomeSection({
         <div aria-hidden="true" className="pointer-events-none absolute right-8 top-8 h-16 w-16 rounded-full bg-white/10 blur-[1px]" />
         <div className="relative flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <div className="mb-2 flex items-center gap-1.5 text-[10px] font-bold tracking-[0.18em] text-sky-100">
-              <Sparkles className="h-3.5 w-3.5" />
-              KNOWVA • YOUR STUDY SPACE
+            <div className="mb-2 flex items-center gap-1.5 text-[10px] font-extrabold tracking-[0.15em] text-sky-100">
+              <img src="/knowva-mark.svg" alt="" className="h-4 w-4 rounded-md bg-white/90 object-cover" />
+              LEARN. PRACTICE. EXCEL.
             </div>
             <h1 className="text-[23px] leading-[1.15] font-extrabold tracking-[-0.035em]">
               {getGreeting()},<br />

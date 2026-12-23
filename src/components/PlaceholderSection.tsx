@@ -222,7 +222,7 @@ export default function PlaceholderSection({
         initial="hidden"
         animate="visible"
         exit="exit"
-        className="max-w-xl mx-auto px-4 py-4 sm:py-8 space-y-6 pb-24 text-left font-sans"
+        className="knowva-progress-page max-w-3xl mx-auto px-4 py-4 sm:py-7 space-y-6 pb-24 text-left font-sans"
       >
         
         {/* Header */}
@@ -425,7 +425,7 @@ export default function PlaceholderSection({
         initial="hidden"
         animate="visible"
         exit="exit"
-        className="max-w-3xl mx-auto px-4 py-4 sm:py-6 space-y-6 pb-24 text-left font-sans"
+        className="knowva-notes-page max-w-4xl mx-auto px-4 py-4 sm:py-6 space-y-6 pb-24 text-left font-sans"
       >
         
         {/* Header */}

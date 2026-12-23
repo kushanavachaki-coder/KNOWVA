@@ -25,7 +25,7 @@ export default function SmartRevisionSetup({ materials, onBack, onStart }: Smart
   };
 
   return (
-    <motion.div whileHover={{ y: -2, scale: 1.002 }} transition={{ duration: 0.25 }} className="w-full max-w-md mx-auto p-4 space-y-6">
+    <motion.div whileHover={{ y: -2, scale: 1.002 }} transition={{ duration: 0.25 }} className="knowva-revision-page w-full max-w-2xl mx-auto p-4 sm:p-5 space-y-6">
 
       <div className="text-center space-y-2">
         <motion.div

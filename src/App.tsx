@@ -50,11 +50,11 @@ export default function App() {
   // Real user and settings templates for Firebase readiness
   const [user, setUser] = useState<User>({
     id: '',
-    name: 'Kushana Vachaki',
-    email: 'kushanavachaki@gmail.com',
-    studyLevel: 'Medical Student',
-    subjects: ['Human Anatomy', 'Pathology', 'Cellular Physiology'],
-    bio: 'Medical scholar specializing in cardiac pathophysiology and systemic metabolic pathways.',
+    name: 'Student',
+    email: '',
+    studyLevel: 'Student',
+    subjects: [],
+    bio: '',
     createdAt: new Date()
   });
 
@@ -111,11 +111,11 @@ export default function App() {
 
           setUser({
             id: currentUser.uid,
-            name: currentUser.displayName || cachedUser.name || 'Kushana Vachaki',
+            name: currentUser.displayName || cachedUser.name || 'Student',
             email: currentUser.email || cachedUser.email || 'kushanavachaki@gmail.com',
-            studyLevel: cachedUser.studyLevel || 'Medical Student',
-            subjects: cachedUser.subjects || ['Human Anatomy', 'Pathology', 'Cellular Physiology'],
-            bio: cachedUser.bio || 'Medical scholar specializing in cardiac pathophysiology and systemic metabolic pathways.',
+            studyLevel: cachedUser.studyLevel || 'Student',
+            subjects: cachedUser.subjects || [],
+            bio: cachedUser.bio || '',
             createdAt: cachedUser.createdAt ? new Date(cachedUser.createdAt) : new Date()
           });
           setSettings(prev => ({ ...prev, userId: currentUser.uid }));
@@ -568,7 +568,7 @@ export default function App() {
             </div>
             <h2 className="text-xl font-black text-slate-800">Welcome to Knowva</h2>
             <p className="text-xs text-slate-400 font-medium leading-relaxed">
-              Your intelligent syllabus-grounded medical companion.
+              Your intelligent, syllabus-grounded study companion.
             </p>
           </div>
 

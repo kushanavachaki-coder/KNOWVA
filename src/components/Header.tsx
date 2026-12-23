@@ -104,6 +104,33 @@ export default function Header({ activeTab, onTabChange, materialsCount }: Heade
           </div>
         </button>
 
+        {/* Desktop navigation — retains the shared sliding active-tab motion */}
+        <nav className="hidden md:flex items-center gap-1 rounded-2xl border border-sky-100 bg-sky-50/70 p-1.5">
+          {navItems.map((item) => {
+            const IconComponent = item.icon;
+            const isActive = activeTab === item.id;
+            return (
+              <motion.button
+                key={item.id}
+                onClick={() => onTabChange(item.id)}
+                whileHover={{ y: -1 }}
+                whileTap={{ scale: 0.97 }}
+                className={`relative flex items-center gap-2 rounded-xl px-3.5 py-2 text-[11px] font-bold transition-colors ${isActive ? 'text-white' : 'text-slate-500 hover:text-sky-700'}`}
+              >
+                {isActive && (
+                  <motion.span
+                    layoutId="activeTabIndicatorDesktop"
+                    className="absolute inset-0 rounded-xl bg-gradient-to-r from-[#1677D2] via-[#258DE5] to-[#55B6F2] shadow-[0_5px_14px_rgba(22,119,210,0.20)]"
+                    transition={{ type: "spring", stiffness: 380, damping: 28 }}
+                  />
+                )}
+                <IconComponent className="relative z-10 h-3.5 w-3.5" />
+                <span className="relative z-10">{item.label}</span>
+              </motion.button>
+            );
+          })}
+        </nav>
+
         {/* Action icons / Doc count */}
         <div className="flex items-center gap-2">
           {/* Document count pill */}

@@ -34,6 +34,7 @@ export default function SmartRevisionSection({ userId, materials, onBack }: { us
   // Session history storage
   const [completedConcepts, setCompletedConcepts] = useState<any[]>([]);
   const sessionSavedRef = useRef(false);
+  const materialContextRef = useRef("");
 
   useEffect(() => {
     if (step === 'completed' && session && !sessionSavedRef.current) {
@@ -95,6 +96,7 @@ export default function SmartRevisionSection({ userId, materials, onBack }: { us
       }
 
       const data = await response.json();
+      materialContextRef.current = typeof data.materialContext === "string" ? data.materialContext : "";
       if (!data.plan || !data.plan.concepts || data.plan.concepts.length === 0) {
         throw new Error("Received empty revision plan from server.");
       }
@@ -122,7 +124,7 @@ export default function SmartRevisionSection({ userId, materials, onBack }: { us
       const res = await fetchWithTimeout("/api/revision/question", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ concept, materialId: session.materialId })
+        body: JSON.stringify({ concept, materialId: session.materialId, materialContext: materialContextRef.current })
       }, 60000);
       const data = await res.json();
       setCurrentQuestion(data);

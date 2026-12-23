@@ -1705,10 +1705,9 @@ REQUIREMENTS:
       }
 
       const questionText = String(questionResult.question).trim();
-      const questionVoice = await generateVivaTeacherAudio(
-        questionText,
-        "warm, patient school teacher asking a student a question; natural conversational delivery, curious and attentive, gentle pauses, clear and friendly, not announcer-like"
-      );
+      // Return the question immediately; the client requests teacher audio separately
+      // so speech generation does not delay displaying the question.
+      const questionVoice = null;
 
       return res.json({
         success: true,
@@ -1913,10 +1912,8 @@ GRADING CRITERIA:
         transition
       ].filter(Boolean).join(" ");
 
-      const feedbackVoice = await generateVivaTeacherAudio(
-        feedbackVoiceText,
-        "warm, patient teacher giving complete constructive feedback to a student; conversational, empathetic, encouraging, natural pauses and emphasis, clear explanations, never robotic or announcer-like"
-      );
+      // Return evaluation immediately; the client generates/plays narration separately.
+      const feedbackVoice = null;
 
       return res.json({
         success: true,

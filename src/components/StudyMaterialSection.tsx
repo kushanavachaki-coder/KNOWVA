@@ -228,7 +228,7 @@ export default function StudyMaterialSection({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="space-y-0.5">
           <h2 className="text-[10px] font-extrabold uppercase tracking-widest text-sky-700 flex items-center gap-1.5">
-            <span className="w-1.5 h-1.5 bg-sky-500 rounded-full animate-ping"></span>
+            <span className="w-1.5 h-1.5 bg-sky-500 rounded-full"></span>
             ACTIVE STUDY MATERIALS
           </h2>
           <p className="text-[10px] text-slate-500 font-semibold leading-normal">
@@ -261,8 +261,8 @@ export default function StudyMaterialSection({
             }`}
           >
             <motion.span
-              animate={activeMode === 'text' ? { y: [0, -1.5, 0], rotateY: [0, 8, 0] } : { y: 0, rotateY: 0 }}
-              transition={{ duration: 1.8, repeat: activeMode === 'text' ? Infinity : 0, ease: "easeInOut" }}
+              animate={{ y: 0, rotateY: 0 }}
+              transition={{ duration: 0.2 }}
               className={`inline-flex p-1 rounded-md ${activeMode === 'text' ? 'bg-gradient-to-br from-sky-100 via-white to-cyan-100 text-sky-500 shadow-[0_3px_8px_rgba(14,165,233,0.18)]' : 'bg-sky-50 text-sky-500'}`}
             >
               <ClipboardList className="h-3 w-3 drop-shadow-[0_2px_2px_rgba(14,165,233,0.20)]" />

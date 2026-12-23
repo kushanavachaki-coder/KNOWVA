@@ -27,7 +27,9 @@ import {
   deleteDoc, 
   doc, 
   getDocs, 
-  updateDoc 
+  updateDoc,
+  getDoc,
+  setDoc
 } from 'firebase/firestore';
 
 export default function App() {
@@ -253,29 +255,57 @@ export default function App() {
       handleFirestoreError(err, OperationType.LIST, "messages");
     });
 
-    // Sync profiles and preferences from localStorage as standard client-only settings
-    try {
-      const savedUser = localStorage.getItem('knowva_user_v3');
-      if (savedUser) {
-        const parsed = JSON.parse(savedUser);
-        setUser(prev => ({
-          ...parsed,
-          id: prev.id, // Keep authoritative Firebase auth UID
-          createdAt: new Date(parsed.createdAt || Date.now())
-        }));
-      }
+    // Load account profile and preferences from the signed-in user's Firestore document.
+    const loadAccountData = async () => {
+      try {
+        const accountRef = doc(db, "users", user.id);
+        const accountSnap = await getDoc(accountRef);
 
-      const savedSettings = localStorage.getItem('knowva_settings_v3');
-      if (savedSettings) {
-        const parsedSettings = JSON.parse(savedSettings);
-        setSettings(prev => ({
-          ...parsedSettings,
-          userId: prev.userId // Keep authoritative Firebase auth UID
-        }));
+        if (accountSnap.exists()) {
+          const accountData = accountSnap.data();
+          if (accountData.profile) {
+            setUser(prev => ({
+              ...prev,
+              ...accountData.profile,
+              id: user.id,
+              email: auth.currentUser?.email || accountData.profile.email || prev.email,
+              createdAt: accountData.profile.createdAt?.toDate
+                ? accountData.profile.createdAt.toDate()
+                : new Date(accountData.profile.createdAt || prev.createdAt)
+            }));
+          }
+          if (accountData.settings) {
+            setSettings(prev => ({ ...prev, ...accountData.settings, userId: user.id }));
+          }
+        } else {
+          // One-time migration: move existing browser-saved values into the user's account.
+          const cachedUser = localStorage.getItem('knowva_user_v3');
+          const cachedSettings = localStorage.getItem('knowva_settings_v3');
+          const profile = cachedUser ? JSON.parse(cachedUser) : user;
+          const preferences = cachedSettings ? JSON.parse(cachedSettings) : settings;
+          const migratedProfile = {
+            name: profile.name || auth.currentUser?.displayName || user.name,
+            email: auth.currentUser?.email || profile.email || user.email,
+            studyLevel: profile.studyLevel || user.studyLevel,
+            subjects: Array.isArray(profile.subjects) ? profile.subjects : user.subjects,
+            bio: profile.bio || user.bio,
+            createdAt: profile.createdAt ? new Date(profile.createdAt) : user.createdAt
+          };
+          const migratedSettings = { ...preferences, userId: user.id };
+          await setDoc(accountRef, {
+            userId: user.id,
+            profile: migratedProfile,
+            settings: migratedSettings,
+            updatedAt: new Date()
+          });
+          setUser(prev => ({ ...prev, ...migratedProfile, id: user.id }));
+          setSettings(prev => ({ ...prev, ...migratedSettings, userId: user.id }));
+        }
+      } catch (error) {
+        handleFirestoreError(error, OperationType.GET, `users/${user.id}`);
       }
-    } catch (e) {
-      console.error("Error loading offline user profiles:", e);
-    }
+    };
+    void loadAccountData();
 
     return () => {
       unsubscribeDocs();
@@ -374,17 +404,34 @@ export default function App() {
     }
   };
 
-  // Profile preferences
+  // Profile and preferences are stored per authenticated account in Firestore.
   const handleUpdateUser = (updatedUserFields: Partial<User>) => {
-    const updated = { ...user, ...updatedUserFields };
+    const updated = { ...user, ...updatedUserFields, id: user.id };
     setUser(updated);
     localStorage.setItem('knowva_user_v3', JSON.stringify(updated));
+    if (!user.id) return;
+    const { id: _id, ...profile } = updated;
+    void setDoc(doc(db, "users", user.id), {
+      userId: user.id,
+      profile,
+      updatedAt: new Date()
+    }, { merge: true }).catch(error => {
+      handleFirestoreError(error, OperationType.UPDATE, `users/${user.id}`);
+    });
   };
 
   const handleUpdateSettings = (updatedSettingsFields: Partial<UserSettings>) => {
-    const updated = { ...settings, ...updatedSettingsFields };
+    const updated = { ...settings, ...updatedSettingsFields, userId: user.id };
     setSettings(updated);
     localStorage.setItem('knowva_settings_v3', JSON.stringify(updated));
+    if (!user.id) return;
+    void setDoc(doc(db, "users", user.id), {
+      userId: user.id,
+      settings: updated,
+      updatedAt: new Date()
+    }, { merge: true }).catch(error => {
+      handleFirestoreError(error, OperationType.UPDATE, `users/${user.id}`);
+    });
   };
 
   const handleSignOut = async () => {

@@ -1,2 +1,93 @@
 @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
+
+
+/* Knowva visual language — shared across every study workspace */
+:root {
+  color-scheme: light;
+  --knowva-blue: #1677d2;
+  --knowva-sky: #38a8ec;
+  --knowva-ink: #172b46;
+  --knowva-line: #dcecf9;
+  --knowva-shadow: 0 10px 28px rgba(27, 112, 181, 0.075);
+}
+
+html, body, #root {
+  min-height: 100%;
+}
+
+body {
+  background: #f3f8ff;
+}
+
+.knowva-app {
+  background:
+    radial-gradient(ellipse at 8% 0%, rgba(125, 211, 252, 0.13), transparent 34rem),
+    radial-gradient(ellipse at 95% 28%, rgba(191, 219, 254, 0.16), transparent 30rem),
+    #f3f8ff;
+}
+
+#app-header {
+  background: rgba(255, 255, 255, 0.94);
+  border-bottom-color: #dcecf9;
+  box-shadow: 0 4px 18px rgba(30, 116, 184, 0.055);
+}
+
+#mobile-bottom-nav {
+  background: rgba(255, 255, 255, 0.96);
+  border-top-color: #dcecf9;
+  box-shadow: 0 -8px 28px rgba(30, 116, 184, 0.075);
+}
+
+.knowva-workspace {
+  isolation: isolate;
+}
+
+.knowva-workspace > * {
+  animation: knowva-page-enter 360ms cubic-bezier(.2,.75,.25,1) both;
+}
+
+@keyframes knowva-page-enter {
+  from { opacity: 0; transform: translateY(7px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Bring the existing cards onto one premium, softly layered surface. */
+.knowva-workspace [class*="bg-white"][class*="rounded-2xl"],
+.knowva-workspace [class*="bg-white"][class*="rounded-xl"] {
+  border-color: var(--knowva-line);
+  box-shadow: var(--knowva-shadow);
+}
+
+.knowva-workspace [class*="bg-gradient-to-br"][class*="rounded-2xl"],
+.knowva-workspace [class*="bg-gradient-to-r"][class*="rounded-2xl"] {
+  box-shadow: 0 10px 26px rgba(29, 122, 190, 0.085);
+}
+
+.knowva-workspace input:not([type="checkbox"]):not([type="radio"]),
+.knowva-workspace textarea,
+.knowva-workspace select {
+  border-color: #d8e8f6;
+  border-radius: 13px;
+  background-color: #f7fbff;
+  transition: border-color 180ms ease, box-shadow 180ms ease, background-color 180ms ease;
+}
+
+.knowva-workspace input:focus,
+.knowva-workspace textarea:focus,
+.knowva-workspace select:focus {
+  border-color: #65b6ed;
+  background-color: #fff;
+  box-shadow: 0 0 0 3px rgba(56, 168, 236, 0.12);
+  outline: none;
+}
+
+.knowva-workspace button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .knowva-workspace > * {
+    animation: none;
+  }
+}

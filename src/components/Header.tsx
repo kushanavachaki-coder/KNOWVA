@@ -66,13 +66,13 @@ export default function Header({ activeTab, onTabChange, materialsCount }: Heade
             className="relative h-9 w-9 bg-gradient-to-br from-sky-500 via-blue-600 to-cyan-500 text-white rounded-xl flex items-center justify-center shadow-[0_7px_18px_rgba(14,165,233,0.30)] border border-sky-300/70 overflow-hidden"
           >
             <motion.div
-              animate={isMobilePerformanceMode ? { rotate: 0 } : { rotate: 360 }}
-              transition={isMobilePerformanceMode ? { duration: 0.2 } : { duration: 8, repeat: Infinity, ease: "linear" }}
+              animate={{ rotate: 0 }}
+              transition={{ duration: 0.2 }}
               className="absolute -inset-3 rounded-full border border-cyan-200/20"
             />
             <motion.div
-              animate={isMobilePerformanceMode ? { x: 0, y: 0 } : { x: [0, 2, 0], y: [0, -1, 0] }}
-              transition={isMobilePerformanceMode ? { duration: 0.2 } : { duration: 2.4, repeat: Infinity, ease: "easeInOut" }}
+              animate={{ x: 0, y: 0 }}
+              transition={{ duration: 0.2 }}
               className="absolute -right-2 -top-2 h-7 w-7 rounded-full bg-cyan-200/30 blur-md"
             />
             <Sparkles className="relative h-4 w-4 drop-shadow-[0_3px_3px_rgba(255,255,255,0.35)]" />
@@ -88,8 +88,8 @@ export default function Header({ activeTab, onTabChange, materialsCount }: Heade
                 KNOWVA
               </span>
               <motion.span
-                animate={isMobilePerformanceMode ? { scale: 1, opacity: 0.85 } : { scale: [1, 1.25, 1], opacity: [0.7, 1, 0.7] }}
-                transition={isMobilePerformanceMode ? { duration: 0.2 } : { duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
+                animate={{ scale: 1, opacity: 0.9 }}
+                transition={{ duration: 0.2 }}
                 className="w-1.5 h-1.5 bg-cyan-400 rounded-full shadow-[0_0_8px_rgba(34,211,238,0.75)]"
               />
             </motion.div>
@@ -173,15 +173,15 @@ export default function Header({ activeTab, onTabChange, materialsCount }: Heade
                     style={{ transformPerspective: 700 }}
                   >
                     <motion.div
-                      animate={isMobilePerformanceMode ? { x: 0, y: 0 } : { x: [0, 2, 0], y: [0, -1, 0] }}
-                      transition={isMobilePerformanceMode ? { duration: 0.2 } : { duration: 2.2, repeat: Infinity, ease: "easeInOut" }}
+                      animate={{ x: 0, y: 0 }}
+                      transition={{ duration: 0.2 }}
                       className="absolute -right-2 -top-2 h-8 w-8 rounded-full bg-cyan-200/25 blur-lg pointer-events-none"
                     />
                   </motion.div>
                 )}
                 <motion.div
-                  animate={isMobilePerformanceMode ? { y: 0, rotateX: 0 } : (isActive ? { y: [0, -1.5, 0], rotateX: [0, -4, 0] } : { y: 0, rotateX: 0 })}
-                  transition={isMobilePerformanceMode ? { duration: 0.18 } : (isActive ? { duration: 2.2, repeat: Infinity, ease: "easeInOut" } : { duration: 0.2 })}
+                  animate={{ y: 0, rotateX: 0 }}
+                  transition={{ duration: 0.18 }}
                   style={{ transformPerspective: 700 }}
                   className={`relative z-10 transition-colors duration-200 ${
                     isActive ? 'text-white drop-shadow-[0_2px_3px_rgba(255,255,255,0.30)]' : 'text-slate-400 group-hover:text-sky-500'

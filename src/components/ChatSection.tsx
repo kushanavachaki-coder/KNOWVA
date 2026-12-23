@@ -254,7 +254,7 @@ export default function ChatSection({
   };
 
   return (
-    <div id="chat-section-container" className="flex flex-col flex-1 h-full relative bg-slate-50/20 text-left">
+    <div id="chat-section-container" className="knowva-chat flex flex-col flex-1 h-full relative bg-gradient-to-b from-[#f7fbff] to-white text-left">
       
       {/* Top status bar */}
       <motion.div
@@ -275,11 +275,11 @@ export default function ChatSection({
       </motion.div>
 
       {/* Messages View Area */}
-      <div className="flex-1 overflow-y-auto px-4 py-4 space-y-4">
+      <div className="knowva-chat-messages flex-1 overflow-y-auto px-4 py-5 sm:px-6 space-y-5">
         
         {/* EMPTY STATE */}
         {messages.length === 0 && (
-          <div id="chat-empty-state" className="max-w-md mx-auto py-8 text-center space-y-4">
+          <div id="chat-empty-state" className="knowva-chat-empty max-w-md mx-auto py-8 px-3 text-center space-y-4">
             <motion.div
               initial={{ rotateX: -12, rotateY: 10, y: 4, scale: 0.94, opacity: 0 }}
               animate={{ rotateX: 0, rotateY: 0, y: 0, scale: 1, opacity: 1 }}
@@ -318,7 +318,7 @@ export default function ChatSection({
 
         {/* MESSAGES RENDER */}
         {messages.length > 0 && (
-          <div className="max-w-xl mx-auto space-y-4 font-sans">
+          <div className="max-w-xl mx-auto space-y-5 font-sans">
             {messages.map((msg) => (
               <div 
                 key={msg.id} 

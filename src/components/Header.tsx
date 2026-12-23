@@ -105,7 +105,7 @@ export default function Header({ activeTab, onTabChange, materialsCount }: Heade
         </button>
 
         {/* Desktop navigation — retains the shared sliding active-tab motion */}
-        <nav className="hidden md:flex items-center gap-1 rounded-2xl border border-sky-100 bg-sky-50/70 p-1.5">
+        <nav className="hidden items-center gap-1 rounded-2xl border border-sky-100 bg-sky-50/70 p-1.5">
           {navItems.map((item) => {
             const IconComponent = item.icon;
             const isActive = activeTab === item.id;
@@ -174,7 +174,7 @@ export default function Header({ activeTab, onTabChange, materialsCount }: Heade
 
       {/* MOBILE FIXED BOTTOM NAVIGATION BAR */}
       <nav id="mobile-bottom-nav" className="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-slate-100 shadow-[0_-8px_30px_rgba(14,165,233,0.06)] px-2 z-40">
-        <div className="flex justify-around items-center h-14 max-w-lg mx-auto">
+        <div className="flex justify-around items-center h-16 max-w-3xl mx-auto">
           {navItems.map((item) => {
             const IconComponent = item.icon;
             const isActive = activeTab === item.id;
@@ -187,7 +187,7 @@ export default function Header({ activeTab, onTabChange, materialsCount }: Heade
                 whileHover={isMobilePerformanceMode ? undefined : { y: -2, scale: 1.04 }}
                 whileTap={isMobilePerformanceMode ? { scale: 0.98 } : { scale: 0.94 }}
                 transition={{ type: "spring", stiffness: 420, damping: 20 }}
-                className="relative flex flex-col items-center justify-center w-14 h-12 gap-0.5 text-center cursor-pointer focus:outline-none"
+                className="relative flex flex-col items-center justify-center flex-1 max-w-28 h-12 gap-0.5 text-center cursor-pointer focus:outline-none"
                 style={{ minWidth: '44px', minHeight: '44px' }}
               >
                 {isActive && (

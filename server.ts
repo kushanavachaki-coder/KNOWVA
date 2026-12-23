@@ -1107,30 +1107,35 @@ Rules for answering:
       const userId = (req as any).user.uid;
       if (!materialId) return res.status(400).json({ error: "Missing required revision parameters." });
 
-      // Fetch Material Chunks
-      const chunksSnap = await db.collection("chunks").where("documentId", "==", materialId).where("userId", "==", userId).get();
+      // Fetch independent study data concurrently to reduce Firestore wait time.
+      // Keep the existing user/material filters and data selection unchanged.
+      const [chunksSnap, prevSessionsResult, msgsSnap, vivaSnap, notesSnap] = await Promise.all([
+        db.collection("chunks").where("documentId", "==", materialId).where("userId", "==", userId).get(),
+        db.collection("revisionSessions").where("userId", "==", userId).get().catch((e: any) => {
+          console.warn("Could not fetch previous revision sessions:", e);
+          return null;
+        }),
+        db.collection("messages").where("userId", "==", userId).get(),
+        db.collection("vivaResponses").where("userId", "==", userId).get(),
+        db.collection("notes").where("userId", "==", userId).get()
+      ]);
+
       const context = chunksSnap.docs.map((d: any) => d.data().text).join("\n\n").substring(0, 5000);
 
-      // Fetch Previous Completed Revision Sessions for this material safely
+      // Preserve previously covered concepts for this material.
       const previousConcepts: string[] = [];
-      try {
-        const prevSessionsSnap = await db.collection("revisionSessions").where("userId", "==", userId).get();
-        prevSessionsSnap.docs.forEach((d: any) => {
-          const data = d.data();
-          if (data.materialId === materialId && Array.isArray(data.conceptsCovered)) {
-            data.conceptsCovered.forEach((c: any) => {
-              if (c.concept) previousConcepts.push(c.concept);
-            });
-          }
-        });
-      } catch (e) {
-        console.warn("Could not fetch previous revision sessions:", e);
-      }
+      prevSessionsResult?.docs.forEach((d: any) => {
+        const data = d.data();
+        if (data.materialId === materialId && Array.isArray(data.conceptsCovered)) {
+          data.conceptsCovered.forEach((c: any) => {
+            if (c.concept) previousConcepts.push(c.concept);
+          });
+        }
+      });
 
-      // Fetch History
-      const msgs = (await db.collection("messages").where("userId", "==", userId).get()).docs.map((d: any) => d.data());
-      const viva = (await db.collection("vivaResponses").where("userId", "==", userId).get()).docs.map((d: any) => d.data());
-      const notes = (await db.collection("notes").where("userId", "==", userId).get()).docs.map((d: any) => d.data());
+      const msgs = msgsSnap.docs.map((d: any) => d.data());
+      const viva = vivaSnap.docs.map((d: any) => d.data());
+      const notes = notesSnap.docs.map((d: any) => d.data());
 
       const prompt = `Act as an expert academic tutor. Analyze the student's study data to create a ${duration}-minute revision plan for this study material.
 

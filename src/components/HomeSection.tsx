@@ -301,30 +301,6 @@ export default function HomeSection({
         </div>
       </motion.div>
 
-      {/* 6. HISTORICAL ACCOMPLISHMENTS */}
-      <motion.div variants={itemVariants} className="space-y-2">
-        <h3 className="text-[10px] font-extrabold text-slate-400 uppercase tracking-widest px-1">
-          Study Activity
-        </h3>
-
-        <div className="grid grid-cols-3 gap-2">
-          <div className="bg-white border border-slate-100 p-3 rounded-2xl text-center shadow-sm">
-            <span className="text-[20px] font-bold text-slate-800 block leading-none">{questionsAskedCount}</span>
-            <span className="text-[10px] text-slate-400 font-semibold uppercase tracking-wide block mt-1">Queries</span>
-          </div>
-          
-          <div className="bg-white border border-slate-100 p-3 rounded-2xl text-center shadow-sm">
-            <span className="text-[18px] font-black text-slate-800 block leading-none">{notesCreatedCount}</span>
-            <span className="text-[9px] text-slate-400 font-bold uppercase tracking-wider block mt-1">Notes Created</span>
-          </div>
-
-          <div className="bg-white border border-slate-100 p-3 rounded-2xl text-center shadow-sm">
-            <span className="text-[18px] font-black text-slate-800 block leading-none">{materialsUploadedCount}</span>
-            <span className="text-[9px] text-slate-400 font-bold uppercase tracking-wider block mt-1">Materials</span>
-          </div>
-        </div>
-      </motion.div>
-
     </motion.div>
   );
 }

@@ -223,7 +223,7 @@ export default function StudyMaterialSection({
   };
 
   return (
-    <motion.div id="study-material-section" whileHover={{ y: -2, scale: 1.002 }} transition={{ duration: 0.25 }} className="w-full bg-gradient-to-br from-white via-sky-100/55 to-cyan-100/40 border border-sky-200/80 rounded-2xl p-4 shadow-[0_8px_24px_rgba(14,165,233,0.12)] text-left relative overflow-hidden">
+    <motion.div id="study-material-section" whileHover={{ y: -2, scale: 1.002 }} transition={{ duration: 0.25 }} className="knowva-material-panel w-full bg-white border border-sky-200/80 rounded-[25px] p-5 shadow-[0_12px_30px_rgba(27,112,181,0.10)] text-left relative overflow-hidden">
       
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="space-y-0.5">
@@ -296,7 +296,7 @@ export default function StudyMaterialSection({
                 onDragLeave={handleDrag}
                 onDrop={handleDrop}
                 onClick={() => fileInputRef.current?.click()}
-                className={`p-6 border-2 border-dashed rounded-xl text-center cursor-pointer transition-all ${
+                className={`knowva-upload-dropzone p-8 border-2 border-dashed rounded-[20px] text-center cursor-pointer transition-all ${
                   dragActive 
                     ? 'border-sky-500 bg-sky-50/30 text-sky-700' 
                     : 'border-slate-200 hover:border-sky-400 bg-slate-50/50 text-slate-500'

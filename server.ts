@@ -1173,7 +1173,7 @@ Rules for answering:
       });
       
       const plan = robustParseJSON(response.text || "{}");
-      return res.json({ success: true, plan });
+      return res.json({ success: true, plan, materialContext: context });
     } catch (err: any) {
       console.error("Revision plan error:", err);
       return res.status(500).json({ error: "Failed to generate plan." });

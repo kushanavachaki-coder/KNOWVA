@@ -12,7 +12,6 @@ import {
   BarChart2, 
   BookOpen, 
   Bell,
-  Sparkles,
   User as UserIcon,
   Brain
 } from 'lucide-react';

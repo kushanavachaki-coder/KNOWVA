@@ -548,8 +548,8 @@ export default function App() {
   if (authLoading) {
     return (
       <div className="min-h-screen bg-[#f8fafc] flex flex-col items-center justify-center space-y-4 font-sans text-center">
-        <div className="h-12 w-12 bg-gradient-to-tr from-sky-500 to-blue-600 text-white rounded-2xl flex items-center justify-center shadow-lg shadow-sky-500/20 animate-pulse">
-          <Sparkles className="h-6 w-6 text-white" />
+        <div className="h-14 w-14 rounded-2xl overflow-hidden bg-white shadow-lg shadow-sky-500/20 animate-pulse">
+          <img src="/knowva-mark.svg" alt="Knowva logo" className="h-full w-full object-cover" />
         </div>
         <p className="text-xs font-bold text-slate-600">Initializing Knowva Study Workspace...</p>
       </div>
@@ -563,12 +563,12 @@ export default function App() {
           
           {/* Header & Logo */}
           <div className="space-y-2 text-center">
-            <div className="h-12 w-12 bg-gradient-to-tr from-sky-500 to-blue-600 text-white rounded-2xl flex items-center justify-center mx-auto shadow-md shadow-sky-500/10">
-              <Sparkles className="h-6 w-6" />
+            <div className="h-16 w-16 rounded-[20px] overflow-hidden bg-white mx-auto shadow-md shadow-sky-500/10">
+              <img src="/knowva-mark.svg" alt="Knowva logo" className="h-full w-full object-cover" />
             </div>
             <h2 className="text-xl font-black text-slate-800">Welcome to Knowva</h2>
             <p className="text-xs text-slate-400 font-medium leading-relaxed">
-              Your intelligent, syllabus-grounded study companion.
+              Learn with focus. Practice with purpose. Excel with confidence.
             </p>
           </div>
 

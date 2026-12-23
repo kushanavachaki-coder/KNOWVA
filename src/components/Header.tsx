@@ -63,19 +63,9 @@ export default function Header({ activeTab, onTabChange, materialsCount }: Heade
             whileTap={{ scale: 0.94 }}
             transition={{ type: "spring", stiffness: 280, damping: 16 }}
             style={{ transformPerspective: 700 }}
-            className="relative h-9 w-9 bg-gradient-to-br from-sky-500 via-blue-600 to-cyan-500 text-white rounded-xl flex items-center justify-center shadow-[0_7px_18px_rgba(14,165,233,0.30)] border border-sky-300/70 overflow-hidden"
+            className="relative h-10 w-10 rounded-[14px] overflow-hidden bg-white border border-sky-100 shadow-[0_5px_14px_rgba(22,119,210,0.14)]"
           >
-            <motion.div
-              animate={{ rotate: 0 }}
-              transition={{ duration: 0.2 }}
-              className="absolute -inset-3 rounded-full border border-cyan-200/20"
-            />
-            <motion.div
-              animate={{ x: 0, y: 0 }}
-              transition={{ duration: 0.2 }}
-              className="absolute -right-2 -top-2 h-7 w-7 rounded-full bg-cyan-200/30 blur-md"
-            />
-            <Sparkles className="relative h-4 w-4 drop-shadow-[0_3px_3px_rgba(255,255,255,0.35)]" />
+            <img src="/knowva-mark.svg" alt="Knowva logo" className="h-full w-full object-cover" />
           </motion.div>
           <div className="relative">
             <motion.div
@@ -84,13 +74,13 @@ export default function Header({ activeTab, onTabChange, materialsCount }: Heade
               transition={{ delay: 0.12, duration: 0.35 }}
               className="flex items-center gap-1"
             >
-              <span className="text-[15px] font-extrabold tracking-[0.18em] bg-gradient-to-r from-sky-500 via-blue-600 to-cyan-500 bg-clip-text text-transparent drop-shadow-[0_2px_2px_rgba(14,165,233,0.20)]">
-                KNOWVA
+              <span className="text-[17px] font-black tracking-[-0.045em] text-[#123B83]">
+                Knowva
               </span>
               <motion.span
                 animate={{ scale: 1, opacity: 0.9 }}
                 transition={{ duration: 0.2 }}
-                className="w-1.5 h-1.5 bg-cyan-400 rounded-full shadow-[0_0_8px_rgba(34,211,238,0.75)]"
+                className="w-1.5 h-1.5 bg-amber-400 rounded-full shadow-[0_0_8px_rgba(251,191,36,0.65)]"
               />
             </motion.div>
             <motion.span
@@ -99,7 +89,7 @@ export default function Header({ activeTab, onTabChange, materialsCount }: Heade
               transition={{ delay: 0.22, duration: 0.4 }}
               className="text-[8px] text-sky-600 font-extrabold tracking-[0.14em] block leading-none uppercase drop-shadow-[0_1px_2px_rgba(14,165,233,0.14)]"
             >
-              SMARTER STUDY, SIMPLIFIED
+              LEARN. PRACTICE. EXCEL.
             </motion.span>
           </div>
         </button>

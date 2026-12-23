@@ -397,16 +397,6 @@ export default function PlaceholderSection({
               )}
             </motion.div>
 
-            {/* Viva & Recall Accuracy Note */}
-            <div className="p-4 bg-sky-50/50 border border-sky-100 rounded-2xl text-left space-y-1.5 shadow-sm">
-              <div className="flex items-center gap-1.5 text-sky-700 font-bold text-[11px]">
-                <Info className="h-4 w-4 text-sky-500 shrink-0" />
-                <span>Recall & Viva Performance Ratings</span>
-              </div>
-              <p className="text-xs text-slate-600 font-semibold leading-relaxed">
-                Spoken recall accuracy and oral viva comprehension metrics will unlock when spoken drill test sessions are completed. Knowva displays only verified factual progress.
-              </p>
-            </div>
           </>
         )}
 

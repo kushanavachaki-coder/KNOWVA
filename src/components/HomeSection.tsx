@@ -6,24 +6,19 @@
 import { calculateStudyStreak } from '../utils/streakCalc';
 import React from 'react';
 import { motion } from 'motion/react';
-import { 
-  Sparkles, 
-  MessageSquare, 
-  Upload, 
-  FileEdit, 
-  Mic, 
+import {
+  Sparkles,
+  MessageSquare,
+  Upload,
+  FileEdit,
+  Mic,
   Flame,
   ChevronRight,
   BookOpen,
-  TrendingUp,
-  Target,
-  ArrowRight,
-  Award,
-  BookMarked,
-  CheckCircle,
-  HelpCircle,
-  Clock,
-  Brain
+  ArrowUpRight,
+  Brain,
+  Layers,
+  NotebookPen
 } from 'lucide-react';
 import { TabType, StudyMaterial, StudyNote } from '../types';
 
@@ -46,13 +41,10 @@ export default function HomeSection({
   onOpenQuickUpload,
   onOpenQuickNote
 }: HomeSectionProps) {
-  
-  // Calculate genuine stats
   const questionsAskedCount = messages.filter(m => m.sender === 'user').length;
   const notesCreatedCount = savedStudyNotes.length;
   const materialsUploadedCount = materials.length;
-  const studyStreak = calculateStudyStreak(messages, savedStudyNotes, materials); 
-
+  const studyStreak = calculateStudyStreak(messages, savedStudyNotes, materials);
   const latestMaterial = materials.length > 0 ? materials[materials.length - 1] : null;
 
   const getGreeting = () => {
@@ -62,20 +54,13 @@ export default function HomeSection({
     return 'Good evening';
   };
 
-  // Stagger animation setups
   const listVariants = {
     hidden: { opacity: 0 },
-    show: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.04
-      }
-    }
+    show: { opacity: 1, transition: { staggerChildren: 0.055 } }
   };
-
   const itemVariants = {
-    hidden: { opacity: 0, y: 12 },
-    show: { opacity: 1, y: 0, transition: { type: "spring" as const, stiffness: 300, damping: 25 } }
+    hidden: { opacity: 0, y: 16 },
+    show: { opacity: 1, y: 0, transition: { type: 'spring' as const, stiffness: 280, damping: 24 } }
   };
 
   return (
@@ -86,131 +71,191 @@ export default function HomeSection({
       animate="show"
       className="w-full max-w-md mx-auto space-y-5 pb-24 text-left font-sans"
     >
-      {/* Greeting */}
-      <motion.div variants={itemVariants} className="flex items-center justify-between px-1 pt-1">
-        <div className="min-w-0">
-          <span className="text-[10px] font-semibold tracking-[0.14em] text-sky-700 uppercase block mb-1">
-            YOUR STUDY SPACE
-          </span>
-          <h1 className="text-[21px] leading-tight font-bold text-slate-900 tracking-[-0.02em]">
-            {getGreeting()}, <span className="text-blue-600">{userName || 'Scholar'}</span>
-          </h1>
-          <p className="text-[12px] text-slate-500 mt-1">
-            Ready to make progress today?
-          </p>
+      {/* Branded welcome panel */}
+      <motion.section
+        variants={itemVariants}
+        className="relative isolate overflow-hidden rounded-[26px] bg-gradient-to-br from-[#1677D2] via-[#258DE5] to-[#55B6F2] px-5 pb-5 pt-5 text-white shadow-lg shadow-sky-200/60"
+      >
+        <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-14 h-48 w-48 rounded-full border border-white/15" />
+        <div aria-hidden="true" className="pointer-events-none absolute -right-1 -top-5 h-32 w-32 rounded-full border border-white/15" />
+        <div aria-hidden="true" className="pointer-events-none absolute right-8 top-8 h-16 w-16 rounded-full bg-white/10 blur-[1px]" />
+        <div className="relative flex items-start justify-between gap-3">
+          <div className="min-w-0">
+            <div className="mb-2 flex items-center gap-1.5 text-[10px] font-bold tracking-[0.18em] text-sky-100">
+              <Sparkles className="h-3.5 w-3.5" />
+              KNOWVA • YOUR STUDY SPACE
+            </div>
+            <h1 className="text-[23px] leading-[1.15] font-extrabold tracking-[-0.035em]">
+              {getGreeting()},<br />
+              <span className="text-white">{userName || 'Scholar'}.</span>
+            </h1>
+            <p className="mt-2 max-w-[225px] text-[11px] leading-relaxed text-sky-50/90">
+              A little progress today adds up to big results.
+            </p>
+          </div>
+          <motion.div
+            whileHover={{ rotate: [-4, 5, 0], scale: 1.05 }}
+            className="relative mt-1 flex shrink-0 flex-col items-center rounded-2xl border border-white/20 bg-white/15 px-3 py-2.5 backdrop-blur-sm"
+          >
+            <Flame className="mb-1 h-5 w-5 fill-amber-300 text-amber-100" />
+            <span className="text-lg leading-none font-extrabold tabular-nums">{studyStreak}</span>
+            <span className="mt-1 text-[9px] font-semibold text-sky-50">DAY STREAK</span>
+          </motion.div>
         </div>
-        <motion.div
-          whileHover={{ scale: 1.04 }}
-          className="shrink-0 flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-2 text-amber-700"
-        >
-          <Flame className="h-4 w-4 fill-amber-400" />
-          <span className="text-xs font-bold">{studyStreak} days</span>
-        </motion.div>
-      </motion.div>
+        <div className="relative mt-5 grid grid-cols-3 gap-2 border-t border-white/20 pt-3.5">
+          <div>
+            <span className="block text-[19px] leading-none font-extrabold tabular-nums">{materialsUploadedCount}</span>
+            <span className="mt-1 block text-[9px] font-medium text-sky-100">Materials</span>
+          </div>
+          <div className="border-l border-white/20 pl-3">
+            <span className="block text-[19px] leading-none font-extrabold tabular-nums">{questionsAskedCount}</span>
+            <span className="mt-1 block text-[9px] font-medium text-sky-100">Questions</span>
+          </div>
+          <div className="border-l border-white/20 pl-3">
+            <span className="block text-[19px] leading-none font-extrabold tabular-nums">{notesCreatedCount}</span>
+            <span className="mt-1 block text-[9px] font-medium text-sky-100">Study notes</span>
+          </div>
+        </div>
+      </motion.section>
 
-      {/* Compact activity summary */}
-      <motion.div variants={itemVariants} className="rounded-2xl border border-slate-200/80 bg-white px-4 py-3.5 shadow-sm">
-        <div className="flex items-center justify-between mb-3">
-          <h2 className="text-[11px] font-bold tracking-[0.1em] text-slate-500 uppercase">Study overview</h2>
-          <span className="text-[10px] font-medium text-slate-400">Your activity</span>
-        </div>
-        <div className="grid grid-cols-3 divide-x divide-slate-100">
-          <div className="text-center px-1">
-            <span className="block text-xl font-bold text-slate-900 tabular-nums">{materialsUploadedCount}</span>
-            <span className="block text-[10px] font-medium text-slate-500 mt-0.5">Materials</span>
+      {/* Resume studying */}
+      <motion.section variants={itemVariants} className="space-y-2.5">
+        <div className="flex items-end justify-between px-1">
+          <div>
+            <span className="text-[9px] font-bold tracking-[0.16em] text-sky-700 uppercase">Pick up where you left off</span>
+            <h2 className="mt-0.5 text-[16px] font-extrabold tracking-tight text-slate-900">Continue learning</h2>
           </div>
-          <div className="text-center px-1">
-            <span className="block text-xl font-bold text-slate-900 tabular-nums">{questionsAskedCount}</span>
-            <span className="block text-[10px] font-medium text-slate-500 mt-0.5">Questions</span>
-          </div>
-          <div className="text-center px-1">
-            <span className="block text-xl font-bold text-slate-900 tabular-nums">{notesCreatedCount}</span>
-            <span className="block text-[10px] font-medium text-slate-500 mt-0.5">Study notes</span>
-          </div>
-        </div>
-      </motion.div>
-
-      {/* Continue learning */}
-      <motion.div variants={itemVariants} className="space-y-2">
-        <div className="flex items-center justify-between px-1">
-          <h2 className="text-[11px] font-bold tracking-[0.1em] text-slate-500 uppercase">Continue learning</h2>
-          <button onClick={() => onNavigate('ask')} className="text-[11px] font-semibold text-sky-700 flex items-center gap-1">
-            Open library <ChevronRight className="h-3.5 w-3.5" />
+          <button onClick={() => onNavigate('ask')} className="mb-0.5 flex items-center gap-0.5 text-[10px] font-bold text-sky-700">
+            Library <ChevronRight className="h-3.5 w-3.5" />
           </button>
         </div>
         <motion.button
-          whileHover={{ y: -2 }}
-          whileTap={{ scale: 0.99 }}
+          whileHover={{ y: -3, scale: 1.005 }}
+          whileTap={{ scale: 0.985 }}
           onClick={() => onNavigate('ask')}
-          className="w-full flex items-center gap-3 rounded-2xl border border-sky-200 bg-gradient-to-r from-sky-50 to-blue-50/70 p-4 text-left shadow-sm transition-shadow hover:shadow-md"
+          className="group relative w-full overflow-hidden rounded-[23px] border border-sky-200/80 bg-white p-4 text-left shadow-[0_8px_24px_rgba(28,117,190,0.08)] transition-shadow hover:shadow-[0_12px_30px_rgba(28,117,190,0.14)]"
         >
-          <div className="h-11 w-11 shrink-0 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center">
-            <BookOpen className="h-5 w-5" />
+          <div className="absolute inset-y-0 right-0 w-[38%] bg-gradient-to-l from-sky-100/80 to-transparent" />
+          <div className="absolute -right-5 -top-7 h-28 w-28 rounded-full border-[12px] border-sky-100/60" />
+          <div className="relative flex items-center gap-3">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[17px] bg-gradient-to-br from-sky-500 to-blue-600 text-white shadow-md shadow-sky-200">
+              <BookOpen className="h-5 w-5" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <span className="block text-[9px] font-bold tracking-[0.13em] text-sky-700 uppercase">Your latest material</span>
+              <span className="mt-1 block truncate text-[13px] font-extrabold text-slate-900">
+                {latestMaterial ? latestMaterial.name : 'Start with your first material'}
+              </span>
+              <span className="mt-1 block truncate text-[10px] text-slate-500">
+                {latestMaterial
+                  ? `Added ${new Date(latestMaterial.uploadedAt).toLocaleDateString()} · ${latestMaterial.fileSize || 'Pasted text'}`
+                  : 'Bring your notes into Knowva and start learning.'}
+              </span>
+            </div>
+            <div className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sky-600 text-white transition-transform group-hover:translate-x-0.5">
+              <ArrowUpRight className="h-4 w-4" />
+            </div>
           </div>
-          <div className="min-w-0 flex-1">
-            <span className="block text-[10px] font-semibold tracking-wide text-sky-700 uppercase">Current study material</span>
-            <span className="block truncate text-sm font-bold text-slate-900 mt-0.5">
-              {latestMaterial ? latestMaterial.name : "No study material yet"}
-            </span>
-            <span className="block truncate text-[11px] text-slate-500 mt-1">
-              {latestMaterial
-                ? `Added ${new Date(latestMaterial.uploadedAt).toLocaleDateString()} · ${latestMaterial.fileSize || 'Pasted text'}`
-                : "Upload your notes or a PDF to get started."}
-            </span>
-          </div>
-          <ArrowRight className="h-4 w-4 shrink-0 text-sky-700" />
         </motion.button>
-      </motion.div>
+      </motion.section>
 
-      {/* Study tools */}
-      <motion.div variants={itemVariants} className="space-y-2.5">
-        <div className="px-1">
-          <h2 className="text-[11px] font-bold tracking-[0.1em] text-slate-500 uppercase">Study tools</h2>
-          <p className="text-[11px] text-slate-400 mt-1">Choose what you want to work on.</p>
+      {/* Asymmetric tool gallery */}
+      <motion.section variants={itemVariants} className="space-y-3">
+        <div className="flex items-end justify-between px-1">
+          <div>
+            <span className="text-[9px] font-bold tracking-[0.16em] text-sky-700 uppercase">Make your next move</span>
+            <h2 className="mt-0.5 text-[16px] font-extrabold tracking-tight text-slate-900">Your study toolkit</h2>
+          </div>
+          <span className="text-[10px] font-medium text-slate-400">04 tools</span>
         </div>
         <div className="grid grid-cols-2 gap-2.5">
-          {[
-            { title: 'Ask Knowva', description: 'Get answers from your material', icon: MessageSquare, action: () => onNavigate('ask'), tone: 'bg-sky-50 text-sky-700' },
-            { title: 'Add material', description: 'Upload a PDF or study file', icon: Upload, action: onOpenQuickUpload, tone: 'bg-cyan-50 text-cyan-700' },
-            { title: 'Create notes', description: 'Make focused study notes', icon: FileEdit, action: onOpenQuickNote, tone: 'bg-blue-50 text-blue-700' },
-            { title: 'Practice Viva', description: 'Test your understanding aloud', icon: Mic, action: () => onNavigate('viva'), tone: 'bg-indigo-50 text-indigo-700' }
-          ].map((tool) => {
-            const Icon = tool.icon;
-            return (
-              <motion.button
-                key={tool.title}
-                whileHover={{ y: -2 }}
-                whileTap={{ scale: 0.98 }}
-                onClick={tool.action}
-                className="min-h-[112px] rounded-2xl border border-slate-200/90 bg-white p-3.5 text-left shadow-sm transition-all hover:border-sky-200 hover:shadow-md"
-              >
-                <div className={`mb-3 flex h-9 w-9 items-center justify-center rounded-xl ${tool.tone}`}>
-                  <Icon className="h-[18px] w-[18px]" />
-                </div>
-                <span className="block text-[12px] font-bold text-slate-800">{tool.title}</span>
-                <span className="mt-1 block text-[10px] leading-relaxed text-slate-500">{tool.description}</span>
-              </motion.button>
-            );
-          })}
-        </div>
-      </motion.div>
+          <motion.button
+            whileHover={{ y: -3 }}
+            whileTap={{ scale: 0.98 }}
+            onClick={() => onNavigate('ask')}
+            className="group relative col-span-2 flex min-h-[112px] items-center overflow-hidden rounded-[22px] border border-sky-200 bg-gradient-to-r from-sky-50 via-white to-blue-50 p-4 text-left shadow-sm transition-shadow hover:shadow-md"
+          >
+            <div className="absolute -right-4 -top-8 h-36 w-36 rounded-full bg-sky-100/70" />
+            <div className="absolute right-7 top-3 h-24 w-24 rounded-full border border-sky-200/80" />
+            <div className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-[17px] bg-sky-600 text-white shadow-lg shadow-sky-200">
+              <MessageSquare className="h-5 w-5" />
+            </div>
+            <div className="relative ml-3 min-w-0 flex-1">
+              <span className="block text-[9px] font-bold tracking-[0.14em] text-sky-700 uppercase">Your AI study partner</span>
+              <span className="mt-1 block text-[14px] font-extrabold text-slate-900">Ask Knowva</span>
+              <span className="mt-1 block text-[10px] text-slate-500">Understand topics using your own material.</span>
+            </div>
+            <ArrowUpRight className="relative h-4 w-4 shrink-0 text-sky-700 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+          </motion.button>
 
-      {/* Smart Revision as a quiet, single-row shortcut */}
+          <motion.button
+            whileHover={{ y: -3 }}
+            whileTap={{ scale: 0.98 }}
+            onClick={onOpenQuickUpload}
+            className="group min-h-[126px] rounded-[21px] border border-cyan-100 bg-gradient-to-br from-cyan-50 to-white p-3.5 text-left shadow-sm transition-shadow hover:shadow-md"
+          >
+            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-[14px] bg-cyan-500 text-white shadow-md shadow-cyan-100">
+              <Upload className="h-[18px] w-[18px]" />
+            </div>
+            <span className="block text-[12px] font-extrabold text-slate-900">Add material</span>
+            <span className="mt-1 block text-[10px] leading-relaxed text-slate-500">Upload notes and PDFs</span>
+            <ArrowUpRight className="mt-2 h-3.5 w-3.5 text-cyan-700 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          </motion.button>
+
+          <motion.button
+            whileHover={{ y: -3 }}
+            whileTap={{ scale: 0.98 }}
+            onClick={onOpenQuickNote}
+            className="group min-h-[126px] rounded-[21px] border border-blue-100 bg-gradient-to-br from-blue-50 to-white p-3.5 text-left shadow-sm transition-shadow hover:shadow-md"
+          >
+            <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-[14px] bg-blue-600 text-white shadow-md shadow-blue-100">
+              <FileEdit className="h-[18px] w-[18px]" />
+            </div>
+            <span className="block text-[12px] font-extrabold text-slate-900">Create notes</span>
+            <span className="mt-1 block text-[10px] leading-relaxed text-slate-500">Turn concepts into clear notes</span>
+            <ArrowUpRight className="mt-2 h-3.5 w-3.5 text-blue-700 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          </motion.button>
+
+          <motion.button
+            whileHover={{ y: -3 }}
+            whileTap={{ scale: 0.98 }}
+            onClick={() => onNavigate('viva')}
+            className="group col-span-2 flex min-h-[78px] items-center gap-3 rounded-[21px] border border-indigo-100 bg-gradient-to-r from-indigo-50 to-white px-4 py-3 text-left shadow-sm transition-shadow hover:shadow-md"
+          >
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] bg-indigo-600 text-white shadow-md shadow-indigo-100">
+              <Mic className="h-[18px] w-[18px]" />
+            </div>
+            <div className="min-w-0 flex-1">
+              <span className="block text-[12px] font-extrabold text-slate-900">Practice Viva</span>
+              <span className="mt-0.5 block text-[10px] text-slate-500">Challenge your understanding with an AI examiner.</span>
+            </div>
+            <ArrowUpRight className="h-4 w-4 shrink-0 text-indigo-700 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          </motion.button>
+        </div>
+      </motion.section>
+
+      {/* Revision feature strip */}
       <motion.button
         variants={itemVariants}
-        whileHover={{ y: -1 }}
-        whileTap={{ scale: 0.99 }}
+        whileHover={{ y: -2 }}
+        whileTap={{ scale: 0.985 }}
         onClick={() => onNavigate('revision')}
-        className="w-full flex items-center gap-3 rounded-2xl border border-blue-100 bg-blue-50/70 px-4 py-3 text-left transition-colors hover:bg-blue-50"
+        className="group relative w-full overflow-hidden rounded-[22px] border border-blue-200/80 bg-gradient-to-r from-blue-600 to-sky-600 p-4 text-left text-white shadow-md shadow-blue-200/50"
       >
-        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-700">
-          <Brain className="h-[18px] w-[18px]" />
+        <div className="absolute -right-7 -top-10 h-32 w-32 rounded-full border-[14px] border-white/10" />
+        <div className="relative flex items-center gap-3">
+          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[15px] bg-white/15 ring-1 ring-white/20">
+            <Brain className="h-5 w-5" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <span className="block text-[9px] font-bold tracking-[0.14em] text-blue-100 uppercase">Keep knowledge fresh</span>
+            <span className="mt-0.5 block text-[14px] font-extrabold">Smart Revision</span>
+            <span className="mt-0.5 block text-[10px] text-blue-100">Revisit key concepts and strengthen recall.</span>
+          </div>
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-blue-700 transition-transform group-hover:translate-x-0.5">
+            <ChevronRight className="h-4 w-4" />
+          </div>
         </div>
-        <div className="min-w-0 flex-1">
-          <span className="block text-xs font-bold text-slate-800">Smart Revision</span>
-          <span className="block text-[10px] text-slate-500 mt-0.5">Review key concepts from your study material</span>
-        </div>
-        <ArrowRight className="h-4 w-4 shrink-0 text-blue-700" />
       </motion.button>
     </motion.div>
   );

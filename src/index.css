@@ -114,3 +114,256 @@ body {
   box-shadow: 0 0 0 3px rgba(56, 168, 236, 0.12);
   outline: none;
 }
+
+
+/* ── Knowva full-workspace visual system ─────────────────────────────── */
+.knowva-app {
+  background:
+    radial-gradient(ellipse at 8% 0%, rgba(125, 211, 252, .16), transparent 34rem),
+    radial-gradient(ellipse at 95% 28%, rgba(191, 219, 254, .19), transparent 30rem),
+    #f3f8ff;
+}
+
+#app-header {
+  min-height: 62px;
+  padding-top: 10px;
+  padding-bottom: 10px;
+  background: rgba(255,255,255,.94);
+  border-bottom: 1px solid #d8eafa;
+  box-shadow: 0 5px 20px rgba(30,116,184,.07);
+}
+
+#mobile-bottom-nav {
+  border-top: 1px solid #d8eafa;
+  box-shadow: 0 -8px 26px rgba(30,116,184,.09);
+}
+
+.knowva-workspace {
+  width: 100%;
+  max-width: 1120px;
+  padding-top: 22px;
+}
+
+.knowva-workspace > * {
+  animation: knowva-screen-arrive .28s cubic-bezier(.2,.75,.25,1) both;
+}
+
+@keyframes knowva-screen-arrive {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .knowva-workspace > * { animation: none; }
+}
+
+/* Ask — a focused, two-part study workspace */
+.knowva-ask-page { gap: 16px; }
+.ask-hero-panel {
+  min-height: 92px;
+  border-radius: 26px;
+}
+.ask-hero-panel::before {
+  content: "";
+  position: absolute;
+  width: 230px;
+  height: 230px;
+  right: -72px;
+  top: -128px;
+  border: 1px solid rgba(255,255,255,.24);
+  border-radius: 50%;
+  box-shadow: 0 0 0 22px rgba(255,255,255,.045), 0 0 0 48px rgba(255,255,255,.035);
+  pointer-events: none;
+}
+.ask-hero-panel > * { position: relative; z-index: 1; }
+.ask-chat-panel { min-height: 480px; }
+.knowva-chat { background: linear-gradient(180deg,#f7fbff 0%,#fff 34%); }
+.knowva-chat > div:first-child {
+  margin: 12px 14px 0;
+  border-radius: 17px;
+  border: 1px solid #d6eafb;
+  background: linear-gradient(110deg,#fff 0%,#eff8ff 100%);
+  box-shadow: 0 5px 16px rgba(28,117,190,.07);
+}
+.knowva-chat-messages { scroll-behavior: smooth; }
+.knowva-chat-empty {
+  padding: 34px 22px;
+  border: 1px solid #e0effb;
+  border-radius: 25px;
+  background: linear-gradient(145deg,rgba(239,248,255,.88),rgba(255,255,255,.98));
+  box-shadow: 0 12px 28px rgba(28,117,190,.07);
+}
+.knowva-chat-messages .max-w-xl > div > div {
+  border-radius: 21px;
+  box-shadow: 0 7px 18px rgba(26,91,145,.07);
+}
+.knowva-chat-messages .max-w-xl > div > div.bg-sky-500 {
+  background: linear-gradient(135deg,#1677d2,#329fe9);
+  box-shadow: 0 8px 20px rgba(22,119,210,.2);
+}
+.knowva-chat-messages .max-w-xl > div > div.bg-white {
+  border: 1px solid #dcecf9;
+  background: linear-gradient(145deg,#fff,#f8fcff);
+}
+.knowva-chat form { padding: 10px 12px; border-top: 1px solid #e4f0fa; background: rgba(255,255,255,.96); }
+
+/* Upload/material manager */
+#study-material-section {
+  border-radius: 25px;
+  background: linear-gradient(145deg,#fff 0%,#f7fbff 100%);
+  box-shadow: 0 12px 30px rgba(27,112,181,.10);
+}
+#study-material-section::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  background: linear-gradient(90deg,#1677d2,#38a8ec,#67d0e8);
+}
+#study-material-section h2 { color: #176db6; letter-spacing: .15em; }
+.knowva-upload-dropzone {
+  background: linear-gradient(135deg,#f0f8ff,#fff);
+  border-color: #9ccff1;
+}
+.knowva-upload-dropzone:hover { background: #edf7ff; border-color: #3999dc; }
+#study-material-section input,
+#study-material-section textarea {
+  background: #f6fbff;
+  border-color: #d6e8f7;
+  border-radius: 14px;
+}
+
+/* Viva — examiner desk, question stage and feedback */
+.knowva-viva-page { width: 100%; }
+.knowva-viva-page > div[class*="bg-white"],
+.knowva-viva-page > div[class*="bg-gradient"] {
+  border-radius: 24px;
+  border-color: #d8eafa;
+  box-shadow: 0 11px 27px rgba(27,112,181,.085);
+}
+.knowva-viva-page h1 { color: #173553; letter-spacing: -.025em; }
+.knowva-viva-page button[class*="bg-sky-500"],
+.knowva-viva-page button[class*="bg-gradient-to-r"] {
+  background-image: linear-gradient(110deg,#1677d2,#258de5 58%,#55b6f2);
+  border: 1px solid rgba(71,166,226,.65);
+  box-shadow: 0 8px 20px rgba(22,119,210,.17);
+}
+.knowva-viva-page textarea,
+.knowva-viva-page input,
+.knowva-viva-page select {
+  background: #f6fbff;
+  border-color: #d5e8f7;
+  border-radius: 14px;
+}
+
+/* Progress — dashboard metrics and source breakdown */
+#progress-section-container {
+  width: 100%;
+  max-width: 920px;
+}
+#progress-section-container > div:first-child {
+  position: relative;
+  overflow: hidden;
+  padding: 22px 18px;
+  border: 1px solid #d7eafb;
+  border-radius: 26px;
+  background: linear-gradient(125deg,#eaf6ff 0%,#fff 54%,#e9faff 100%);
+  box-shadow: 0 12px 28px rgba(27,112,181,.075);
+}
+#progress-section-container > div:first-child h1 { font-size: 21px; color: #173553; }
+#progress-section-container .grid.grid-cols-2 > div {
+  min-height: 102px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border-radius: 20px;
+  background: linear-gradient(145deg,#fff,#f0f8ff);
+  box-shadow: 0 8px 22px rgba(27,112,181,.075);
+}
+#progress-section-container > div[class*="rounded-2xl"] {
+  border-radius: 25px;
+  border-color: #d8eafa;
+  box-shadow: 0 10px 25px rgba(27,112,181,.075);
+}
+
+/* Notes — library shelves, search and note cards */
+#notes-section-container { width: 100%; max-width: 1000px; }
+#notes-section-container > div:first-child {
+  padding: 21px 18px;
+  border: 1px solid #d8eafa;
+  border-radius: 25px;
+  background: linear-gradient(125deg,#eaf6ff,#fff 55%,#edfbff);
+  box-shadow: 0 10px 26px rgba(27,112,181,.07);
+}
+#notes-section-container > div:first-child h1 { font-size: 21px; color: #173553; }
+#notes-section-container > div[class*="rounded-2xl"] {
+  border-radius: 24px;
+  border-color: #d8eafa;
+  box-shadow: 0 9px 24px rgba(27,112,181,.07);
+}
+#notes-section-container input { min-height: 42px; border-radius: 14px; }
+#notes-section-container .grid > div[class*="rounded-2xl"] {
+  background: linear-gradient(145deg,#f2f9ff,#fff 65%);
+}
+#notes-section-container .grid > div[class*="rounded-2xl"] > div[class*="bg-white"] {
+  border-radius: 16px;
+  border-color: #e0eef9;
+  box-shadow: 0 4px 12px rgba(27,112,181,.045);
+}
+
+/* Smart Revision — cohesive setup, focus, practice and completion cards */
+.knowva-revision-page {
+  width: 100%;
+  max-width: 850px;
+  border-radius: 26px;
+}
+.knowva-revision-page h1 { color: #173553; letter-spacing: -.025em; }
+.knowva-revision-page > div[class*="bg-white"],
+.knowva-revision-page > div[class*="bg-slate-50"] {
+  border-color: #d8eafa;
+  border-radius: 23px;
+  box-shadow: 0 10px 26px rgba(27,112,181,.075);
+}
+.knowva-revision-page textarea,
+.knowva-revision-page input,
+.knowva-revision-page select {
+  background: #f6fbff;
+  border-color: #d5e8f7;
+  border-radius: 14px;
+}
+.knowva-revision-page button[class*="bg-sky-600"],
+.knowva-revision-page button[class*="bg-slate-900"] {
+  background-image: linear-gradient(110deg,#1677d2,#258de5 58%,#55b6f2);
+  border: 1px solid #62b4e8;
+  box-shadow: 0 8px 19px rgba(22,119,210,.16);
+}
+
+/* Profile and settings — account overview and setting panels */
+#profile-section-container { width: 100%; max-width: 820px; }
+#profile-section-container > div {
+  border-color: #d8eafa;
+  border-radius: 24px;
+  box-shadow: 0 10px 26px rgba(27,112,181,.07);
+}
+#profile-section-container input,
+#profile-section-container textarea,
+#profile-section-container select {
+  background: #f6fbff;
+  border-color: #d5e8f7;
+  border-radius: 14px;
+  min-height: 42px;
+}
+#profile-section-container button[class*="bg-gradient-to-r"] {
+  background-image: linear-gradient(110deg,#1677d2,#258de5 58%,#55b6f2);
+}
+#profile-section-container button:hover { transition: background-color .18s ease, border-color .18s ease, transform .18s ease; }
+
+/* Consistent focus and touch feedback */
+.knowva-workspace button { -webkit-tap-highlight-color: transparent; }
+.knowva-workspace button:focus-visible,
+.knowva-workspace input:focus-visible,
+.knowva-workspace textarea:focus-visible,
+.knowva-workspace select:focus-visible {
+  outline: 3px solid rgba(56,168,236,.22);
+  outline-offset: 2px;
+}

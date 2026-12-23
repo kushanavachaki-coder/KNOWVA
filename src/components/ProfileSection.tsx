@@ -382,17 +382,17 @@ export default function ProfileSection({
           </div>
 
           <div className="text-center py-4 space-y-3">
-            <div className="h-12 w-12 bg-gradient-to-tr from-sky-500 to-blue-600 text-white rounded-2xl flex items-center justify-center mx-auto shadow-md">
-              <Sparkles className="h-6 w-6" />
+            <div className="h-16 w-16 rounded-[20px] overflow-hidden bg-white mx-auto shadow-md">
+              <img src="/knowva-mark.svg" alt="Knowva logo" className="h-full w-full object-cover" />
             </div>
             
             <div className="space-y-1">
-              <h4 className="text-sm font-bold text-slate-800">Knowva Companion</h4>
+              <h4 className="text-sm font-bold text-slate-800">Knowva</h4>
               <p className="text-[10px] text-slate-400 font-bold">VERSION 1.2.0 • COMPLETED PRODUCTION MODEL</p>
             </div>
 
             <p className="text-xs text-slate-500 px-2 leading-relaxed">
-              Knowva is a professional AI study companion designed to empower active recall, adaptive viva simulations, and factual workspace questioning.
+              Learn with focus. Practice with purpose. Excel with confidence. Knowva brings your study materials, adaptive viva practice, and smart revision together in one workspace.
             </p>
 
             <div className="flex items-center justify-center gap-1 text-[11px] text-sky-600 font-bold">

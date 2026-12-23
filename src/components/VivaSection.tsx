@@ -647,7 +647,7 @@ export default function VivaSection({
   // Render Setup Screen
   if (step === 'setup') {
     return (
-      <div className="max-w-xl mx-auto px-4 py-4 sm:py-8 space-y-6 pb-24 text-left font-sans">
+      <div className="knowva-viva-page max-w-2xl mx-auto px-4 py-4 sm:py-7 space-y-6 pb-24 text-left font-sans">
         {/* Header */}
         <div className="text-center space-y-2">
           <motion.div
@@ -818,7 +818,7 @@ export default function VivaSection({
   // Render Question Generation State
   if (step === 'generating') {
     return (
-      <div className="max-w-xl mx-auto px-4 py-12 text-center font-sans space-y-4">
+      <div className="knowva-viva-page max-w-2xl mx-auto px-4 py-12 text-center font-sans space-y-4">
         <div className="p-8 bg-white border border-slate-100 rounded-2xl shadow-sm space-y-4 max-w-md mx-auto">
           <div className="inline-flex items-center justify-center p-3 bg-sky-50 text-sky-600 rounded-2xl">
             <Loader2 className="h-6 w-6 animate-spin" />
@@ -852,7 +852,7 @@ export default function VivaSection({
   // Render Error State
   if (step === 'error') {
     return (
-      <div className="max-w-xl mx-auto px-4 py-8 text-center font-sans space-y-4">
+      <div className="knowva-viva-page max-w-2xl mx-auto px-4 py-8 text-center font-sans space-y-4">
         <div className="p-6 bg-white border border-rose-100 rounded-2xl shadow-sm space-y-3 max-w-md mx-auto">
           <div className="inline-flex items-center justify-center p-3 bg-rose-50 text-rose-600 rounded-2xl">
             <AlertCircle className="h-6 w-6" />

@@ -60,7 +60,9 @@ body {
 }
 
 .knowva-workspace [class*="bg-gradient-to-br"][class*="rounded-2xl"],
-.knowva-workspace [class*="bg-gradient-to-r"][class*="rounded-2xl"] {
+.knowva-workspace [class*="bg-gradient-to-r"][class*="rounded-2xl"],
+.knowva-workspace [class*="bg-gradient-to-br"][class*="rounded-xl"],
+.knowva-workspace [class*="bg-gradient-to-r"][class*="rounded-xl"] {
   box-shadow: 0 10px 26px rgba(29, 122, 190, 0.085);
 }
 
@@ -90,4 +92,25 @@ body {
   .knowva-workspace > * {
     animation: none;
   }
+}
+
+
+.knowva-auth > div {
+  border-color: #dcecf9;
+  border-radius: 27px;
+  background: linear-gradient(145deg, #ffffff 0%, #f5fbff 100%);
+  box-shadow: 0 18px 48px rgba(27, 112, 181, 0.11);
+}
+
+.knowva-auth input {
+  border-color: #d8e8f6;
+  border-radius: 13px;
+  background: #f7fbff;
+}
+
+.knowva-auth input:focus {
+  border-color: #65b6ed;
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(56, 168, 236, 0.12);
+  outline: none;
 }

@@ -117,7 +117,7 @@ export default function ProfileSection({
       initial="hidden"
       animate="visible"
       exit="exit"
-      className="w-full max-w-md mx-auto space-y-4 pb-24 text-left"
+      id="profile-section-container" className="knowva-profile-page w-full max-w-2xl mx-auto space-y-5 pb-24 text-left"
     >
       
       {/* 1. EDIT PROFILE VIEW */}

@@ -119,7 +119,21 @@ export default function ProfileSection({
       exit="exit"
       id="profile-section-container" className="knowva-profile-page w-full max-w-2xl mx-auto space-y-5 pb-24 text-left"
     >
-      
+      <div className="knowva-profile-hero relative isolate overflow-hidden rounded-[26px] bg-gradient-to-br from-[#1677D2] via-[#258DE5] to-[#55B6F2] px-5 py-5 text-white shadow-[0_14px_32px_rgba(28,117,190,0.18)]">
+        <div className="pointer-events-none absolute -right-8 -top-12 h-40 w-40 rounded-full border border-white/20 shadow-[0_0_0_20px_rgba(255,255,255,0.04),0_0_0_42px_rgba(255,255,255,0.03)]" />
+        <div className="relative flex items-center gap-3">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[17px] border border-white/25 bg-white/15 text-lg font-black shadow-inner">
+            {user.name ? user.name[0].toUpperCase() : 'S'}
+          </div>
+          <div className="min-w-0 flex-1">
+            <span className="block text-[9px] font-bold tracking-[0.16em] text-sky-100 uppercase">Your Knowva space</span>
+            <h1 className="mt-0.5 truncate text-lg font-extrabold tracking-tight">Account & preferences</h1>
+            <p className="mt-0.5 truncate text-[10px] text-sky-50/90">Manage your learning profile and study experience.</p>
+          </div>
+          <Sparkles className="relative h-5 w-5 shrink-0 text-sky-100" />
+        </div>
+      </div>
+
       {/* 1. EDIT PROFILE VIEW */}
       {currentSubView === 'edit_profile' && (
         <div className="bg-white border border-slate-100 rounded-2xl p-5 space-y-4 shadow-sm">

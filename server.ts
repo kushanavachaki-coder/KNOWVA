@@ -1707,7 +1707,7 @@ REQUIREMENTS:
       const questionText = String(questionResult.question).trim();
       // Return the question immediately; the client requests teacher audio separately
       // so speech generation does not delay displaying the question.
-      const questionVoice = null;
+      const questionVoice: any = null;
 
       return res.json({
         success: true,
@@ -1895,25 +1895,8 @@ GRADING CRITERIA:
       const incorrectPoints = Array.isArray(evalResult.incorrectPoints) ? evalResult.incorrectPoints.map(String) : [];
       const idealAnswer = String(evalResult.idealAnswer || "").trim();
       const importantTerms = Array.isArray(evalResult.importantTerms) ? evalResult.importantTerms.map(String) : [];
-      const transition = performance === "strong"
-        ? "Good. Let’s take that one step further."
-        : performance === "partial"
-          ? "Good start. Let’s explore that a little further."
-          : "That’s okay. Let’s approach it from another angle.";
-
-      const feedbackVoiceText = [
-        `Your score is ${score} out of 100.`,
-        assessment,
-        correctPoints.length ? `What you answered correctly: ${correctPoints.join(". ")}.` : "",
-        missingPoints.length ? `Concepts missed or requiring precision: ${missingPoints.join(". ")}.` : "",
-        incorrectPoints.length ? `Factual misconceptions identified: ${incorrectPoints.join(". ")}.` : "",
-        idealAnswer ? `The model ideal answer is: ${idealAnswer}` : "",
-        importantTerms.length ? `Key terminology: ${importantTerms.join(", ")}.` : "",
-        transition
-      ].filter(Boolean).join(" ");
-
       // Return evaluation immediately; the client generates/plays narration separately.
-      const feedbackVoice = null;
+      const feedbackVoice: any = null;
 
       return res.json({
         success: true,

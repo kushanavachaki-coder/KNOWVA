@@ -367,3 +367,23 @@ body {
   outline: 3px solid rgba(56,168,236,.22);
   outline-offset: 2px;
 }
+
+
+/* Responsive navigation: desktop uses the animated top rail, mobile keeps its bottom dock. */
+@media (min-width: 768px) {
+  #mobile-bottom-nav { display: none; }
+  #app-header { padding-left: max(24px, calc((100vw - 1120px) / 2)); padding-right: max(24px, calc((100vw - 1120px) / 2)); }
+}
+@media (max-width: 767px) {
+  #app-header { min-height: 58px; }
+  .knowva-workspace { padding-left: 14px; padding-right: 14px; padding-top: 16px; }
+  .ask-hero-panel { padding: 17px; }
+  .ask-chat-panel { min-height: 430px; }
+  #progress-section-container > div:first-child,
+  #notes-section-container > div:first-child { padding: 18px 14px; }
+  .knowva-profile-hero { padding: 17px; }
+}
+.knowva-profile-hero {
+  border: 1px solid rgba(255,255,255,.24);
+  box-shadow: 0 14px 32px rgba(28,117,190,.18);
+}

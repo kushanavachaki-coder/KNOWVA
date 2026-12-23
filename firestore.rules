@@ -15,6 +15,15 @@ service cloud.firestore {
       return isAuthenticated() && incomingData.userId == request.auth.uid;
     }
 
+    // User-owned profile and preferences document (users/{auth uid}).
+    match /users/{userId} {
+      allow read: if isAuthenticated() && request.auth.uid == userId;
+      allow create, update: if isAuthenticated()
+        && request.auth.uid == userId
+        && request.resource.data.userId == request.auth.uid;
+      allow delete: if false;
+    }
+
     // 1. Documents collection
     match /documents/{documentId} {
       allow read, delete: if resource == null || isValidOwner(resource.data);

@@ -170,18 +170,12 @@ export default function HomeSection({
         </div>
         <div className="grid grid-cols-2 gap-2.5">
           {[
-            { title: 'Ask Knowva', description: 'Get answers from your material', icon: MessageSquare, action: () => onNavigate('ask'), tone: 'sky' },
-            { title: 'Add material', description: 'Upload a PDF or study file', icon: Upload, action: onOpenQuickUpload, tone: 'cyan' },
-            { title: 'Create notes', description: 'Make focused study notes', icon: FileEdit, action: onOpenQuickNote, tone: 'blue' },
-            { title: 'Practice Viva', description: 'Test your understanding aloud', icon: Mic, action: () => onNavigate('viva'), tone: 'indigo' }
+            { title: 'Ask Knowva', description: 'Get answers from your material', icon: MessageSquare, action: () => onNavigate('ask'), tone: 'bg-sky-50 text-sky-700' },
+            { title: 'Add material', description: 'Upload a PDF or study file', icon: Upload, action: onOpenQuickUpload, tone: 'bg-cyan-50 text-cyan-700' },
+            { title: 'Create notes', description: 'Make focused study notes', icon: FileEdit, action: onOpenQuickNote, tone: 'bg-blue-50 text-blue-700' },
+            { title: 'Practice Viva', description: 'Test your understanding aloud', icon: Mic, action: () => onNavigate('viva'), tone: 'bg-indigo-50 text-indigo-700' }
           ].map((tool) => {
             const Icon = tool.icon;
-            const toneClasses = {
-              sky: 'bg-sky-50 text-sky-700',
-              cyan: 'bg-cyan-50 text-cyan-700',
-              blue: 'bg-blue-50 text-blue-700',
-              indigo: 'bg-indigo-50 text-indigo-700'
-            }[tool.tone];
             return (
               <motion.button
                 key={tool.title}
@@ -190,7 +184,7 @@ export default function HomeSection({
                 onClick={tool.action}
                 className="min-h-[112px] rounded-2xl border border-slate-200/90 bg-white p-3.5 text-left shadow-sm transition-all hover:border-sky-200 hover:shadow-md"
               >
-                <div className={`mb-3 flex h-9 w-9 items-center justify-center rounded-xl ${toneClasses}`}>
+                <div className={`mb-3 flex h-9 w-9 items-center justify-center rounded-xl ${tool.tone}`}>
                   <Icon className="h-[18px] w-[18px]" />
                 </div>
                 <span className="block text-[12px] font-bold text-slate-800">{tool.title}</span>

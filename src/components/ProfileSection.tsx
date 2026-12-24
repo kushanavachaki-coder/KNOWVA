@@ -399,6 +399,12 @@ export default function ProfileSection({
               <Heart className="h-3.5 w-3.5 fill-sky-200 text-sky-500" />
               <span>Dedicated to Student Success</span>
             </div>
+
+            <div className="mx-auto mt-3 max-w-xs rounded-xl border border-sky-100 bg-sky-50/80 px-4 py-3">
+              <p className="text-[9px] font-extrabold uppercase tracking-[0.16em] text-sky-500">A little personal touch</p>
+              <p className="mt-1 text-xs font-bold text-slate-700">Created by Krish Chaki</p>
+              <p className="mt-0.5 text-[10px] text-slate-500">Built with curiosity, for better learning.</p>
+            </div>
           </div>
         </div>
       )}

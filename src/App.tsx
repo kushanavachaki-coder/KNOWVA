@@ -558,11 +558,13 @@ export default function App() {
 
   if (authLoading) {
     return (
-      <div className="min-h-screen bg-[#f8fafc] flex flex-col items-center justify-center space-y-4 font-sans text-center">
-        <div className="h-14 w-14 rounded-2xl overflow-hidden bg-white shadow-lg shadow-sky-500/20 animate-pulse">
+      <div className="min-h-screen bg-[#f3f8ff] flex flex-col items-center justify-center px-6 font-sans text-center">
+        <div className="h-20 w-20 rounded-[26px] overflow-hidden bg-white shadow-lg shadow-sky-500/20 animate-pulse">
           <img src="/knowva-mark.svg" alt="Knowva logo" className="h-full w-full object-cover" />
         </div>
-        <p className="text-xs font-bold text-slate-600">Initializing Knowva Study Workspace...</p>
+        <h1 className="mt-5 text-2xl font-black tracking-tight text-slate-800">Knowva</h1>
+        <p className="mt-1 text-sm font-semibold text-sky-700">Learn. Practice. Excel.</p>
+        <p className="mt-3 text-xs font-medium text-slate-500">Your personal study workspace</p>
       </div>
     );
   }

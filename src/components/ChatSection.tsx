@@ -25,7 +25,7 @@ interface ChatSectionProps {
   materials: StudyMaterial[];
   messages: Message[];
   onSendMessage: (text: string) => void;
-  onSaveStudyNote: (note: StudyNote) => void;
+  onSaveStudyNote: (note: StudyNote) => Promise<void>;
   isAiAnswering: boolean;
 }
 
@@ -40,6 +40,8 @@ export default function ChatSection({
   const [inputText, setInputText] = useState<string>('');
   const [activeCreatorMessage, setActiveCreatorMessage] = useState<Message | null>(null);
   const [compilingNoteId, setCompilingNoteId] = useState<string | null>(null);
+  const [savingStudyNote, setSavingStudyNote] = useState(false);
+  const [saveNoteError, setSaveNoteError] = useState<string | null>(null);
 
   const handleCreateStudyNoteDirect = async (msg: Message) => {
     if (import.meta.env.DEV) {
@@ -212,11 +214,13 @@ export default function ChatSection({
   };
 
   // Save compiled note to Notes library
-  const handleSaveNoteToLibrary = () => {
-    if (!noteTitle.trim()) return;
+  const handleSaveNoteToLibrary = async () => {
+    if (!noteTitle.trim() || savingStudyNote) return;
+    setSavingStudyNote(true);
+    setSaveNoteError(null);
 
     const newNote: StudyNote = {
-      id: Math.random().toString(36).substring(7),
+      id: `note_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`,
       userId: userId,
       title: noteTitle.trim(),
       summary: noteSummary.trim() || "No summary provided.",
@@ -240,8 +244,14 @@ export default function ChatSection({
     if (import.meta.env.DEV) {
       console.log("[DIAGNOSTIC] Save dialog clicked. Initiating onSaveStudyNote call...");
     }
-    onSaveStudyNote(newNote);
-    setActiveCreatorMessage(null);
+    try {
+      await onSaveStudyNote(newNote);
+      setActiveCreatorMessage(null);
+    } catch (error) {
+      setSaveNoteError(error instanceof Error ? error.message : 'The note could not be saved. Please try again.');
+    } finally {
+      setSavingStudyNote(false);
+    }
   };
 
   if (activeCreatorMessage) {
@@ -255,7 +265,7 @@ export default function ChatSection({
           <button type="button" onClick={() => setActiveCreatorMessage(null)} className="shrink-0 rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600">Cancel</button>
         </header>
         <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-6">
-          <div className="mx-auto max-w-2xl space-y-4">
+          <div className="mx-auto max-w-2xl space-y-4">{saveNoteError && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">{saveNoteError}</div>}
             <label className="block space-y-1"><span className="text-xs font-semibold text-slate-600">Note title</span><input value={noteTitle} onChange={e=>setNoteTitle(e.target.value)} className="w-full rounded-xl border border-slate-200 p-3 text-sm" /></label>
             <label className="block space-y-1"><span className="text-xs font-semibold text-slate-600">Summary</span><textarea value={noteSummary} onChange={e=>setNoteSummary(e.target.value)} rows={4} className="w-full rounded-xl border border-slate-200 p-3 text-sm leading-relaxed" /></label>
             <label className="block space-y-1"><span className="text-xs font-semibold text-slate-600">Key concepts (one or comma-separated)</span><textarea value={noteConcepts} onChange={e=>setNoteConcepts(e.target.value)} rows={2} className="w-full rounded-xl border border-slate-200 p-3 text-sm" /></label>
@@ -269,7 +279,7 @@ export default function ChatSection({
         <footer className="border-t border-slate-100 bg-white p-4" style={{paddingBottom:"max(1rem, env(safe-area-inset-bottom))"}}>
           <div className="mx-auto flex max-w-2xl gap-3">
             <button type="button" onClick={()=>setActiveCreatorMessage(null)} className="flex-1 rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-600">Discard</button>
-            <button type="button" onClick={handleSaveNoteToLibrary} disabled={!noteTitle.trim()} className="flex-1 rounded-xl bg-sky-600 px-4 py-3 text-sm font-bold text-white disabled:opacity-40">Save to Notes</button>
+            <button type="button" onClick={handleSaveNoteToLibrary} disabled={!noteTitle.trim() || savingStudyNote} className="flex-1 rounded-xl bg-sky-600 px-4 py-3 text-sm font-bold text-white disabled:opacity-40">{savingStudyNote ? 'Saving…' : 'Save to Notes'}</button>
           </div>
         </footer>
       </section>

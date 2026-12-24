@@ -1,0 +1,21 @@
+{
+  "id": "/",
+  "name": "Knowva — Learn. Practice. Excel.",
+  "short_name": "Knowva",
+  "description": "Your personal study workspace for notes, adaptive viva practice, and smart revision.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait-primary",
+  "background_color": "#f3f8ff",
+  "theme_color": "#f3f8ff",
+  "icons": [
+    {
+      "src": "/knowva-mark.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

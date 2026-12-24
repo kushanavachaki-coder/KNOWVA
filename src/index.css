@@ -475,3 +475,36 @@ body {
     animation: none !important;
   }
 }
+
+
+/* Touch-device smoothness: remove decorative 3D/hover movement that has no
+   functional value on phones, while retaining short screen fade-ins. */
+@media (max-width: 767px) and (hover: none) {
+  .knowva-workspace [style*="transform"],
+  .knowva-workspace [style*="perspective"] {
+    transform: none !important;
+    perspective: none !important;
+  }
+
+  .knowva-workspace *,
+  #mobile-bottom-nav button,
+  #app-header button {
+    scroll-behavior: auto;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+  }
+
+  .knowva-workspace [class*="transition-all"],
+  .knowva-workspace [class*="transition-transform"],
+  .knowva-workspace [class*="transition-shadow"] {
+    transition-duration: 120ms !important;
+  }
+
+  .knowva-workspace [class*="blur-"] {
+    opacity: .55;
+  }
+
+  #mobile-bottom-nav button {
+    transition: color 120ms ease, background-color 120ms ease;
+  }
+}

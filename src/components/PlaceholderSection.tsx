@@ -5,7 +5,7 @@
 
 import { calculateStudyStreak } from '../utils/streakCalc';
 import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion } from 'motion/react';
 import { 
   FileText, 
   Mic, 
@@ -13,7 +13,6 @@ import {
   BookOpen, 
   FileCheck2,
   ArrowRight,
-  X,
   Search,
   Star,
   Target,

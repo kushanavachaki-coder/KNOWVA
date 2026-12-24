@@ -120,6 +120,10 @@ export default function ChatSection({
 
         setNoteTitle(note.title || `Study Notes: ${questionText}`);
         setNoteSummary(note.summary || "");
+        setNoteCentralIdea(note.centralIdea || note.summary || "");
+        setNoteLearningFlow(Array.isArray(note.learningFlow) ? note.learningFlow : []);
+        setNoteConceptMap(note.conceptMap && Array.isArray(note.conceptMap.nodes) ? note.conceptMap : { nodes: [] });
+        setNoteSourceTitle(note.sourceTitle || msg.sources?.[0]?.title || "");
         setNoteConcepts(Array.isArray(note.keyConcepts) ? note.keyConcepts.join(", ") : "");
         setNoteDefinitions(Array.isArray(note.definitions) ? note.definitions.map((d: any) => `${d.term}: ${d.definition}`).join("\n") : "");
         setNoteMechanisms(Array.isArray(note.mechanisms) ? note.mechanisms.join("\n") : "");
@@ -151,6 +155,10 @@ export default function ChatSection({
   // Note creator state
   const [noteTitle, setNoteTitle] = useState<string>('');
   const [noteSummary, setNoteSummary] = useState<string>('');
+  const [noteCentralIdea, setNoteCentralIdea] = useState<string>('');
+  const [noteLearningFlow, setNoteLearningFlow] = useState<string[]>([]);
+  const [noteConceptMap, setNoteConceptMap] = useState<{ nodes: { name: string; role: string; explanation: string; connection: string }[] }>({ nodes: [] });
+  const [noteSourceTitle, setNoteSourceTitle] = useState<string>('');
   const [noteConcepts, setNoteConcepts] = useState<string>('');
   const [noteDefinitions, setNoteDefinitions] = useState<string>('');
   const [noteMechanisms, setNoteMechanisms] = useState<string>('');
@@ -193,6 +201,10 @@ export default function ChatSection({
     setActiveCreatorMessage(msg);
     setNoteTitle(materials.length > 0 ? `Study Notes: ${materials[materials.length - 1].name}` : "Study Notes: Cellular Metabolism");
     setNoteSummary('');
+    setNoteCentralIdea('');
+    setNoteLearningFlow([]);
+    setNoteConceptMap({ nodes: [] });
+    setNoteSourceTitle(materials[materials.length - 1]?.name || '');
     setNoteConcepts('');
     setNoteDefinitions('');
     setNoteMechanisms('');
@@ -224,6 +236,9 @@ export default function ChatSection({
       userId: userId,
       title: noteTitle.trim(),
       summary: noteSummary.trim() || "No summary provided.",
+      centralIdea: noteCentralIdea.trim() || noteSummary.trim(),
+      learningFlow: noteLearningFlow,
+      conceptMap: noteConceptMap,
       keyConcepts: noteConcepts.trim() ? noteConcepts.split(',').map(s => s.trim()) : [],
       definitions: noteDefinitions.trim() ? noteDefinitions.split('\n').map(line => {
         const parts = line.split(':');
@@ -236,7 +251,7 @@ export default function ChatSection({
       examPoints: noteExamPoints.trim() ? noteExamPoints.split('\n').map(s => s.trim()) : [],
       memoryCues: noteMemoryCues.trim() ? [noteMemoryCues.trim()] : [],
       vivaQuestions: noteVivaQuestions.trim() ? [noteVivaQuestions.trim()] : [],
-      sourceTitle: materials.length > 0 ? materials[materials.length - 1].name : "General Knowledge",
+      sourceTitle: noteSourceTitle || (materials.length > 0 ? materials[materials.length - 1].name : "General Knowledge"),
       createdAt: new Date(),
       isFavorite: false
     };
@@ -267,7 +282,13 @@ export default function ChatSection({
         <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-6">
           <div className="mx-auto max-w-2xl space-y-4">{saveNoteError && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">{saveNoteError}</div>}
             <label className="block space-y-1"><span className="text-xs font-semibold text-slate-600">Note title</span><input value={noteTitle} onChange={e=>setNoteTitle(e.target.value)} className="w-full rounded-xl border border-slate-200 p-3 text-sm" /></label>
+            <label className="block space-y-1"><span className="text-xs font-semibold text-slate-600">Central idea</span><textarea value={noteCentralIdea} onChange={e=>setNoteCentralIdea(e.target.value)} rows={2} className="w-full rounded-xl border border-slate-200 p-3 text-sm leading-relaxed" /></label>
             <label className="block space-y-1"><span className="text-xs font-semibold text-slate-600">Summary</span><textarea value={noteSummary} onChange={e=>setNoteSummary(e.target.value)} rows={4} className="w-full rounded-xl border border-slate-200 p-3 text-sm leading-relaxed" /></label>
+            {noteConceptMap.nodes.length > 0 && <section className="space-y-3 rounded-2xl border border-sky-100 bg-sky-50/60 p-3"><div><p className="text-xs font-bold text-sky-700">Concept map · {noteConceptMap.nodes.length} connected concepts</p><p className="mt-1 text-[11px] text-slate-500">Generated from the uploaded document. Review the learning order and concept relationships.</p></div>
+              {noteLearningFlow.length > 0 && <ol className="list-decimal space-y-1 pl-5 text-xs leading-5 text-slate-700">{noteLearningFlow.map((step,index)=><li key={index}>{step}</li>)}</ol>}
+              <div className="space-y-2">{noteConceptMap.nodes.map((node,index)=><div key={index} className="rounded-xl border border-sky-100 bg-white p-3"><p className="text-sm font-bold text-slate-800">{index+1}. {node.name}</p>{node.role && <p className="mt-1 text-[10px] font-semibold uppercase tracking-wide text-sky-600">{node.role}</p>}<p className="mt-1 whitespace-pre-wrap text-xs leading-5 text-slate-700">{node.explanation}</p>{node.connection && <p className="mt-2 border-t border-slate-100 pt-2 text-[11px] leading-5 text-slate-500"><strong>Connection:</strong> {node.connection}</p>}</div>)}</div>
+            </section>}
+
             <label className="block space-y-1"><span className="text-xs font-semibold text-slate-600">Key concepts (one or comma-separated)</span><textarea value={noteConcepts} onChange={e=>setNoteConcepts(e.target.value)} rows={2} className="w-full rounded-xl border border-slate-200 p-3 text-sm" /></label>
             <label className="block space-y-1"><span className="text-xs font-semibold text-slate-600">Important definitions (Term: definition, one per line)</span><textarea value={noteDefinitions} onChange={e=>setNoteDefinitions(e.target.value)} rows={4} className="w-full rounded-xl border border-slate-200 p-3 text-sm" /></label>
             <label className="block space-y-1"><span className="text-xs font-semibold text-slate-600">Processes and mechanisms</span><textarea value={noteMechanisms} onChange={e=>setNoteMechanisms(e.target.value)} rows={4} className="w-full rounded-xl border border-slate-200 p-3 text-sm" /></label>

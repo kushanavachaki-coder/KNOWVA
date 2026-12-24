@@ -943,7 +943,7 @@ Rules for answering:
         "SOURCE METADATA:", safeSources,
         "",
         "Return only valid structured JSON matching the response schema. Every field must remain faithful to the supplied answer."
-      ].join("\\n");
+      ].join("\n");
       let noteContent = "";
       const noteModels = ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-3.8-flash", "gemini-3.6-flash"];
       let lastNoteErr: any = null;

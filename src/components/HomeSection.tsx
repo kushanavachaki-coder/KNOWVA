@@ -4,7 +4,7 @@
  */
 
 import { calculateStudyStreak } from '../utils/streakCalc';
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { motion } from 'motion/react';
 import {
   MessageSquare,
@@ -40,6 +40,15 @@ export default function HomeSection({
   onOpenQuickUpload,
   onOpenQuickNote
 }: HomeSectionProps) {
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 767px)');
+    const update = () => setIsMobile(media.matches);
+    update();
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, []);
   const questionsAskedCount = messages.filter(m => m.sender === 'user').length;
   const notesCreatedCount = savedStudyNotes.length;
   const materialsUploadedCount = materials.length;
@@ -55,11 +64,11 @@ export default function HomeSection({
 
   const listVariants = {
     hidden: { opacity: 0 },
-    show: { opacity: 1, transition: { staggerChildren: 0.055 } }
+    show: { opacity: 1, transition: { staggerChildren: isMobile ? 0.025 : 0.055 } }
   };
   const itemVariants = {
     hidden: { opacity: 0, y: 16 },
-    show: { opacity: 1, y: 0, transition: { type: 'spring' as const, stiffness: 280, damping: 24 } }
+    show: { opacity: 1, y: 0, transition: isMobile ? { duration: 0.14, ease: 'easeOut' as const } : { type: 'spring' as const, stiffness: 280, damping: 24 } }
   };
 
   return (

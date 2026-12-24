@@ -5,8 +5,7 @@
 
 import { fetchWithTimeout } from '../utils/apiTimeout';
 import React, { useState, useRef, useEffect } from 'react';
-import { createPortal } from 'react-dom';
-import { motion, AnimatePresence } from 'motion/react';
+import { motion } from 'motion/react';
 import { 
   Send, 
   BookOpen, 
@@ -43,7 +42,6 @@ export default function ChatSection({
 }: ChatSectionProps) {
   const [inputText, setInputText] = useState<string>('');
   const [activeCreatorMessage, setActiveCreatorMessage] = useState<Message | null>(null);
-  const [showSaveSuccess, setShowSaveSuccess] = useState<boolean>(false);
   const [compilingNoteId, setCompilingNoteId] = useState<string | null>(null);
 
   const handleCreateStudyNoteDirect = async (msg: Message) => {
@@ -246,12 +244,7 @@ export default function ChatSection({
       console.log("[DIAGNOSTIC] Save dialog clicked. Initiating onSaveStudyNote call...");
     }
     onSaveStudyNote(newNote);
-    setShowSaveSuccess(true);
-    
-    setTimeout(() => {
-      setShowSaveSuccess(false);
-      setActiveCreatorMessage(null);
-    }, 1500);
+    setActiveCreatorMessage(null);
   };
 
   if (activeCreatorMessage) {
@@ -451,179 +444,6 @@ export default function ChatSection({
         )}
 
       </div>
-
-      {/* Floating Notes Creator Wizard Drawer */}
-      <AnimatePresence>
-        {activeCreatorMessage && createPortal((
-          <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex justify-end">
-            <motion.div 
-              initial={{ x: '100%' }}
-              animate={{ x: 0 }}
-              exit={{ x: '100%' }}
-              transition={{ type: 'spring', damping: 28, stiffness: 220 }}
-              className="w-full max-w-md bg-white border-l border-slate-100 h-full flex flex-col shadow-2xl overflow-hidden text-left"
-            >
-              
-              {/* Header */}
-              <div className="p-4 bg-slate-50 border-b border-slate-100 flex items-center justify-between">
-                <div>
-                  <h3 className="text-xs font-bold text-slate-800 flex items-center gap-1.5 uppercase tracking-wider">
-                    <FileCheck2 className="h-4 w-4 text-sky-500" />
-                    CREATE STUDY CARD
-                  </h3>
-                  <p className="text-[10px] text-slate-500 mt-0.5 font-medium">Draft custom notes to persist in your Library.</p>
-                </div>
-                <button 
-                  onClick={() => setActiveCreatorMessage(null)}
-                  className="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg cursor-pointer"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              </div>
-
-              {/* Body Form */}
-              <div className="flex-1 overflow-y-auto p-4 space-y-4">
-                
-                {/* Info status */}
-                <div className="p-3.5 bg-slate-50 border border-slate-100 rounded-2xl text-[10px] text-slate-600 flex gap-2 font-medium leading-relaxed">
-                  <Info className="h-4 w-4 text-sky-500 shrink-0 mt-0.5" />
-                  <div>
-                    <span className="font-extrabold block text-slate-800 mb-0.5">Study Draft Sandbox</span>
-                    You can draft and customize your study note card manually, or tap below to populate a completed cellular respiration study model for instant saving!
-                  </div>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={handlePopulateModelDraft}
-                  className="w-full py-2 bg-sky-50 hover:bg-sky-100/80 border border-dashed border-sky-200 rounded-xl text-[10px] font-bold text-sky-600 transition-all cursor-pointer"
-                >
-                  ⚡ Autofill Model Cell Respiration Study Note
-                </button>
-
-                {/* Form fields */}
-                <div className="space-y-3 text-xs">
-                  <div>
-                    <label className="block text-[9px] uppercase font-bold text-slate-400 mb-1">Note Title</label>
-                    <input 
-                      type="text"
-                      value={noteTitle}
-                      onChange={(e) => setNoteTitle(e.target.value)}
-                      className="w-full px-3 py-2 bg-slate-50 border border-slate-200/80 rounded-xl text-xs text-slate-800 font-semibold focus:outline-none focus:border-sky-500 focus:bg-white transition-all"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-[9px] uppercase font-bold text-slate-400 mb-1">Executive Summary</label>
-                    <textarea 
-                      value={noteSummary}
-                      onChange={(e) => setNoteSummary(e.target.value)}
-                      placeholder="High-level synthesis of this topic..."
-                      className="w-full h-16 px-3 py-2 bg-slate-50 border border-slate-200/80 rounded-xl text-xs text-slate-800 font-semibold focus:outline-none focus:border-sky-500 focus:bg-white transition-all resize-none"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-[9px] uppercase font-bold text-slate-400 mb-1">Key Concepts (Comma separated)</label>
-                    <input 
-                      type="text"
-                      value={noteConcepts}
-                      onChange={(e) => setNoteConcepts(e.target.value)}
-                      placeholder="e.g., Glycolysis, Electron Transport Chain"
-                      className="w-full px-3 py-2 bg-slate-50 border border-slate-200/80 rounded-xl text-xs text-slate-800 font-semibold focus:outline-none focus:border-sky-500 focus:bg-white transition-all"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-[9px] uppercase font-bold text-slate-400 mb-1">Important Definitions (Format Term: Definition)</label>
-                    <textarea 
-                      value={noteDefinitions}
-                      onChange={(e) => setNoteDefinitions(e.target.value)}
-                      placeholder="e.g., ATP: Energy currency of cell"
-                      className="w-full h-14 px-3 py-2 bg-slate-50 border border-slate-200/80 rounded-xl text-xs text-slate-800 font-semibold focus:outline-none focus:border-sky-500 focus:bg-white transition-all resize-none"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-[9px] uppercase font-bold text-slate-400 mb-1">Processes & Mechanisms</label>
-                    <textarea 
-                      value={noteMechanisms}
-                      onChange={(e) => setNoteMechanisms(e.target.value)}
-                      placeholder="Detailed process mechanics..."
-                      className="w-full h-14 px-3 py-2 bg-slate-50 border border-slate-200/80 rounded-xl text-xs text-slate-800 font-semibold focus:outline-none focus:border-sky-500 focus:bg-white transition-all resize-none"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-[9px] uppercase font-bold text-slate-400 mb-1">Exam-focused Points (New lines)</label>
-                    <textarea 
-                      value={noteExamPoints}
-                      onChange={(e) => setNoteExamPoints(e.target.value)}
-                      placeholder="Tested core facts..."
-                      className="w-full h-14 px-3 py-2 bg-slate-50 border border-slate-200/80 rounded-xl text-xs text-slate-800 font-semibold focus:outline-none focus:border-sky-500 focus:bg-white transition-all resize-none"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-[9px] uppercase font-bold text-slate-400 mb-1">Memory Cues & Mnemonics</label>
-                    <input 
-                      type="text"
-                      value={noteMemoryCues}
-                      onChange={(e) => setNoteMemoryCues(e.target.value)}
-                      placeholder="Mnemonics or association guides..."
-                      className="w-full px-3 py-2 bg-slate-50 border border-slate-200/80 rounded-xl text-xs text-slate-800 font-semibold focus:outline-none focus:border-sky-500 focus:bg-white transition-all"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-[9px] uppercase font-bold text-slate-400 mb-1">Possible Oral Viva Questions</label>
-                    <textarea 
-                      value={noteVivaQuestions}
-                      onChange={(e) => setNoteVivaQuestions(e.target.value)}
-                      placeholder="What verbal follow-up questions might the examiner ask?"
-                      className="w-full h-14 px-3 py-2 bg-slate-50 border border-slate-200/80 rounded-xl text-xs text-slate-800 font-semibold focus:outline-none focus:border-sky-500 focus:bg-white transition-all resize-none"
-                    />
-                  </div>
-                </div>
-
-              </div>
-
-              {/* Bottom save bar */}
-              <div className="p-4 bg-slate-50 border-t border-slate-100 flex gap-2">
-                <button
-                  onClick={() => setActiveCreatorMessage(null)}
-                  className="flex-1 py-2 text-center text-xs font-bold text-slate-500 hover:text-slate-800 transition-colors bg-white rounded-xl border border-slate-200 cursor-pointer"
-                >
-                  Close
-                </button>
-                <button
-                  onClick={handleSaveNoteToLibrary}
-                  disabled={!noteTitle.trim()}
-                  className={`flex-1 py-2 text-center text-xs font-bold rounded-xl shadow-md transition-all flex items-center justify-center gap-1 cursor-pointer ${
-                    noteTitle.trim() 
-                      ? 'bg-sky-500 hover:bg-sky-600 text-white shadow-sky-500/10' 
-                      : 'bg-slate-100 text-slate-400 cursor-not-allowed border-none'
-                  }`}
-                >
-                  <Check className="h-4 w-4" />
-                  <span>Save to Notes</span>
-                </button>
-              </div>
-
-            </motion.div>
-          </div>
-        ), document.body)}
-      </AnimatePresence>
-
-      {/* Toast */}
-      <AnimatePresence>
-        {showSaveSuccess && (
-          <div className="fixed top-16 left-1/2 -translate-x-1/2 bg-emerald-600 text-white px-4 py-2.5 rounded-xl text-xs font-bold shadow-lg flex items-center gap-1.5 z-50">
-            <Check className="h-4 w-4" />
-            <span>Saved to study card library!</span>
-          </div>
-        )}
-      </AnimatePresence>
 
       {/* Input query form at bottom */}
       <div className="p-3.5 bg-white border-t border-slate-100 pb-5 sticky bottom-0 z-10">

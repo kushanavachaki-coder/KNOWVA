@@ -765,7 +765,7 @@ const requireAuth = async (req: express.Request, res: express.Response, next: ex
       rankedChunks.sort((a, b) => b.similarity - a.similarity);
 
       // Select top 3 chunks
-      const topChunks = rankedChunks.slice(0, 3);
+      const topChunks = rankedChunks.slice(0, 6);
 
       // Log matching scores and Previews
       if (process.env.NODE_ENV !== "production") {
@@ -779,12 +779,13 @@ const requireAuth = async (req: express.Request, res: express.Response, next: ex
       if (topChunks.length > 0) {
         context = "RETRIEVED SYLLABUS/DOCUMENT CONTENT:\n";
         topChunks.forEach((chunk, index) => {
-          const truncatedText = chunk.text.length > 450 ? chunk.text.substring(0, 450) + "..." : chunk.text;
+          const truncatedText = chunk.text.length > 900 ? chunk.text.substring(0, 900) + "..." : chunk.text;
           context += `[Source ${index + 1}]: Document: "${chunk.documentTitle}" (Page ${chunk.pageNumber})\nContent: ${truncatedText}\n\n`;
           sources.push({
             title: chunk.documentTitle,
             page: chunk.pageNumber,
-            excerpt: chunk.text.length > 120 ? chunk.text.substring(0, 120) + "..." : chunk.text
+            excerpt: chunk.text.length > 240 ? chunk.text.substring(0, 240) + "..." : chunk.text,
+            content: chunk.text
           });
         });
       }
@@ -919,30 +920,45 @@ Rules for answering:
 
       const sourceList = Array.isArray(sources) ? sources : [];
       const safeQuestion = String(question).slice(0, 5000);
-      const safeAnswer = String(answer).slice(0, 18000);
-      const safeSources = JSON.stringify(sourceList).slice(0, 5000);
+      const safeAnswer = String(answer).slice(0, 16000);
+      const safePdfContext = sourceList
+        .filter((source: any) => source && typeof source.content === "string" && source.content.trim())
+        .map((source: any, index: number) => {
+          const title = String(source.title || "Uploaded study material");
+          const page = source.page !== undefined && source.page !== null ? " (Page " + source.page + ")" : "";
+          return "[PDF EXTRACT " + (index + 1) + "] " + title + page + "\n" + source.content;
+        })
+        .join("\n\n")
+        .slice(0, 30000);
+      const safeSources = JSON.stringify(sourceList.map((source: any) => ({ title: source?.title, page: source?.page }))).slice(0, 3000);
       const prompt = [
-        "You are Knowva's expert undergraduate revision-note writer.",
+        "You are Knowva, an expert academic note-maker. Create a reliable overview and revision sheet using the uploaded PDF extracts as the primary source.",
         "",
-        "Create a concise, accurate, one-scan revision sheet from the supplied AI answer. Stay strictly within its topic and scope. Treat the answer as the primary content; do not replace it with a generic textbook article or add unsupported facts.",
+        "SOURCE PRIORITY:",
+        "- The PDF EXTRACTS below are the authoritative source. Read them carefully and build the note from their actual content, not from general memory.",
+        "- The AI answer is supporting context only. If it conflicts with the PDF extracts, follow the PDF and do not repeat unsupported claims.",
+        "- Do not add outside facts, examples, organisms, pathways, numbers, definitions or steps that are not supported by the PDF extracts.",
+        "- If no usable PDF extract is supplied, clearly say that the uploaded PDF text was not available and do not pretend the note is PDF-grounded.",
+        "- Preserve the terminology and scope in the PDF. Do not mix in unrelated topics from the wider subject.",
         "",
-        "Rules:",
-        "- Use only facts, terminology, examples, organisms, molecules, pathways, values and relationships supported by the supplied answer.",
-        "- Do not invent details, steps, definitions, mnemonics, citations or PDF page numbers.",
-        "- If the answer is incomplete or not grounded in the uploaded material, say so briefly in the summary and do not pad with unrelated knowledge.",
-        "- Keep content explicitly marked as extra information clearly labelled as optional.",
-        "- Write for an undergraduate student using clear language, short sentences and compact bullets.",
-        "- Expand abbreviations only when their full forms are supplied. Avoid repetition and filler.",
-        "",
-        "Include: a precise title; a 2-3 sentence big-picture summary; 4-8 explanatory key concepts; essential exam-ready definitions; ordered mechanism steps only when a process is described (otherwise an empty array); high-yield exam points; accurate memory cues only when useful (otherwise an empty array); and 3-5 active-recall viva questions answerable from this note.",
+        "THE STUDENT NEEDS A ONE-SCAN OVERVIEW:",
+        "- Give a precise title and a clear big-picture summary of the entire concept covered by the extracts.",
+        "- Organize key concepts in a logical learning order, from foundations to details. Explain how the ideas connect; do not give a disconnected keyword list.",
+        "- Include only definitions and mechanisms that the PDF actually explains.",
+        "- Select the most important exam points and distinctions from the PDF.",
+        "- Add memory cues only when directly supported and genuinely useful; otherwise return an empty array.",
+        "- Write 3-5 short viva questions answerable from the note.",
+        "- Use concise, clear undergraduate-level language. Avoid filler, repetition and generic textbook padding.",
         "",
         "STUDENT QUESTION:", safeQuestion,
         "",
-        "AI ANSWER — PRIMARY CONTENT:", safeAnswer,
+        "PDF EXTRACTS — PRIMARY SOURCE:", safePdfContext || "No full PDF extract text was supplied.",
         "",
-        "SOURCE METADATA:", safeSources,
+        "AI ANSWER — SUPPORTING CONTEXT:", safeAnswer,
         "",
-        "Return only valid structured JSON matching the response schema. Every field must remain faithful to the supplied answer."
+        "SOURCE LABELS:", safeSources,
+        "",
+        "Return only valid structured JSON matching the response schema. Keep every statement faithful to the PDF extracts."
       ].join("\n");
       let noteContent = "";
       const noteModels = ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-3.8-flash", "gemini-3.6-flash"];

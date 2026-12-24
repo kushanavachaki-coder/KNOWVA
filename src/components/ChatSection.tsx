@@ -16,9 +16,6 @@ import {
   Info,
   ArrowRight,
   Bookmark,
-  X,
-  FileCheck2,
-  HelpCircle,
   Loader2
 } from 'lucide-react';
 import { Message, StudyMaterial, StudyNote } from '../types';

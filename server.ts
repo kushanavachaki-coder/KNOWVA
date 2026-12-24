@@ -922,80 +922,88 @@ Rules for answering:
       const sourceList = Array.isArray(sources) ? sources : [];
       const safeQuestion = String(question).slice(0, 5000);
       const safeAnswer = String(answer).slice(0, 10000);
-
-      // A chat answer retrieves only a few relevant chunks. A useful study note
-      // must map the whole uploaded document, so expand those sources back to
-      // their complete document chunk sets before asking Gemini to structure it.
+      const sourceTitles = Array.from(new Set(
+        sourceList.map((source: any) => String(source?.title || "").trim()).filter(Boolean)
+      ));
       const documentIds = Array.from(new Set(
         sourceList.map((source: any) => source?.documentId).filter((id: any) => typeof id === "string" && id.trim())
       ));
+
+      // Resolve the exact uploaded documents represented by the Ask answer.
+      // Prefer stable document IDs; use exact titles only for older source records.
+      const allUserChunks = await db.collection("chunks").where("userId", "==", userId).get();
       let documentChunks: any[] = [];
-      if (documentIds.length > 0) {
-        const allUserChunks = await db.collection("chunks").where("userId", "==", userId).get();
-        allUserChunks.forEach((doc: any) => {
-          const chunk = doc.data();
-          if (documentIds.includes(chunk.documentId) && typeof chunk.text === "string" && chunk.text.trim()) {
-            documentChunks.push(chunk);
-          }
+      allUserChunks.forEach((doc: any) => {
+        const chunk = doc.data();
+        const idMatch = documentIds.length > 0 && documentIds.includes(chunk.documentId);
+        const titleMatch = documentIds.length === 0 && sourceTitles.some((title: string) =>
+          title.toLowerCase() === String(chunk.documentTitle || "").trim().toLowerCase()
+        );
+        if ((idMatch || titleMatch) && typeof chunk.text === "string" && chunk.text.trim()) {
+          documentChunks.push(chunk);
+        }
+      });
+      documentChunks.sort((a, b) => Number(a.indexOrder || 0) - Number(b.indexOrder || 0));
+
+      // Never silently create generic notes when an answer has no verifiable PDF source.
+      if (documentChunks.length === 0) {
+        return res.status(422).json({
+          success: false,
+          error: "SOURCE_DOCUMENT_NOT_FOUND",
+          message: "I couldn't reconnect this answer to its uploaded PDF. Please ask a question from the PDF again, then create the note."
         });
-        documentChunks.sort((a, b) => Number(a.indexOrder || 0) - Number(b.indexOrder || 0));
       }
 
-      // Keep coverage across the beginning, middle and end of long PDFs.
-      // Typical PDFs fit completely; very long documents are sampled evenly.
       const totalDocumentChunks = documentChunks.length;
-      const maxChunksForMap = 55;
+      // Retain full coverage for normal documents. For very large documents,
+      // take evenly spaced sections so the model sees the whole chapter flow.
+      const maxChunksForMap = 65;
       if (documentChunks.length > maxChunksForMap) {
         const stride = (documentChunks.length - 1) / (maxChunksForMap - 1);
         documentChunks = Array.from({ length: maxChunksForMap }, (_, i) =>
           documentChunks[Math.round(i * stride)]
         );
       }
-      const fullDocumentContext = documentChunks.length > 0
-        ? documentChunks.map((chunk, index) =>
-            "[DOCUMENT SECTION " + (index + 1) + " | Page " + String(chunk.pageNumber || "?") + "]\n" + chunk.text
-          ).join("\n\n").slice(0, 52000)
-        : sourceList
-            .filter((source: any) => source && typeof source.content === "string" && source.content.trim())
-            .map((source: any, index: number) =>
-              "[RETRIEVED EXTRACT " + (index + 1) + " | Page " + String(source.page || "?") + "]\n" + source.content
-            ).join("\n\n").slice(0, 18000);
+      const fullDocumentContext = documentChunks.map((chunk, index) =>
+        "[DOCUMENT SECTION " + (index + 1) + " | Page " + String(chunk.pageNumber || "?") + "]\\n" + chunk.text
+      ).join("\\n\\n").slice(0, 60000);
+      const sourceTitle = sourceTitles[0] || documentChunks[0]?.documentTitle || "Uploaded study material";
 
-      const sourceTitle = sourceList[0]?.title || "Uploaded study material";
       const prompt = [
-        "You are Knowva's concept-mapping teacher. Your job is to turn the supplied study document into a coherent learning map, not a generic summary.",
+        "You are the lead teacher designing a complete, concept-first learning guide from a student's uploaded academic document.",
+        "Do not write a generic summary. Teach the actual subject in the document so a student can understand the whole conceptual structure.",
         "",
-        "IMPORTANT WORKFLOW: First understand the document's overall subject and identify its major concepts. Then arrange those concepts in prerequisite/learning order. Finally explain each concept and its links. Do not start writing until you have built this mental structure.",
+        "FIRST: inspect all supplied sections and privately build a hierarchy: central subject -> major themes -> supporting concepts -> processes/outcomes. Identify prerequisites and cause-effect relationships. Only then write the guide.",
         "",
-        "DOCUMENT COVERAGE:",
-        "- The DOCUMENT SECTIONS represent chunks sampled across the uploaded document, including its beginning, middle and end. Use them to identify the document's actual scope and concept hierarchy.",
-        "- The document is the authority. The student question and AI answer only help identify the topic; never let them narrow the note to one small answer if the document contains a broader connected topic.",
-        "- Do not invent missing chapters, concepts, relationships, facts, examples, values or mechanisms. If a link is not explicit or logically supported by the document, say so or leave it out.",
-        "- If only retrieved extracts are available, clearly limit the note to those extracts; never claim to cover the entire PDF.",
+        "SOURCE RULES:",
+        "- The supplied document sections are the only authority for claims about this PDF. The student question and answer are context only.",
+        "- Sections are arranged in document order and sampled across the full document if it is long. Use headings, repeated terms and transitions to identify its real structure.",
+        "- Do not invent content, chapters, definitions, mechanisms, examples, or relationships. Do not add generic textbook knowledge just to fill a section.",
+        "- Explain difficult source ideas in plain undergraduate language without changing their meaning.",
         "",
-        "REQUIRED LEARNING DESIGN:",
-        "1. centralIdea: one clear sentence explaining the main subject and what the student should understand.",
-        "2. learningFlow: 4-8 ordered stages showing how the subject should be learned from foundation to outcome.",
-        "3. conceptMap.nodes: 5-12 meaningful concepts (or fewer if the source is short). Each node must have a short name, its role in the whole topic, a proper teaching explanation (not a label), and a connection explaining what it depends on or leads to. Keep concepts distinct and avoid duplicate nodes.",
-        "4. summary: explain the whole topic in a connected big-picture paragraph.",
-        "5. definitions: only essential terms that the document defines or clearly explains.",
-        "6. mechanisms: explain source-supported processes as ordered cause-and-effect steps.",
-        "7. examPoints: high-value comparisons, functions, stages and facts actually present in the document.",
-        "8. memoryCues: only genuinely helpful and accurate cues; otherwise empty.",
-        "9. vivaQuestions: 3-5 questions that test understanding of the concept relationships, not just isolated terms.",
+        "OUTPUT DESIGN:",
+        "- centralIdea: one clear sentence expressing what the whole topic is fundamentally about.",
+        "- learningFlow: 4-8 stages in a sensible teaching order, from foundations to how the system/process works and its significance.",
+        "- conceptMap.nodes: 5-12 distinct major concepts, or fewer for a short document. Order them logically. Every node must be a teachable unit, not a keyword. The explanation must normally be 3-5 useful sentences: define the idea in context, explain how/why it works, and include a source-supported detail. The connection must explicitly explain what earlier concept it depends on, what it influences, or how it fits into the overall topic. Avoid repeating the same idea in multiple nodes.",
+        "- summary: a coherent overview linking the main themes, not a reworded list.",
+        "- keyConcepts: short names matching the conceptMap nodes in the same order.",
+        "- definitions: only important terms that are defined or clearly explained in the document.",
+        "- mechanisms: processes as ordered steps with cause -> action -> result. Do not invent stages.",
+        "- examPoints: important facts, contrasts, functions and relationships that can be tested.",
+        "- memoryCues: include only genuinely accurate, useful memory aids; otherwise return an empty array.",
+        "- vivaQuestions: 3-5 questions that test understanding, application and relationships between concepts.",
         "",
-        "QUALITY TEST: A student who has not read the document should be able to understand the topic's overall structure from centralIdea + learningFlow + conceptMap, then study the details. A list of keywords or a paragraph-only summary is a failed result.",
-        "Write clear undergraduate-level explanations. Be specific, connected, and educational. Avoid filler and generic textbook padding.",
+        "QUALITY GATE: If a student reads only centralIdea, learningFlow, conceptMap and summary, they must gain a meaningful mental model of the topic. A list of headings, vague one-line explanations, repeated concepts, or unrelated filler is unacceptable.",
+        "Use clear, specific, student-friendly explanations. Prefer teaching over compression. Keep each section concise but substantial.",
         "",
         "STUDENT QUESTION: " + safeQuestion,
+        "ASK ANSWER (context only; do not let it narrow document coverage): " + safeAnswer,
         "",
-        "AI ANSWER (support only): " + safeAnswer,
-        "",
-        "UPLOADED DOCUMENT CONTENT (" + totalDocumentChunks + " stored chunks; " + documentChunks.length + " sections supplied):",
-        fullDocumentContext || "No full document text is available. Only use any source excerpts supplied.",
+        "FULL UPLOADED DOCUMENT (" + totalDocumentChunks + " stored chunks; " + documentChunks.length + " sections supplied):",
+        fullDocumentContext,
         "",
         "Return only valid JSON matching the response schema."
-      ].join("\n");
+      ].join("\\n");
       let noteContent = "";
       const noteModels = ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-3.8-flash", "gemini-3.6-flash"];
       let lastNoteErr: any = null;
@@ -1037,7 +1045,7 @@ Rules for answering:
                           },
                           required: ["name", "role", "explanation", "connection"]
                         },
-                        description: "Five to twelve distinct, document-grounded concept nodes, each properly taught"
+                        description: "Five to twelve distinct document-grounded concept units; explanations should teach the concept in 3-5 useful sentences and explain its relationship to the whole topic"
                       }
                     },
                     required: ["nodes"]
@@ -1058,7 +1066,7 @@ Rules for answering:
                       },
                       required: ["term", "definition"]
                     },
-                    description: "Only essential terms actually used in the supplied answer, with compact exam-ready definitions"
+                    description: "Only essential terms actually defined or clearly explained in the uploaded document, with compact exam-ready definitions"
                   },
                   mechanisms: {
                     type: Type.ARRAY,
@@ -1068,7 +1076,7 @@ Rules for answering:
                   examPoints: {
                     type: Type.ARRAY,
                     items: { type: Type.STRING },
-                    description: "High-yield facts, distinctions, relationships and common confusions supported by the supplied answer"
+                    description: "High-yield facts, distinctions, relationships and common confusions supported by the uploaded document"
                   },
                   memoryCues: {
                     type: Type.ARRAY,

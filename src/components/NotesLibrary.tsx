@@ -20,7 +20,8 @@ export default function NotesLibrary({ notes, materials, onDelete, onToggleFavor
   const [search, setSearch] = useState('');
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [openedId, setOpenedId] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);\n  const [bigPictureOpen, setBigPictureOpen] = useState(false);\n  const [selectedConceptIndex, setSelectedConceptIndex] = useState(0);
+  const [copied, setCopied] = useState(false);
+  const [bigPictureOpen, setBigPictureOpen] = useState(false);\n  const [selectedConceptIndex, setSelectedConceptIndex] = useState(0);
   const uniqueNotes = useMemo(() => Array.from(new Map(notes.map(note => [note.id, note])).values()), [notes]);
   const visibleNotes = useMemo(() => {
     const term = search.trim().toLowerCase();

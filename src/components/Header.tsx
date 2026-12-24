@@ -27,7 +27,7 @@ export default function Header({ activeTab, onTabChange, materialsCount }: Heade
   const [isMobilePerformanceMode, setIsMobilePerformanceMode] = useState(false);
 
   useEffect(() => {
-    const media = window.matchMedia('(max-width: 640px)');
+    const media = window.matchMedia('(max-width: 767px)');
     const update = () => setIsMobilePerformanceMode(media.matches);
     update();
     media.addEventListener('change', update);

@@ -1161,8 +1161,6 @@ Rules for answering:
         console.log(`[STUDY NOTE DIAGNOSTIC] StudyNote validation succeeded ✓`);
       }
 
-      const sourceTitle = sources.length > 0 ? sources[0].title : "General Knowledge";
-
       const compiledNote = {
         userId,
         title: String(noteObj.title).trim(),

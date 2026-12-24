@@ -5,6 +5,7 @@
 
 import { calculateStudyStreak } from '../utils/streakCalc';
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
   FileText, 
@@ -616,7 +617,7 @@ export default function PlaceholderSection({
 
         {/* Detailed Study Note Review Modal */}
         <AnimatePresence>
-          {selectedNote && (
+          {selectedNote && createPortal((
             <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-4 font-sans">
               <motion.div 
                 initial={{ opacity: 0, scale: 0.97, y: 15 }}
@@ -738,7 +739,7 @@ export default function PlaceholderSection({
 
               </motion.div>
             </div>
-          )}
+          ), document.body)}
         </AnimatePresence>
 
       </motion.div>

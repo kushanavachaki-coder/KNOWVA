@@ -918,7 +918,49 @@ Rules for answering:
       }
 
       const sourceList = Array.isArray(sources) ? sources : [];
-      const prompt = `You are Knowva's expert syllabus-to-revision-notes teacher. Your job is to turn the supplied Ask answer into an exceptionally useful, accurate, ultra-clear revision sheet that a student can scan once before an exam.
+      const safeQuestion = String(question).slice(0, 5000);
+      const safeAnswer = String(answer).slice(0, 18000);
+      const safeSources = JSON.stringify(sourceList).slice(0, 5000);
+      const prompt = `You are Knowva's expert undergraduate revision-note writer.
+
+PURPOSE
+Turn the supplied Ask answer into a high-quality, one-scan revision sheet. The student should understand the central idea, remember the essential facts, and be able to recall the topic quickly before an exam.
+
+STRICT ACCURACY AND RELEVANCE
+- The supplied AI ANSWER is the content to transform. Stay on exactly its topic and scope.
+- The uploaded-PDF context is reflected through that answer and the supplied source metadata. Do not replace it with a generic textbook article.
+- Use only facts, examples, terminology, organisms, molecules, pathways, values, and relationships supported by the answer. Never invent missing details.
+- Do not infer PDF page numbers or claim that a fact appears in a source unless the metadata explicitly provides it.
+- If the answer does not contain enough relevant information, state that limitation briefly in the summary. Do not pad the note with unrelated facts.
+- If the answer labels something as extra information, keep it clearly separate as optional context.
+
+ONE-SCAN LEARNING FORMAT
+1. Title: precise topic name; no generic title.
+2. Summary: 2-3 short sentences explaining what the concept is, how it works, and why it matters.
+3. Key concepts: 4-8 concise teaching points. Each point must explain one important idea in plain language.
+4. Definitions: only essential terms used in the answer; give compact exam-ready meanings.
+5. Mechanisms: if a process is discussed, show its stages in logical order using arrows or numbered steps. Otherwise return an empty array.
+6. Exam points: high-yield facts, distinctions, cause-effect links, and likely confusions that are supported by the answer.
+7. Memory cues: only genuinely helpful and scientifically accurate mnemonics or recall hooks. Never force one.
+8. Viva questions: 3-5 short active-recall questions answerable from this note.
+
+STYLE
+- Write for an undergraduate student; use clear, direct language.
+- Prefer compact bullets and short sentences over paragraphs.
+- Explain abbreviations on first use when the answer supplies their full form.
+- Remove repetition and filler. Do not repeat a fact across sections unless it serves a different learning purpose.
+- Do not add greetings, study advice, or commentary outside the requested fields.
+
+STUDENT QUESTION:
+${safeQuestion}
+
+AI ANSWER — PRIMARY SOURCE FOR THE NOTE:
+${safeAnswer}
+
+SOURCE METADATA:
+${safeSources}
+
+Return only valid structured JSON matching the response schema. Keep every field faithful to the supplied answer.`; Your job is to turn the supplied Ask answer into an exceptionally useful, accurate, ultra-clear revision sheet that a student can scan once before an exam.
 
 NON-NEGOTIABLE SOURCE RULES:
 1. The uploaded study material is the authority. The AI Answer below is the actual response produced from the student's question and retrieved study context. Build the note from that answer; do not switch to a generic textbook explanation of the topic.

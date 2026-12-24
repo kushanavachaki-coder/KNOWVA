@@ -477,21 +477,30 @@ body {
 }
 
 
-/* Touch-device smoothness: remove decorative 3D/hover movement that has no
-   functional value on phones, while retaining short screen fade-ins. */
+/* Touch-device rendering: avoid transformed ancestors around fixed dialogs.
+   Android browsers can otherwise paint modal content over the page beneath it. */
 @media (max-width: 767px) and (hover: none) {
-  .knowva-workspace [style*="transform"],
-  .knowva-workspace [style*="perspective"] {
-    transform: none !important;
-    perspective: none !important;
+  /* Keep page entry subtle without creating a containing block for fixed overlays. */
+  .knowva-workspace > * {
+    animation: knowva-mobile-fade 150ms ease both !important;
   }
 
+  @keyframes knowva-mobile-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  /* The Notes page uses a motion wrapper; neutralize its transform on phones. */
+  #notes-section-container {
+    transform: none !important;
+  }
+
+  /* Do not force backface-visibility on every text node: it can cause
+     duplicated/ghosted text during Android GPU compositing. */
   .knowva-workspace *,
   #mobile-bottom-nav button,
   #app-header button {
     scroll-behavior: auto;
-    -webkit-backface-visibility: hidden;
-    backface-visibility: hidden;
   }
 
   .knowva-workspace [class*="transition-all"],

@@ -393,3 +393,85 @@ body {
   border: 1px solid rgba(255,255,255,.24);
   box-shadow: 0 14px 32px rgba(28,117,190,.18);
 }
+
+
+/* Mobile performance pass: keep the same design with lighter paint and motion. */
+@media (max-width: 767px) {
+  .knowva-app {
+    background: #f3f8ff;
+  }
+
+  #app-header,
+  #mobile-bottom-nav {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    background: rgba(255,255,255,.98);
+    box-shadow: 0 2px 10px rgba(30,116,184,.045);
+  }
+
+  #mobile-bottom-nav {
+    box-shadow: 0 -3px 12px rgba(30,116,184,.055);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .knowva-workspace {
+    isolation: auto;
+    padding-left: 12px;
+    padding-right: 12px;
+    padding-top: 12px;
+    padding-bottom: calc(82px + env(safe-area-inset-bottom));
+  }
+
+  .knowva-workspace > * {
+    animation-duration: 150ms;
+  }
+
+  .knowva-workspace [class*="bg-white"][class*="rounded-2xl"],
+  .knowva-workspace [class*="bg-white"][class*="rounded-xl"],
+  .knowva-workspace [class*="bg-gradient-to-br"][class*="rounded-2xl"],
+  .knowva-workspace [class*="bg-gradient-to-r"][class*="rounded-2xl"],
+  .knowva-workspace [class*="bg-gradient-to-br"][class*="rounded-xl"],
+  .knowva-workspace [class*="bg-gradient-to-r"][class*="rounded-xl"] {
+    box-shadow: 0 4px 12px rgba(27,112,181,.055);
+  }
+
+  .knowva-workspace [class*="blur-"] {
+    filter: none !important;
+  }
+
+  .knowva-workspace button,
+  .knowva-workspace input,
+  .knowva-workspace textarea,
+  .knowva-workspace select {
+    touch-action: manipulation;
+  }
+
+  .knowva-chat-messages {
+    scroll-behavior: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .ask-chat-panel {
+    min-height: 390px;
+  }
+
+  #mobile-bottom-nav > div {
+    min-height: 60px;
+    height: 60px;
+  }
+
+  #mobile-bottom-nav button {
+    min-width: 44px;
+    min-height: 48px;
+  }
+
+  #mobile-bottom-nav button > div[class*="absolute"] {
+    box-shadow: 0 3px 9px rgba(14,165,233,.16);
+  }
+}
+
+@media (max-width: 767px) and (prefers-reduced-motion: reduce) {
+  .knowva-workspace > * {
+    animation: none !important;
+  }
+}

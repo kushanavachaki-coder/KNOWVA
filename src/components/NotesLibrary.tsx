@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowLeft, BookOpen, FileText, Search, Star, Trash2, Copy, Check, ListTree, ChevronRight } from 'lucide-react';
+import { ArrowLeft, BookOpen, FileText, Search, Star, Trash2, Copy, Check, ListTree, ChevronRight, Network, X, Sparkles } from 'lucide-react';
 import { StudyMaterial, StudyNote } from '../types';
 
 interface Props {
@@ -20,7 +20,7 @@ export default function NotesLibrary({ notes, materials, onDelete, onToggleFavor
   const [search, setSearch] = useState('');
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [openedId, setOpenedId] = useState<string | null>(null);
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState(false);\n  const [bigPictureOpen, setBigPictureOpen] = useState(false);\n  const [selectedConceptIndex, setSelectedConceptIndex] = useState(0);
   const uniqueNotes = useMemo(() => Array.from(new Map(notes.map(note => [note.id, note])).values()), [notes]);
   const visibleNotes = useMemo(() => {
     const term = search.trim().toLowerCase();
@@ -125,12 +125,18 @@ export default function NotesLibrary({ notes, materials, onDelete, onToggleFavor
           </section>}
 
           {(hasConcepts || list(opened.keyConcepts).length > 0) && <section id="note-concepts" className="scroll-mt-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-            <SectionHeading eyebrow="Build understanding" title="Connected concepts" number="02"/>
-            {hasConcepts ? <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">{list(opened.conceptMap?.nodes).map((node, index) => <div key={index} className="group min-w-0 rounded-2xl border border-slate-200 bg-gradient-to-br from-white to-slate-50/80 p-4 transition duration-200 hover:-translate-y-0.5 hover:border-sky-200 hover:shadow-md">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <SectionHeading eyebrow="Build understanding" title="Connected concepts" number="02"/>
+              {hasConcepts && <button type="button" onClick={() => { setBigPictureOpen(value => !value); setSelectedConceptIndex(0); }} className={`inline-flex min-h-10 items-center gap-2 rounded-xl border px-3 py-2 text-xs font-extrabold transition ${bigPictureOpen ? 'border-sky-200 bg-sky-50 text-sky-700' : 'border-slate-200 bg-white text-slate-600 hover:border-sky-200 hover:bg-sky-50 hover:text-sky-700'}`}>
+                {bigPictureOpen ? <X size={15}/> : <Network size={15}/>} {bigPictureOpen ? 'Back to concept cards' : 'See the Big Picture'}
+              </button>}
+            </div>
+            {hasConcepts && bigPictureOpen && <BigPictureMap title={opened.title} nodes={list(opened.conceptMap?.nodes)} selectedIndex={selectedConceptIndex} onSelect={setSelectedConceptIndex}/>}
+            {hasConcepts && !bigPictureOpen ? <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">{list(opened.conceptMap?.nodes).map((node, index) => <div key={index} className="group min-w-0 rounded-2xl border border-slate-200 bg-gradient-to-br from-white to-slate-50/80 p-4 transition duration-200 hover:-translate-y-0.5 hover:border-sky-200 hover:shadow-md">
               <div className="flex items-start gap-3"><span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-sky-100 text-xs font-black text-sky-700">{String(index + 1).padStart(2, '0')}</span><div className="min-w-0 flex-1"><h3 className="break-words text-[15px] font-extrabold leading-snug text-slate-900">{node.name}</h3>{node.role && <p className="mt-1.5 text-[10px] font-bold uppercase tracking-[0.13em] text-sky-700">{node.role}</p>}</div><button type="button" onClick={() => void copyText(`${node.name}\n\n${node.explanation}\n\nHow it connects: ${node.connection || 'Not specified'}`)} className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-400 transition hover:bg-sky-50 hover:text-sky-700" aria-label={`Copy ${node.name}`}><Copy size={14}/></button></div>
               <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-7 text-slate-700">{node.explanation}</p>
               {node.connection && <div className="mt-4 rounded-xl border border-sky-100 bg-sky-50/70 p-3"><p className="mb-1 text-[10px] font-extrabold uppercase tracking-wider text-sky-700">How it connects</p><p className="whitespace-pre-wrap break-words text-xs leading-6 text-slate-700">{node.connection}</p></div>}
-            </div>)}</div> : <div className="mt-4 flex flex-wrap gap-2">{list(opened.keyConcepts).map((item, index) => <span key={index} className="max-w-full break-words rounded-xl border border-sky-100 bg-sky-50 px-3 py-2 text-xs font-semibold text-sky-700">{item}</span>)}</div>}
+            </div>)}</div> : (!hasConcepts && list(opened.keyConcepts).length > 0) ? <div className="mt-4 flex flex-wrap gap-2">{list(opened.keyConcepts).map((item, index) => <span key={index} className="max-w-full break-words rounded-xl border border-sky-100 bg-sky-50 px-3 py-2 text-xs font-semibold text-sky-700">{item}</span>)}</div> : null}
           </section>}
 
           {list(opened.definitions).length > 0 && <section id="note-definitions" className="scroll-mt-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
@@ -189,6 +195,46 @@ export default function NotesLibrary({ notes, materials, onDelete, onToggleFavor
       <details className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"><summary className="cursor-pointer text-xs font-bold text-slate-600">Uploaded study materials ({materials.length})</summary><div className="mt-3 space-y-2">{materials.map(item => <div key={item.id} className="rounded-xl bg-slate-50 p-3 text-xs text-slate-700">{item.name}</div>)}</div></details>
     </div>
   </main>;
+}
+
+
+function BigPictureMap({ title, nodes, selectedIndex, onSelect }: {
+  title: string;
+  nodes: { name: string; role: string; explanation: string; connection: string }[];
+  selectedIndex: number;
+  onSelect: (index: number) => void;
+}) {
+  const safeNodes = nodes.slice(0, 12);
+  const points = safeNodes.map((_, index) => {
+    const angle = -Math.PI / 2 + index * 2 * Math.PI / Math.max(safeNodes.length, 1);
+    return { x: 50 + Math.cos(angle) * 36, y: 50 + Math.sin(angle) * 34 };
+  });
+  const links: { from: number; to: number }[] = [];
+  safeNodes.forEach((node, index) => safeNodes.forEach((other, otherIndex) => {
+    if (otherIndex > index && other.name && other.name.length > 2 && String(node.connection || '').toLowerCase().includes(other.name.toLowerCase())) links.push({ from: index, to: otherIndex });
+  }));
+  const selected = safeNodes[selectedIndex] || safeNodes[0];
+  return <div className="mt-4 space-y-4">
+    <div className="rounded-2xl border border-sky-100 bg-gradient-to-br from-sky-50 via-white to-cyan-50 p-3 sm:p-5">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2"><div><p className="text-[10px] font-extrabold uppercase tracking-[0.15em] text-sky-700">Explore the chapter</p><p className="mt-1 text-xs text-slate-500">Select a concept to explore its explanation and relationship.</p></div><span className="rounded-full border border-sky-100 bg-white px-3 py-1 text-[10px] font-bold text-slate-500">{safeNodes.length} concepts</span></div>
+      <div className="relative mx-auto aspect-[1.12/1] w-full max-w-3xl overflow-hidden rounded-2xl border border-sky-100 bg-white/90 shadow-inner sm:aspect-[1.45/1]">
+        <svg viewBox="0 0 1000 700" preserveAspectRatio="none" className="absolute inset-0 h-full w-full" aria-hidden="true">
+          {points.map((point, index) => <line key={`hub-${index}`} x1="500" y1="350" x2={point.x * 10} y2={point.y * 7} stroke={selectedIndex === index ? '#0284c7' : '#b9dff1'} strokeWidth={selectedIndex === index ? '4' : '2.5'} strokeOpacity=".85"/>)}
+          {links.map((edge, index) => <line key={`link-${index}`} x1={points[edge.from].x * 10} y1={points[edge.from].y * 7} x2={points[edge.to].x * 10} y2={points[edge.to].y * 7} stroke="#7dd3fc" strokeWidth="3" strokeDasharray="8 9"/>)}
+          <circle cx="500" cy="350" r="94" fill="#e0f2fe" opacity=".55"/><circle cx="500" cy="350" r="72" fill="#f0f9ff" stroke="#7dd3fc" strokeWidth="3"/>
+        </svg>
+        <div className="absolute left-1/2 top-1/2 z-10 flex h-[88px] w-[112px] -translate-x-1/2 -translate-y-1/2 flex-col items-center justify-center rounded-2xl border-2 border-sky-200 bg-white px-2 text-center shadow-lg sm:h-[104px] sm:w-[150px] sm:rounded-3xl"><Sparkles size={16} className="mb-1 text-sky-600"/><span className="line-clamp-3 break-words text-[10px] font-black leading-tight text-slate-800 sm:text-xs">{title}</span><span className="mt-1 text-[8px] font-bold uppercase tracking-wider text-sky-600">Main topic</span></div>
+        {safeNodes.map((node, index) => <button key={index} type="button" onClick={() => onSelect(index)} style={{ left: `${points[index].x}%`, top: `${points[index].y}%` }} className={`absolute z-20 flex w-[clamp(86px,22%,150px)] -translate-x-1/2 -translate-y-1/2 flex-col items-start rounded-xl border px-2 py-2 text-left shadow-sm transition duration-200 hover:z-30 hover:scale-[1.04] sm:rounded-2xl sm:px-3 sm:py-2.5 ${selectedIndex === index ? 'border-sky-500 bg-sky-600 text-white shadow-lg shadow-sky-200' : 'border-sky-100 bg-white text-slate-800 hover:border-sky-300'}`}><span className={`mb-1 text-[8px] font-black uppercase tracking-wider sm:text-[9px] ${selectedIndex === index ? 'text-sky-100' : 'text-sky-600'}`}>Concept {index + 1}</span><span className="line-clamp-2 w-full break-words text-[10px] font-extrabold leading-tight sm:text-xs">{node.name}</span></button>)}
+      </div>
+      <div className="mt-3 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-[10px] font-semibold text-slate-500"><span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-sky-500"/>Main topic connection</span><span className="inline-flex items-center gap-1.5"><span className="h-2 w-2 rounded-full border border-sky-300 bg-sky-100"/>Concept</span><span className="inline-flex items-center gap-1.5"><span className="w-4 border-t-2 border-dashed border-sky-300"/>Mentioned relationship</span></div>
+    </div>
+    {selected && <section className="overflow-hidden rounded-2xl border border-sky-100 bg-white shadow-sm">
+      <div className="flex items-start gap-3 bg-sky-50/70 px-4 py-4 sm:px-5"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-sky-600 text-xs font-black text-white">{String(selectedIndex + 1).padStart(2, '0')}</span><div className="min-w-0 flex-1"><p className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-sky-700">Selected concept</p><h3 className="mt-1 break-words text-base font-black text-slate-900">{selected.name}</h3>{selected.role && <p className="mt-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">{selected.role}</p>}</div></div>
+      <div className="space-y-3 p-4 sm:p-5"><p className="whitespace-pre-wrap break-words text-sm leading-7 text-slate-700">{selected.explanation}</p>{selected.connection && <div className="rounded-xl border border-sky-100 bg-sky-50/60 p-3"><p className="mb-1 text-[10px] font-extrabold uppercase tracking-wider text-sky-700">How it connects</p><p className="whitespace-pre-wrap break-words text-xs leading-6 text-slate-700">{selected.connection}</p></div>}</div>
+      <div className="flex flex-wrap justify-between gap-2 border-t border-slate-100 px-4 py-3"><button type="button" disabled={selectedIndex <= 0} onClick={() => onSelect(selectedIndex - 1)} className="rounded-lg px-3 py-2 text-xs font-bold text-slate-600 hover:bg-slate-50 disabled:opacity-30">← Previous concept</button><button type="button" disabled={selectedIndex >= safeNodes.length - 1} onClick={() => onSelect(selectedIndex + 1)} className="rounded-lg px-3 py-2 text-xs font-bold text-sky-700 hover:bg-sky-50 disabled:opacity-30">Next concept →</button></div>
+    </section>}
+    <p className="px-1 text-[10px] leading-5 text-slate-400">The main topic connects to each concept. Dashed links appear only when a saved connection description explicitly mentions another concept. This explorer uses existing note information; it does not generate or change any study content.</p>
+  </div>;
 }
 
 function SectionHeading({ eyebrow, title, number }: { eyebrow: string; title: string; number: string }) {

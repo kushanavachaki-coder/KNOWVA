@@ -953,13 +953,13 @@ Rules for answering:
       }
       const fullDocumentContext = documentChunks.length > 0
         ? documentChunks.map((chunk, index) =>
-            "[DOCUMENT SECTION " + (index + 1) + " | Page " + String(chunk.pageNumber || "?") + "]\\n" + chunk.text
-          ).join("\\n\\n").slice(0, 52000)
+            "[DOCUMENT SECTION " + (index + 1) + " | Page " + String(chunk.pageNumber || "?") + "]\n" + chunk.text
+          ).join("\n\n").slice(0, 52000)
         : sourceList
             .filter((source: any) => source && typeof source.content === "string" && source.content.trim())
             .map((source: any, index: number) =>
-              "[RETRIEVED EXTRACT " + (index + 1) + " | Page " + String(source.page || "?") + "]\\n" + source.content
-            ).join("\\n\\n").slice(0, 18000);
+              "[RETRIEVED EXTRACT " + (index + 1) + " | Page " + String(source.page || "?") + "]\n" + source.content
+            ).join("\n\n").slice(0, 18000);
 
       const sourceTitle = sourceList[0]?.title || "Uploaded study material";
       const prompt = [
@@ -995,7 +995,7 @@ Rules for answering:
         fullDocumentContext || "No full document text is available. Only use any source excerpts supplied.",
         "",
         "Return only valid JSON matching the response schema."
-      ].join("\\n");
+      ].join("\n");
       let noteContent = "";
       const noteModels = ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-3.8-flash", "gemini-3.6-flash"];
       let lastNoteErr: any = null;

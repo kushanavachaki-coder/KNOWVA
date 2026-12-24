@@ -85,6 +85,8 @@ export interface Source {
   title: string;
   page?: number;
   excerpt: string;
+  /** Full retrieved PDF chunk used only for source-grounded study-note generation. */
+  content?: string;
 }
 
 /**

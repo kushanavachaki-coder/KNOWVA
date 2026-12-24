@@ -783,6 +783,7 @@ const requireAuth = async (req: express.Request, res: express.Response, next: ex
           context += `[Source ${index + 1}]: Document: "${chunk.documentTitle}" (Page ${chunk.pageNumber})\nContent: ${truncatedText}\n\n`;
           sources.push({
             title: chunk.documentTitle,
+            documentId: chunk.documentId,
             page: chunk.pageNumber,
             excerpt: chunk.text.length > 240 ? chunk.text.substring(0, 240) + "..." : chunk.text,
             content: chunk.text
@@ -920,46 +921,81 @@ Rules for answering:
 
       const sourceList = Array.isArray(sources) ? sources : [];
       const safeQuestion = String(question).slice(0, 5000);
-      const safeAnswer = String(answer).slice(0, 16000);
-      const safePdfContext = sourceList
-        .filter((source: any) => source && typeof source.content === "string" && source.content.trim())
-        .map((source: any, index: number) => {
-          const title = String(source.title || "Uploaded study material");
-          const page = source.page !== undefined && source.page !== null ? " (Page " + source.page + ")" : "";
-          return "[PDF EXTRACT " + (index + 1) + "] " + title + page + "\n" + source.content;
-        })
-        .join("\n\n")
-        .slice(0, 30000);
-      const safeSources = JSON.stringify(sourceList.map((source: any) => ({ title: source?.title, page: source?.page }))).slice(0, 3000);
+      const safeAnswer = String(answer).slice(0, 10000);
+
+      // A chat answer retrieves only a few relevant chunks. A useful study note
+      // must map the whole uploaded document, so expand those sources back to
+      // their complete document chunk sets before asking Gemini to structure it.
+      const documentIds = Array.from(new Set(
+        sourceList.map((source: any) => source?.documentId).filter((id: any) => typeof id === "string" && id.trim())
+      ));
+      let documentChunks: any[] = [];
+      if (documentIds.length > 0) {
+        const allUserChunks = await db.collection("chunks").where("userId", "==", userId).get();
+        allUserChunks.forEach((doc: any) => {
+          const chunk = doc.data();
+          if (documentIds.includes(chunk.documentId) && typeof chunk.text === "string" && chunk.text.trim()) {
+            documentChunks.push(chunk);
+          }
+        });
+        documentChunks.sort((a, b) => Number(a.indexOrder || 0) - Number(b.indexOrder || 0));
+      }
+
+      // Keep coverage across the beginning, middle and end of long PDFs.
+      // Typical PDFs fit completely; very long documents are sampled evenly.
+      const totalDocumentChunks = documentChunks.length;
+      const maxChunksForMap = 55;
+      if (documentChunks.length > maxChunksForMap) {
+        const stride = (documentChunks.length - 1) / (maxChunksForMap - 1);
+        documentChunks = Array.from({ length: maxChunksForMap }, (_, i) =>
+          documentChunks[Math.round(i * stride)]
+        );
+      }
+      const fullDocumentContext = documentChunks.length > 0
+        ? documentChunks.map((chunk, index) =>
+            "[DOCUMENT SECTION " + (index + 1) + " | Page " + String(chunk.pageNumber || "?") + "]\\n" + chunk.text
+          ).join("\\n\\n").slice(0, 52000)
+        : sourceList
+            .filter((source: any) => source && typeof source.content === "string" && source.content.trim())
+            .map((source: any, index: number) =>
+              "[RETRIEVED EXTRACT " + (index + 1) + " | Page " + String(source.page || "?") + "]\\n" + source.content
+            ).join("\\n\\n").slice(0, 18000);
+
+      const sourceTitle = sourceList[0]?.title || "Uploaded study material";
       const prompt = [
-        "You are Knowva, an expert academic note-maker. Create a reliable overview and revision sheet using the uploaded PDF extracts as the primary source.",
+        "You are Knowva's concept-mapping teacher. Your job is to turn the supplied study document into a coherent learning map, not a generic summary.",
         "",
-        "SOURCE PRIORITY:",
-        "- The PDF EXTRACTS below are the authoritative source. Read them carefully and build the note from their actual content, not from general memory.",
-        "- The AI answer is supporting context only. If it conflicts with the PDF extracts, follow the PDF and do not repeat unsupported claims.",
-        "- Do not add outside facts, examples, organisms, pathways, numbers, definitions or steps that are not supported by the PDF extracts.",
-        "- If no usable PDF extract is supplied, clearly say that the uploaded PDF text was not available and do not pretend the note is PDF-grounded.",
-        "- Preserve the terminology and scope in the PDF. Do not mix in unrelated topics from the wider subject.",
+        "IMPORTANT WORKFLOW: First understand the document's overall subject and identify its major concepts. Then arrange those concepts in prerequisite/learning order. Finally explain each concept and its links. Do not start writing until you have built this mental structure.",
         "",
-        "THE STUDENT NEEDS A ONE-SCAN OVERVIEW:",
-        "- Give a precise title and a clear big-picture summary of the entire concept covered by the extracts.",
-        "- Organize key concepts in a logical learning order, from foundations to details. Explain how the ideas connect; do not give a disconnected keyword list.",
-        "- Include only definitions and mechanisms that the PDF actually explains.",
-        "- Select the most important exam points and distinctions from the PDF.",
-        "- Add memory cues only when directly supported and genuinely useful; otherwise return an empty array.",
-        "- Write 3-5 short viva questions answerable from the note.",
-        "- Use concise, clear undergraduate-level language. Avoid filler, repetition and generic textbook padding.",
+        "DOCUMENT COVERAGE:",
+        "- The DOCUMENT SECTIONS represent chunks sampled across the uploaded document, including its beginning, middle and end. Use them to identify the document's actual scope and concept hierarchy.",
+        "- The document is the authority. The student question and AI answer only help identify the topic; never let them narrow the note to one small answer if the document contains a broader connected topic.",
+        "- Do not invent missing chapters, concepts, relationships, facts, examples, values or mechanisms. If a link is not explicit or logically supported by the document, say so or leave it out.",
+        "- If only retrieved extracts are available, clearly limit the note to those extracts; never claim to cover the entire PDF.",
         "",
-        "STUDENT QUESTION:", safeQuestion,
+        "REQUIRED LEARNING DESIGN:",
+        "1. centralIdea: one clear sentence explaining the main subject and what the student should understand.",
+        "2. learningFlow: 4-8 ordered stages showing how the subject should be learned from foundation to outcome.",
+        "3. conceptMap.nodes: 5-12 meaningful concepts (or fewer if the source is short). Each node must have a short name, its role in the whole topic, a proper teaching explanation (not a label), and a connection explaining what it depends on or leads to. Keep concepts distinct and avoid duplicate nodes.",
+        "4. summary: explain the whole topic in a connected big-picture paragraph.",
+        "5. definitions: only essential terms that the document defines or clearly explains.",
+        "6. mechanisms: explain source-supported processes as ordered cause-and-effect steps.",
+        "7. examPoints: high-value comparisons, functions, stages and facts actually present in the document.",
+        "8. memoryCues: only genuinely helpful and accurate cues; otherwise empty.",
+        "9. vivaQuestions: 3-5 questions that test understanding of the concept relationships, not just isolated terms.",
         "",
-        "PDF EXTRACTS — PRIMARY SOURCE:", safePdfContext || "No full PDF extract text was supplied.",
+        "QUALITY TEST: A student who has not read the document should be able to understand the topic's overall structure from centralIdea + learningFlow + conceptMap, then study the details. A list of keywords or a paragraph-only summary is a failed result.",
+        "Write clear undergraduate-level explanations. Be specific, connected, and educational. Avoid filler and generic textbook padding.",
         "",
-        "AI ANSWER — SUPPORTING CONTEXT:", safeAnswer,
+        "STUDENT QUESTION: " + safeQuestion,
         "",
-        "SOURCE LABELS:", safeSources,
+        "AI ANSWER (support only): " + safeAnswer,
         "",
-        "Return only valid structured JSON matching the response schema. Keep every statement faithful to the PDF extracts."
-      ].join("\n");
+        "UPLOADED DOCUMENT CONTENT (" + totalDocumentChunks + " stored chunks; " + documentChunks.length + " sections supplied):",
+        fullDocumentContext || "No full document text is available. Only use any source excerpts supplied.",
+        "",
+        "Return only valid JSON matching the response schema."
+      ].join("\\n");
       let noteContent = "";
       const noteModels = ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-3.8-flash", "gemini-3.6-flash"];
       let lastNoteErr: any = null;
@@ -979,12 +1015,38 @@ Rules for answering:
               responseSchema: {
                 type: Type.OBJECT,
                 properties: {
-                  title: { type: Type.STRING, description: "Short descriptive topic title based on question" },
-                  summary: { type: Type.STRING, description: "A precise 2-3 sentence big-picture explanation: what it is, how it works, and why it matters, supported by the supplied answer" },
+                  title: { type: Type.STRING, description: "Descriptive title for the main subject of the uploaded document" },
+                  centralIdea: { type: Type.STRING, description: "One sentence stating the central idea of the document topic" },
+                  learningFlow: {
+                    type: Type.ARRAY,
+                    items: { type: Type.STRING },
+                    description: "Four to eight ordered learning stages, from foundations to the overall outcome"
+                  },
+                  conceptMap: {
+                    type: Type.OBJECT,
+                    properties: {
+                      nodes: {
+                        type: Type.ARRAY,
+                        items: {
+                          type: Type.OBJECT,
+                          properties: {
+                            name: { type: Type.STRING },
+                            role: { type: Type.STRING },
+                            explanation: { type: Type.STRING },
+                            connection: { type: Type.STRING }
+                          },
+                          required: ["name", "role", "explanation", "connection"]
+                        },
+                        description: "Five to twelve distinct, document-grounded concept nodes, each properly taught"
+                      }
+                    },
+                    required: ["nodes"]
+                  },
+                  summary: { type: Type.STRING, description: "A connected overview of the whole topic covered by the document" },
                   keyConcepts: {
                     type: Type.ARRAY,
                     items: { type: Type.STRING },
-                    description: "4-8 concise teaching bullets, one important supported idea per item; explain the idea, do not merely name it"
+                    description: "Names of the concepts in the same learning order, for compatibility"
                   },
                   definitions: {
                     type: Type.ARRAY,
@@ -1021,6 +1083,9 @@ Rules for answering:
                 },
                 required: [
                   "title",
+                  "centralIdea",
+                  "learningFlow",
+                  "conceptMap",
                   "summary",
                   "keyConcepts",
                   "definitions",
@@ -1093,6 +1158,20 @@ Rules for answering:
       const compiledNote = {
         userId,
         title: String(noteObj.title).trim(),
+        centralIdea: String(noteObj.centralIdea || noteObj.summary || "").trim(),
+        learningFlow: Array.isArray(noteObj.learningFlow) ? noteObj.learningFlow.map(String) : [],
+        conceptMap: {
+          nodes: Array.isArray(noteObj.conceptMap?.nodes)
+            ? noteObj.conceptMap.nodes
+                .filter((node: any) => node && node.name && node.explanation)
+                .map((node: any) => ({
+                  name: String(node.name),
+                  role: String(node.role || ""),
+                  explanation: String(node.explanation),
+                  connection: String(node.connection || "")
+                }))
+            : []
+        },
         summary: String(noteObj.summary).trim(),
         keyConcepts: Array.isArray(noteObj.keyConcepts) ? noteObj.keyConcepts.map(String) : [],
         definitions: Array.isArray(noteObj.definitions) 

@@ -5,6 +5,7 @@
 
 import { fetchWithTimeout } from '../utils/apiTimeout';
 import React, { useState, useRef, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
   Send, 
@@ -421,7 +422,7 @@ export default function ChatSection({
 
       {/* Floating Notes Creator Wizard Drawer */}
       <AnimatePresence>
-        {activeCreatorMessage && (
+        {activeCreatorMessage && createPortal((
           <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex justify-end">
             <motion.div 
               initial={{ x: '100%' }}
@@ -579,7 +580,7 @@ export default function ChatSection({
 
             </motion.div>
           </div>
-        )}
+        ), document.body)}
       </AnimatePresence>
 
       {/* Toast */}

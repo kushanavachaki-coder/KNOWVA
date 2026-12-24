@@ -11,6 +11,7 @@ import HomeSection from './components/HomeSection';
 import StudyMaterialSection from './components/StudyMaterialSection';
 import ChatSection from './components/ChatSection';
 import PlaceholderSection from './components/PlaceholderSection';
+import NotesLibrary from './components/NotesLibrary';
 import ProfileSection from './components/ProfileSection';
 import SmartRevisionSection from './components/SmartRevisionSection';
 import { TabType, StudyMaterial, Message, StudyNote, User, UserSettings } from './types';
@@ -838,14 +839,12 @@ export default function App() {
 
         {/* NOTES LIBRARY */}
         {activeTab === 'notes' && (
-          <PlaceholderSection 
-            type="notes" 
-            uploadedMaterials={materials}
-            savedStudyNotes={savedStudyNotes}
-            onRemoveStudyNote={handleRemoveStudyNote}
-            onToggleFavoriteNote={handleToggleFavoriteNote}
-            onNavigateToAsk={() => setActiveTab('ask')}
-            messagesCount={messages.filter(m => m.sender === 'user').length}
+          <NotesLibrary
+            notes={savedStudyNotes}
+            materials={materials}
+            onDelete={handleRemoveStudyNote}
+            onToggleFavorite={handleToggleFavoriteNote}
+            onGoToAsk={() => setActiveTab('ask')}
           />
         )}
 

@@ -214,7 +214,7 @@ export default function App() {
           memoryCues: Array.isArray(data.memoryCues) ? data.memoryCues : [],
           vivaQuestions: Array.isArray(data.vivaQuestions) ? data.vivaQuestions : [],
           sourceTitle: String(data.sourceTitle || 'General Knowledge'),
-          createdAt: rawDate ? new Date(rawDate) : new Date(docSnap.createTime?.toDate?.() || Date.now()),
+          createdAt: rawDate ? new Date(rawDate) : new Date(Date.now()),
           isFavorite: Boolean(data.isFavorite)
         });
       });

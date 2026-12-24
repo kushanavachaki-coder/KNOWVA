@@ -965,8 +965,8 @@ Rules for answering:
         );
       }
       const fullDocumentContext = documentChunks.map((chunk, index) =>
-        "[DOCUMENT SECTION " + (index + 1) + " | Page " + String(chunk.pageNumber || "?") + "]\\n" + chunk.text
-      ).join("\\n\\n").slice(0, 60000);
+        "[DOCUMENT SECTION " + (index + 1) + " | Page " + String(chunk.pageNumber || "?") + "]\n" + chunk.text
+      ).join("\n\n").slice(0, 60000);
       const sourceTitle = sourceTitles[0] || documentChunks[0]?.documentTitle || "Uploaded study material";
 
       const prompt = [
@@ -1003,7 +1003,7 @@ Rules for answering:
         fullDocumentContext,
         "",
         "Return only valid JSON matching the response schema."
-      ].join("\\n");
+      ].join("\n");
       let noteContent = "";
       const noteModels = ["gemini-3.5-flash-lite", "gemini-3.5-flash", "gemini-3.8-flash", "gemini-3.6-flash"];
       let lastNoteErr: any = null;

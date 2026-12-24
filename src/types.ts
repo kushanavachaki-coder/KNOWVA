@@ -71,6 +71,12 @@ export interface StudyNote {
   title: string;
   summary: string;
   keyConcepts: string[];
+  /** Document-wide concept map generated from uploaded source material. */
+  centralIdea?: string;
+  learningFlow?: string[];
+  conceptMap?: {
+    nodes: { name: string; role: string; explanation: string; connection: string }[];
+  };
   definitions: { term: string; definition: string }[];
   mechanisms: string[];
   examPoints: string[];
@@ -83,6 +89,7 @@ export interface StudyNote {
 
 export interface Source {
   title: string;
+  documentId?: string;
   page?: number;
   excerpt: string;
   /** Full retrieved PDF chunk used only for source-grounded study-note generation. */

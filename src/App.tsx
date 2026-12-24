@@ -201,33 +201,35 @@ export default function App() {
       const notes: StudyNote[] = [];
       snapshot.forEach((docSnap) => {
         const data = docSnap.data();
+        const rawDate = data.createdAt?.toDate ? data.createdAt.toDate() : data.createdAt;
         notes.push({
           id: docSnap.id,
           userId: data.userId,
-          title: data.title,
-          summary: data.summary,
-          keyConcepts: data.keyConcepts || [],
-          definitions: data.definitions || [],
-          mechanisms: data.mechanisms || [],
-          examPoints: data.examPoints || [],
-          memoryCues: data.memoryCues || [],
-          vivaQuestions: data.vivaQuestions || [],
-          sourceTitle: data.sourceTitle || 'General Knowledge',
-          createdAt: new Date(data.createdAt || Date.now()),
-          isFavorite: !!data.isFavorite
+          title: String(data.title || 'Untitled study note'),
+          summary: String(data.summary || ''),
+          keyConcepts: Array.isArray(data.keyConcepts) ? data.keyConcepts : [],
+          definitions: Array.isArray(data.definitions) ? data.definitions : [],
+          mechanisms: Array.isArray(data.mechanisms) ? data.mechanisms : [],
+          examPoints: Array.isArray(data.examPoints) ? data.examPoints : [],
+          memoryCues: Array.isArray(data.memoryCues) ? data.memoryCues : [],
+          vivaQuestions: Array.isArray(data.vivaQuestions) ? data.vivaQuestions : [],
+          sourceTitle: String(data.sourceTitle || 'General Knowledge'),
+          createdAt: rawDate ? new Date(rawDate) : new Date(docSnap.createTime?.toDate?.() || Date.now()),
+          isFavorite: Boolean(data.isFavorite)
         });
       });
-      notes.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+      const uniqueNotes = Array.from(new Map(notes.map(note => [note.id, note])).values());
+      uniqueNotes.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
       
       if (import.meta.env.DEV) {
-        if (notes.length > 0) {
+        if (uniqueNotes.length > 0) {
           console.log("[DIAGNOSTIC] Saved Study Card found ✓ (Total loaded cards in app state: " + notes.length + ")");
         } else {
           console.log("[DIAGNOSTIC] Saved Study Card found ✗ (No cards currently match filters in Firestore collection 'notes')");
         }
       }
 
-      setSavedStudyNotes(notes);
+      setSavedStudyNotes(uniqueNotes);
     }, (err) => {
       if (import.meta.env.DEV) {
         console.error("[DIAGNOSTIC] Notes collection queried ✗ (Snapshot subscription failed: " + err.message + ")");
@@ -345,13 +347,14 @@ export default function App() {
     }
   };
 
-  const handleSaveStudyNote = async (newNote: StudyNote) => {
+  const handleSaveStudyNote = async (newNote: StudyNote): Promise<void> => {
     const path = "notes";
     if (import.meta.env.DEV) {
       console.log("[DIAGNOSTIC] Firestore save attempted ✓ (Path: 'notes')");
     }
     try {
-      const docRef = await addDoc(collection(db, path), {
+      const noteId = newNote.id || `note_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
+      await setDoc(doc(db, path, noteId), {
         userId: user.id,
         title: newNote.title,
         summary: newNote.summary,
@@ -362,25 +365,26 @@ export default function App() {
         memoryCues: newNote.memoryCues,
         vivaQuestions: newNote.vivaQuestions,
         sourceTitle: newNote.sourceTitle,
-        createdAt: new Date().toISOString(),
+        createdAt: newNote.createdAt instanceof Date ? newNote.createdAt.toISOString() : new Date().toISOString(),
         isFavorite: false
       });
       if (import.meta.env.DEV) {
-        console.log("[DIAGNOSTIC] Firestore save succeeded ✓ (Document ID: " + docRef.id + ")");
+        console.log("[DIAGNOSTIC] Firestore save succeeded ✓ (Document ID: " + noteId + ")");
       }
 
       // Log activity
-      await addDoc(collection(db, "activity"), {
+      void addDoc(collection(db, "activity"), {
         userId: user.id,
         type: "note_created",
         description: `Created study note "${newNote.title}"`,
         timestamp: new Date().toISOString()
-      });
+      }).catch(activityError => console.warn('Note saved; activity log failed:', activityError));
     } catch (e: any) {
       if (import.meta.env.DEV) {
         console.error("[DIAGNOSTIC] Firestore save attempted ✗ (Failed to add doc to collection: " + e.message + ")");
       }
       handleFirestoreError(e, OperationType.CREATE, path);
+      throw e;
     }
   };
 

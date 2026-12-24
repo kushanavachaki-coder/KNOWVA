@@ -254,6 +254,38 @@ export default function ChatSection({
     }, 1500);
   };
 
+  if (activeCreatorMessage) {
+    return (
+      <section className="w-full h-full min-h-0 flex flex-col bg-white text-left">
+        <header className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-sky-100 bg-white px-4 py-4">
+          <div className="min-w-0">
+            <p className="text-xs font-bold uppercase tracking-wider text-sky-600">New study note</p>
+            <p className="mt-1 text-[11px] text-slate-500">Review and save your generated study material.</p>
+          </div>
+          <button type="button" onClick={() => setActiveCreatorMessage(null)} className="shrink-0 rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600">Cancel</button>
+        </header>
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-6">
+          <div className="mx-auto max-w-2xl space-y-4">
+            <label className="block space-y-1"><span className="text-xs font-semibold text-slate-600">Note title</span><input value={noteTitle} onChange={e=>setNoteTitle(e.target.value)} className="w-full rounded-xl border border-slate-200 p-3 text-sm" /></label>
+            <label className="block space-y-1"><span className="text-xs font-semibold text-slate-600">Summary</span><textarea value={noteSummary} onChange={e=>setNoteSummary(e.target.value)} rows={4} className="w-full rounded-xl border border-slate-200 p-3 text-sm leading-relaxed" /></label>
+            <label className="block space-y-1"><span className="text-xs font-semibold text-slate-600">Key concepts (one or comma-separated)</span><textarea value={noteConcepts} onChange={e=>setNoteConcepts(e.target.value)} rows={2} className="w-full rounded-xl border border-slate-200 p-3 text-sm" /></label>
+            <label className="block space-y-1"><span className="text-xs font-semibold text-slate-600">Important definitions (Term: definition, one per line)</span><textarea value={noteDefinitions} onChange={e=>setNoteDefinitions(e.target.value)} rows={4} className="w-full rounded-xl border border-slate-200 p-3 text-sm" /></label>
+            <label className="block space-y-1"><span className="text-xs font-semibold text-slate-600">Processes and mechanisms</span><textarea value={noteMechanisms} onChange={e=>setNoteMechanisms(e.target.value)} rows={4} className="w-full rounded-xl border border-slate-200 p-3 text-sm" /></label>
+            <label className="block space-y-1"><span className="text-xs font-semibold text-slate-600">Exam-focused points (one per line)</span><textarea value={noteExamPoints} onChange={e=>setNoteExamPoints(e.target.value)} rows={4} className="w-full rounded-xl border border-slate-200 p-3 text-sm" /></label>
+            <label className="block space-y-1"><span className="text-xs font-semibold text-slate-600">Memory cues</span><textarea value={noteMemoryCues} onChange={e=>setNoteMemoryCues(e.target.value)} rows={2} className="w-full rounded-xl border border-slate-200 p-3 text-sm" /></label>
+            <label className="block space-y-1"><span className="text-xs font-semibold text-slate-600">Possible viva questions</span><textarea value={noteVivaQuestions} onChange={e=>setNoteVivaQuestions(e.target.value)} rows={3} className="w-full rounded-xl border border-slate-200 p-3 text-sm" /></label>
+          </div>
+        </div>
+        <footer className="border-t border-slate-100 bg-white p-4" style={{paddingBottom:"max(1rem, env(safe-area-inset-bottom))"}}>
+          <div className="mx-auto flex max-w-2xl gap-3">
+            <button type="button" onClick={()=>setActiveCreatorMessage(null)} className="flex-1 rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-600">Discard</button>
+            <button type="button" onClick={handleSaveNoteToLibrary} disabled={!noteTitle.trim()} className="flex-1 rounded-xl bg-sky-600 px-4 py-3 text-sm font-bold text-white disabled:opacity-40">Save to Notes</button>
+          </div>
+        </footer>
+      </section>
+    );
+  }
+
   return (
     <div id="chat-section-container" className="knowva-chat flex flex-col flex-1 h-full relative bg-gradient-to-b from-[#f7fbff] to-white text-left">
       

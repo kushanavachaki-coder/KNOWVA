@@ -5,7 +5,6 @@
 
 import { calculateStudyStreak } from '../utils/streakCalc';
 import React, { useState } from 'react';
-import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { 
   FileText, 
@@ -49,7 +48,6 @@ export default function PlaceholderSection({
   messages = [],
   userId = 'user_default'
 }: PlaceholderSectionProps) {
-  const [selectedNote, setSelectedNote] = useState<StudyNote | null>(null);
   
   // Search & Filter State for Notes section
   const [searchQuery, setSearchQuery] = useState('');
@@ -615,132 +613,7 @@ export default function PlaceholderSection({
 
         </div>
 
-        {/* Detailed Study Note Review Modal */}
-        <AnimatePresence>
-          {selectedNote && createPortal((
-            <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-4 font-sans">
-              <motion.div 
-                initial={{ opacity: 0, scale: 0.97, y: 15 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.97, y: 15 }}
-                className="bg-gradient-to-br from-white via-sky-50/40 to-cyan-50/50 border border-sky-100 rounded-2xl w-full max-w-lg max-h-[85vh] flex flex-col overflow-hidden shadow-[0_18px_45px_rgba(14,165,233,0.14)]"
-              >
-                
-                {/* Modal Header */}
-                <div className="p-4 bg-gradient-to-r from-sky-50 via-white to-cyan-50 border-b border-sky-100 flex items-center justify-between text-left">
-                  <div className="min-w-0 pr-4">
-                    <span className="text-[9px] font-extrabold uppercase tracking-wider text-sky-600">STUDY NOTE COMPILATION</span>
-                    <h2 className="text-sm font-bold text-slate-800 mt-0.5 truncate">{selectedNote.title}</h2>
-                  </div>
-                  <button 
-                    onClick={() => setSelectedNote(null)}
-                    className="p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg shrink-0 cursor-pointer"
-                  >
-                    <X className="h-4 w-4" />
-                  </button>
-                </div>
 
-                {/* Modal Content */}
-                <div className="flex-1 overflow-y-auto p-4 space-y-4 text-xs text-slate-700 text-left">
-                  
-                  {/* Summary */}
-                  <div className="space-y-1">
-                    <span className="text-[9px] uppercase tracking-wider text-sky-600 font-extrabold">Summary</span>
-                    <p className="bg-slate-50 p-3 rounded-2xl border border-slate-100 leading-relaxed font-semibold text-slate-700">
-                      {selectedNote.summary}
-                    </p>
-                  </div>
-
-                  {/* Concepts */}
-                  {selectedNote.keyConcepts.length > 0 && (
-                    <div className="space-y-1">
-                      <span className="text-[9px] uppercase tracking-wider text-sky-600 font-extrabold">Key Concepts</span>
-                      <div className="flex flex-wrap gap-1.5">
-                        {selectedNote.keyConcepts.map((c, i) => (
-                          <span key={i} className="px-2.5 py-0.5 bg-sky-50 border border-sky-100/50 rounded-full text-[10px] text-sky-700 font-bold">
-                            {c}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Definitions */}
-                  {selectedNote.definitions.length > 0 && (
-                    <div className="space-y-1">
-                      <span className="text-[9px] uppercase tracking-wider text-sky-600 font-extrabold">Important Definitions</span>
-                      <div className="space-y-1.5">
-                        {selectedNote.definitions.map((d, i) => (
-                          <div key={i} className="bg-slate-50 p-3 rounded-2xl border border-slate-100">
-                            <strong className="text-slate-800 block mb-0.5">{d.term}</strong>
-                            <p className="text-slate-500 leading-relaxed font-semibold">{d.definition}</p>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {/* Mechanisms */}
-                  {selectedNote.mechanisms.length > 0 && selectedNote.mechanisms[0] && (
-                    <div className="space-y-1">
-                      <span className="text-[9px] uppercase tracking-wider text-sky-600 font-extrabold">Processes & Mechanisms</span>
-                      <p className="bg-slate-50 p-3 rounded-2xl border border-slate-100 leading-relaxed font-semibold text-slate-700">
-                        {selectedNote.mechanisms[0]}
-                      </p>
-                    </div>
-                  )}
-
-                  {/* Exam Points */}
-                  {selectedNote.examPoints.length > 0 && selectedNote.examPoints[0] && (
-                    <div className="space-y-1">
-                      <span className="text-[9px] uppercase tracking-wider text-sky-600 font-extrabold">Exam-focused points</span>
-                      <ul className="space-y-1 list-disc pl-4 text-slate-500 font-semibold">
-                        {selectedNote.examPoints.map((pt, i) => (
-                          <li key={i} className="leading-relaxed">{pt}</li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-
-                  {/* Memory Cues */}
-                  {selectedNote.memoryCues.length > 0 && selectedNote.memoryCues[0] && (
-                    <div className="space-y-1">
-                      <span className="text-[9px] uppercase tracking-wider text-sky-600 font-extrabold">Memory Cues & Mnemonics</span>
-                      <p className="bg-amber-50/50 p-3 rounded-2xl border border-amber-100 leading-relaxed text-slate-700 italic font-semibold">
-                        "{selectedNote.memoryCues[0]}"
-                      </p>
-                    </div>
-                  )}
-
-                  {/* Viva Questions */}
-                  {selectedNote.vivaQuestions.length > 0 && selectedNote.vivaQuestions[0] && (
-                    <div className="space-y-1">
-                      <span className="text-[9px] uppercase tracking-wider text-sky-600 font-extrabold">Viva Practice Drill Point</span>
-                      <p className="bg-sky-50/70 p-3 rounded-2xl border border-sky-100 text-sky-700 font-semibold">
-                        Q: {selectedNote.vivaQuestions[0]}
-                      </p>
-                    </div>
-                  )}
-
-                </div>
-
-                {/* Modal Footer */}
-                <div className="p-4 bg-gradient-to-r from-sky-50 via-white to-cyan-50 border-t border-sky-100 flex justify-between items-center">
-                  <span className="text-[10px] text-slate-400 font-bold">
-                    Compiled {new Date(selectedNote.createdAt).toLocaleDateString()}
-                  </span>
-                  <button
-                    onClick={() => setSelectedNote(null)}
-                    className="px-4 py-1.5 bg-sky-500 hover:bg-sky-600 text-white text-xs font-bold rounded-xl transition-colors cursor-pointer shadow-md shadow-sky-500/10 border-none"
-                  >
-                    Close Review
-                  </button>
-                </div>
-
-              </motion.div>
-            </div>
-          ), document.body)}
-        </AnimatePresence>
 
       </motion.div>
     );

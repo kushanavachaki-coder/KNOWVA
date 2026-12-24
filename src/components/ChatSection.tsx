@@ -421,8 +421,8 @@ export default function ChatSection({
       </div>
 
       {/* Floating Notes Creator Wizard Drawer */}
-
-          <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex justify-end">
+      {activeCreatorMessage && createPortal(
+        <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex justify-end">
             <motion.div 
               initial={{ x: '100%' }}
               animate={{ x: 0 }}
@@ -578,7 +578,9 @@ export default function ChatSection({
               </div>
 
             </motion.div>
-          </div>
+          </div>,
+        document.body
+      )}
 
       <AnimatePresence>
         {showSaveSuccess && (

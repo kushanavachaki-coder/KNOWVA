@@ -616,8 +616,7 @@ export default function PlaceholderSection({
         </div>
 
         {/* Detailed Study Note Review Modal */}
-        <AnimatePresence>
-          {selectedNote && createPortal((
+
             <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-4 font-sans">
               <motion.div 
                 initial={{ opacity: 0, scale: 0.97, y: 15 }}
@@ -739,10 +738,7 @@ export default function PlaceholderSection({
 
               </motion.div>
             </div>
-          ), document.body)}
-        </AnimatePresence>
 
-      </motion.div>
     );
   }
 

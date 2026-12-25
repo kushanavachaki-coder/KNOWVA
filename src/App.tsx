@@ -12,6 +12,7 @@ import StudyMaterialSection from './components/StudyMaterialSection';
 import ChatSection from './components/ChatSection';
 import PlaceholderSection from './components/PlaceholderSection';
 import NotesLibrary from './components/NotesLibrary';
+import NaviCompanion from './components/NaviCompanion';
 import ProfileSection from './components/ProfileSection';
 import SmartRevisionSection from './components/SmartRevisionSection';
 import { TabType, StudyMaterial, Message, StudyNote, User, UserSettings } from './types';
@@ -883,6 +884,8 @@ export default function App() {
         )}
 
       </main>
+
+      <NaviCompanion user={user} activeTab={activeTab} materials={materials} notes={savedStudyNotes} recentMessages={messages.slice(-6).map(message => ({ sender: message.sender, text: message.text }))} onNavigate={setActiveTab} />
     </div>
   );
 }

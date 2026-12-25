@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
 
 
@@ -661,5 +661,31 @@ body {
 @supports not (height: 100dvh) {
   @media (max-width: 767px) {
     .knowva-app { min-height: 100vh; }
+  }
+}
+
+
+/* Ask conversation typography: calm, modern and comfortable to read. */
+#chat-section-container,
+#chat-section-container input,
+#chat-section-container button {
+  font-family: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+}
+#chat-section-container .knowva-assistant-reply {
+  color: #263b53;
+  font-family: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.78;
+  letter-spacing: -0.012em;
+  text-rendering: optimizeLegibility;
+}
+#chat-section-container .knowva-assistant-reply::selection {
+  background: rgba(56, 168, 236, .2);
+}
+@media (max-width: 767px) {
+  #chat-section-container .knowva-assistant-reply {
+    font-size: 14.5px;
+    line-height: 1.75;
   }
 }

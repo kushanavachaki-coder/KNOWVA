@@ -915,8 +915,8 @@ CONVERSATION STYLE:
     try {
       const { question, answer, sources = [], noteMode = "focused", noteFormat = "quick", detailLevel = "balanced" } = req.body;
       const requestedMode = ["focused", "topic", "whole"].includes(noteMode) ? noteMode : "focused";
-      const requestedFormat = ["flashcards", "exam", "diagram", "quick"].includes(noteFormat) ? noteFormat : "quick";
-      const requestedDetail = ["short", "balanced", "detailed"].includes(detailLevel) ? detailLevel : "balanced";
+      const requestedFormat = noteFormat === "flashcards" ? "flashcards" : "exam";
+      const requestedDetail = requestedFormat === "exam" ? "detailed" : "balanced";
       const userId = (req as any).user.uid;
 
       if (!question || !answer) {
@@ -1012,13 +1012,9 @@ CONVERSATION STYLE:
             ? "NOTE SCOPE: Cover the related topic and its important connected subtopics, not unrelated chapters."
             : "NOTE SCOPE: Create a compact overview of the entire PDF, preserving its main sections and key ideas.",
         "NOTE FORMAT: " + requestedFormat + ". " + (requestedFormat === "flashcards"
-          ? "Create 6-12 distinct atomic question-answer flashcards."
-          : requestedFormat === "exam"
-            ? "Create structured exam-ready notes with definitions, explanations, key points and processes."
-            : requestedFormat === "diagram"
-              ? "Create a concept map with real topic concepts and explicit relationships; never use generic process stages."
-              : "Create a compact high-yield quick revision sheet."),
-        "DETAIL LEVEL: " + requestedDetail + ". " + (requestedDetail === "short" ? "Be very concise." : requestedDetail === "detailed" ? "Explain important points fully without padding." : "Be concise but complete."),
+          ? "Create a playful visual memory deck of concept cards, NOT question-and-answer cards."
+          : "Create proper detailed exam notes, like a well-written undergraduate textbook section."),
+        "The student has chosen the format; determine appropriate length from topic complexity. Flashcards should be short and memorable. Exam notes should be detailed enough to study and write a proper exam answer.",
         "",
         "SOURCE RULES:",
         "- Use the supplied PDF sections as the authority for what the document covers. Do not invent document-specific claims.",
@@ -1026,17 +1022,13 @@ CONVERSATION STYLE:
         "- Remove repetition, introductions, filler, lengthy background and decorative wording.",
         "",
         "FORMAT-SPECIFIC CONTENT RULES:",
-        requestedFormat === "quick"
-          ? "- QUICK REVISION: Create a compact, complete memory sheet. Use 4-7 high-value facts, up to 5 essential definitions, 1-3 memory cues and 2-3 self-test questions. Each item must be a complete thought. Never cut a sentence mid-way."
-          : requestedFormat === "flashcards"
-            ? "- FLASHCARDS: Create 6-12 atomic, non-duplicate question/answer cards. Each answer must be complete and independently understandable. Do not rely on the other note sections for the answer."
-            : requestedFormat === "exam"
-              ? "- EXAM NOTES: Write a proper structured study answer with headings, definitions, explanation, mechanisms/examples and key points where relevant. Do not force it into a revision-card word limit. Cover the selected scope completely but avoid repetition."
-              : "- CONCEPT MAP: Identify the central topic and 4-8 genuinely related concepts. Each node must name a real concept, explain it in a complete sentence, and state a meaningful relationship to another named concept. Do not create generic stages such as 'identify', 'compare' or 'relate'.",
+        requestedFormat === "flashcards"
+          ? "- FLASHCARDS: Create 8-12 concept-led cards, never questions. Each card needs a short concept title, one fitting emoji/symbol, a vivid but accurate core explanation, one memory hook, and one example or distinguishing detail where relevant. Vary card styles naturally (definition, process, comparison, structure, function, example) based on the topic."
+          : "- EXAM NOTES: Write a complete, detailed, coherent set of undergraduate exam notes. Use a clear hierarchy of headings and subheadings, accurate definitions, full explanations, classifications, mechanisms in logical steps, examples, biological/real-world significance, and comparison tables when useful. Explain cause-and-effect and relationships. Do not force a fixed number of sections or a short word limit.",
         "- Keep every sentence complete. Never truncate a sentence or add ellipses to meet a word count.",
         "- Avoid filler, generic study advice and repeated facts.",
         "",
-        "DETAIL LEVEL: " + requestedDetail + ". " + (requestedDetail === "short" ? "Use the minimum content needed to preserve the essential meaning." : requestedDetail === "detailed" ? "Explain important ideas more fully, with relevant examples where useful." : "Balance clarity and completeness without padding."),
+        "Do not use a global word budget. Keep all educational explanations complete and useful.",
         "SCOPE: " + (requestedMode === "focused" ? "Only the student's question and directly relevant PDF evidence." : requestedMode === "topic" ? "The related PDF topic and its important connected subtopics." : "A concise but representative overview of the whole PDF."),
         "",
         "STUDENT QUESTION: " + safeQuestion,
@@ -1062,7 +1054,7 @@ CONVERSATION STYLE:
             contents: prompt,
             config: {
               temperature: 0.3,
-              maxOutputTokens: requestedFormat === "exam" ? (requestedDetail === "detailed" ? 5000 : requestedDetail === "balanced" ? 3600 : 2400) : requestedFormat === "diagram" ? 2800 : requestedFormat === "flashcards" ? 2400 : 1600,
+              maxOutputTokens: requestedFormat === "exam" ? 6500 : 3200,
               responseMimeType: "application/json",
               responseSchema: {
                 type: Type.OBJECT,
@@ -1136,10 +1128,16 @@ CONVERSATION STYLE:
                     type: Type.ARRAY,
                     items: {
                       type: Type.OBJECT,
-                      properties: { front: { type: Type.STRING }, back: { type: Type.STRING } },
-                      required: ["front", "back"]
+                      properties: {
+                        title: { type: Type.STRING },
+                        symbol: { type: Type.STRING },
+                        coreIdea: { type: Type.STRING },
+                        memoryHook: { type: Type.STRING },
+                        example: { type: Type.STRING }
+                      },
+                      required: ["title", "symbol", "coreIdea", "memoryHook", "example"]
                     },
-                    description: "Question and answer cards for flashcards format; empty for other formats"
+                    description: "8-12 playful concept cards, not question-answer pairs; empty for exam notes"
                   }
                 },
                 required: [
@@ -1230,46 +1228,44 @@ CONVERSATION STYLE:
           .map((item: any) => cleanText(item, maxChars))
           .filter((item: string) => item.length > 0);
       const rawNodes = Array.isArray(noteObj.conceptMap?.nodes) ? noteObj.conceptMap.nodes : [];
-      const formatLimits = requestedFormat === "quick"
-        ? { nodes: 0, definitions: 5, points: 7, mechanisms: 2, cues: 3, questions: 3, flow: 0, chars: 220 }
-        : requestedFormat === "flashcards"
-          ? { nodes: 0, definitions: 0, points: 0, mechanisms: 0, cues: 0, questions: 0, flow: 0, chars: 420 }
-          : requestedFormat === "exam"
-            ? { nodes: 8, definitions: 14, points: 14, mechanisms: 10, cues: 5, questions: 8, flow: 8, chars: 1800 }
-            : { nodes: 8, definitions: 0, points: 0, mechanisms: 0, cues: 0, questions: 0, flow: 0, chars: 420 };
-      const centralIdea = cleanText(noteObj.centralIdea || noteObj.summary || "", requestedFormat === "exam" ? 900 : 260);
-      const summary = cleanText(noteObj.summary || "", requestedFormat === "exam" ? 2400 : 420);
+      const formatLimits = requestedFormat === "exam"
+        ? { nodes: 8, definitions: 18, points: 18, mechanisms: 14, cues: 6, questions: 10, flow: 8, chars: 2200 }
+        : { nodes: 0, definitions: 0, points: 0, mechanisms: 0, cues: 0, questions: 0, flow: 0, chars: 500 };
+      const centralIdea = cleanText(noteObj.centralIdea || noteObj.summary || "", requestedFormat === "exam" ? 1400 : 260);
+      const summary = cleanText(noteObj.summary || "", requestedFormat === "exam" ? 4000 : 420);
       const learningFlow = cleanList(noteObj.learningFlow, formatLimits.flow, formatLimits.chars);
       const compactNodes = rawNodes.slice(0, formatLimits.nodes)
         .filter((node: any) => node && node.name && node.explanation)
         .map((node: any) => ({
-          name: cleanText(node.name, 100),
-          role: cleanText(node.role || "", 80),
-          explanation: cleanText(node.explanation, requestedFormat === "exam" ? 900 : 320),
-          connection: cleanText(node.connection || "", requestedFormat === "exam" ? 500 : 220)
-        }))
-        .filter((node: any) => node.name && node.explanation);
+          name: cleanText(node.name, 140),
+          role: cleanText(node.role || "", 100),
+          explanation: cleanText(node.explanation, 1400),
+          connection: cleanText(node.connection || "", 700)
+        })).filter((node: any) => node.name && node.explanation);
       const rawDefinitions = Array.isArray(noteObj.definitions) ? noteObj.definitions : [];
       const compactDefinitions = rawDefinitions.slice(0, formatLimits.definitions)
         .filter((item: any) => item && item.term && item.definition)
-        .map((item: any) => ({
-          term: cleanText(item.term, 140),
-          definition: cleanText(item.definition, requestedFormat === "exam" ? 1000 : 300)
-        }));
-      const examPoints = cleanList(noteObj.examPoints, formatLimits.points, formatLimits.chars);
-      const mechanisms = cleanList(noteObj.mechanisms, formatLimits.mechanisms, requestedFormat === "exam" ? 1400 : 320);
-      const memoryCues = cleanList(noteObj.memoryCues, formatLimits.cues, 240);
-      const vivaQuestions = cleanList(noteObj.vivaQuestions, formatLimits.questions, 260);
+        .map((item: any) => ({ term: cleanText(item.term, 180), definition: cleanText(item.definition, 1400) }));
+      const examPoints = cleanList(noteObj.examPoints, formatLimits.points, 1800);
+      const mechanisms = cleanList(noteObj.mechanisms, formatLimits.mechanisms, 2200);
+      const memoryCues = cleanList(noteObj.memoryCues, formatLimits.cues, 500);
+      const vivaQuestions = cleanList(noteObj.vivaQuestions, formatLimits.questions, 500);
       const flashcards = requestedFormat === "flashcards"
         ? (Array.isArray(noteObj.flashcards) ? noteObj.flashcards : [])
-            .filter((card: any) => card && typeof card.front === "string" && typeof card.back === "string")
-            .slice(0, requestedDetail === "short" ? 6 : requestedDetail === "detailed" ? 12 : 9)
-            .map((card: any) => ({ front: cleanText(card.front, 260), back: cleanText(card.back, 700) }))
+            .filter((card: any) => card && typeof card.title === "string" && typeof card.coreIdea === "string")
+            .slice(0, 12)
+            .map((card: any) => ({
+              title: cleanText(card.title, 100),
+              symbol: cleanText(card.symbol || "✨", 12),
+              coreIdea: cleanText(card.coreIdea, 600),
+              memoryHook: cleanText(card.memoryHook || "", 240),
+              example: cleanText(card.example || "", 360)
+            }))
         : [];
       const compiledNote = {
         userId,
         noteFormat: requestedFormat,
-        detailLevel: requestedDetail,
+        detailLevel: requestedFormat === "exam" ? "detailed" : "balanced",
         flashcards,
         title: String(noteObj.title || "Study Notes").replace(/\s+/g, " ").trim().slice(0, 90),
         centralIdea,

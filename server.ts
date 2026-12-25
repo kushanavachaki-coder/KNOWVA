@@ -1051,11 +1051,12 @@ CONVERSATION STYLE:
             contents: prompt,
             config: {
               temperature: 0.3,
+              maxOutputTokens: 2500,
               responseMimeType: "application/json",
               responseSchema: {
                 type: Type.OBJECT,
                 properties: {
-                  title: { type: Type.STRING, description: "Descriptive title for the main subject of the uploaded document" },
+                  title: { type: Type.STRING, description: "Short title naming the specific question topic or broader PDF topic selected by the student" },
                   centralIdea: { type: Type.STRING, description: "One sentence stating the central idea of the document topic" },
                   learningFlow: {
                     type: Type.ARRAY,

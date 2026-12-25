@@ -41,18 +41,18 @@ function directTab(text: string): {tab:TabType;label:string}|null {
 }
 
 function PicoFace({large=false}:{large?:boolean}) {
-  return <motion.div className={large ? "relative flex h-12 w-12 shrink-0 items-center justify-center rounded-[18px] border border-white/35 bg-white/20 shadow-inner" : "relative flex h-12 w-12 shrink-0 items-center justify-center rounded-[18px] border-2 border-white/80 bg-gradient-to-br from-[#DDF6FF] to-[#8EDCFF] shadow-[0_5px_14px_rgba(5,70,130,0.25)]"} animate={{y:[0,-2,0],rotate:[0,1.5,0,-1.5,0]}} transition={{duration:4,repeat:Infinity,ease:"easeInOut"}}>
+  return <div className={large ? "relative flex h-12 w-12 shrink-0 items-center justify-center rounded-[18px] border border-white/35 bg-white/20 shadow-inner" : "relative flex h-12 w-12 shrink-0 items-center justify-center rounded-[18px] border-2 border-white/80 bg-gradient-to-br from-[#DDF6FF] to-[#8EDCFF] shadow-[0_5px_14px_rgba(5,70,130,0.25)]"}>
     <span className="absolute -top-[7px] left-1/2 h-[9px] w-[3px] -translate-x-1/2 rounded-full bg-[#B9F0FF]"/>
-    <motion.span className="absolute -top-[11px] left-1/2 h-[6px] w-[6px] -translate-x-1/2 rounded-full bg-[#FFE08A] shadow-[0_0_8px_rgba(255,224,138,.9)]" animate={{scale:[1,1.3,1]}} transition={{duration:1.8,repeat:Infinity}}/>
+    <span className="absolute -top-[11px] left-1/2 h-[6px] w-[6px] -translate-x-1/2 rounded-full bg-[#FFE08A] shadow-[0_0_8px_rgba(255,224,138,.9)]"/>
     <span className="absolute -left-[5px] top-[17px] h-[12px] w-[5px] rounded-l-full border border-white/70 bg-[#8EDCFF]"/>
     <span className="absolute -right-[5px] top-[17px] h-[12px] w-[5px] rounded-r-full border border-white/70 bg-[#8EDCFF]"/>
     <span className="relative flex h-[29px] w-[36px] items-center justify-center gap-[7px] rounded-[11px] border border-[#A8E9FF] bg-[#164C82] shadow-inner">
-      <motion.i className="h-[6px] w-[6px] rounded-full bg-[#A9F5FF] shadow-[0_0_7px_#8DEBFF]" animate={{opacity:[1,1,0.2,1],scaleY:[1,1,0.15,1]}} transition={{duration:4.5,repeat:Infinity,times:[0,.88,.92,1]}}/>
-      <motion.i className="h-[6px] w-[6px] rounded-full bg-[#A9F5FF] shadow-[0_0_7px_#8DEBFF]" animate={{opacity:[1,1,0.2,1],scaleY:[1,1,0.15,1]}} transition={{duration:4.5,repeat:Infinity,times:[0,.88,.92,1]}}/>
+      <i className="h-[6px] w-[6px] rounded-full bg-[#A9F5FF] shadow-[0_0_7px_#8DEBFF]"/>
+      <i className="h-[6px] w-[6px] rounded-full bg-[#A9F5FF] shadow-[0_0_7px_#8DEBFF]"/>
       <span className="absolute bottom-[4px] left-1/2 h-[3px] w-[9px] -translate-x-1/2 rounded-full bg-[#FFCF83]"/>
     </span>
     <span className="absolute -bottom-[2px] left-1/2 h-[3px] w-[16px] -translate-x-1/2 rounded-full bg-white/80"/>
-  </motion.div>;
+  </div>;
 }
 
 export default function NaviCompanion({user,activeTab,materials,notes,recentMessages,onNavigate}:Props) {
@@ -62,8 +62,10 @@ export default function NaviCompanion({user,activeTab,materials,notes,recentMess
   const [messages,setMessages]=useState<ChatMessage[]>([]);
   const scrollRef=useRef<HTMLDivElement>(null);
   const inputRef=useRef<HTMLInputElement>(null);
-  useEffect(()=>{if(open){const timer=window.setTimeout(()=>inputRef.current?.focus(),180);return()=>window.clearTimeout(timer);}},[open]);
-  useEffect(()=>{scrollRef.current?.scrollTo({top:scrollRef.current.scrollHeight,behavior:'smooth'});},[messages,loading]);
+  // Keep the mobile keyboard closed when Pico opens; focus automatically on desktop only.
+  useEffect(()=>{if(open&&window.matchMedia('(min-width: 640px)').matches){const timer=window.setTimeout(()=>inputRef.current?.focus(),120);return()=>window.clearTimeout(timer);}},[open]);
+  // Avoid animated scroll on every loading-state change; jump only when a message arrives.
+  useEffect(()=>{if(scrollRef.current)scrollRef.current.scrollTop=scrollRef.current.scrollHeight;},[messages]);
 
   const send=async(raw:string)=>{
     const text=raw.trim(); if(!text||loading)return;
@@ -102,11 +104,11 @@ export default function NaviCompanion({user,activeTab,materials,notes,recentMess
 
   return <div className="fixed bottom-[86px] right-4 z-[80] sm:bottom-6 sm:right-6" aria-live="polite">
     <AnimatePresence>
-      {open&&<motion.section initial={{opacity:0,y:18,scale:0.97}} animate={{opacity:1,y:0,scale:1}} exit={{opacity:0,y:12,scale:0.98}} transition={{type:'spring',stiffness:360,damping:30}} className="mb-3 flex h-[min(590px,calc(100dvh-130px))] w-[min(390px,calc(100vw-28px))] flex-col overflow-hidden rounded-[28px] border border-sky-100 bg-white shadow-[0_24px_80px_rgba(24,92,150,0.24)]" role="dialog" aria-label="Pico study companion">
+      {open&&<motion.section initial={{opacity:0,y:18,scale:0.97}} animate={{opacity:1,y:0,scale:1}} exit={{opacity:0,y:12,scale:0.98}} transition={{duration:0.16,ease:'easeOut'}} className="mb-3 flex h-[min(590px,calc(100dvh-130px))] w-[min(390px,calc(100vw-28px))] flex-col overflow-hidden rounded-[28px] border border-sky-100 bg-white shadow-[0_24px_80px_rgba(24,92,150,0.24)]" role="dialog" aria-label="Pico study companion">
         <div className="relative shrink-0 overflow-hidden bg-gradient-to-br from-[#126FCB] via-[#248FE4] to-[#5ABCF4] px-4 pb-4 pt-4 text-white">
           <div className="pointer-events-none absolute -right-7 -top-10 h-32 w-32 rounded-full border border-white/20"/><div className="pointer-events-none absolute right-8 top-7 h-16 w-16 rounded-full border border-white/20"/>
           <div className="relative flex items-center gap-3">
-            <div className="relative flex h-12 w-12 items-center justify-center rounded-[18px] border border-white/30 bg-white/20 shadow-inner"><PicoFace large/><motion.span className="absolute -right-1 -top-1 h-3 w-3 rounded-full border-2 border-sky-500 bg-emerald-300" animate={{scale:[1,1.2,1]}} transition={{duration:2,repeat:Infinity}}/></div>
+            <div className="relative flex h-12 w-12 items-center justify-center rounded-[18px] border border-white/30 bg-white/20 shadow-inner"><PicoFace large/><span className="absolute -right-1 -top-1 h-3 w-3 rounded-full border-2 border-sky-500 bg-emerald-300"/></div>
             <div className="min-w-0 flex-1"><div className="flex items-center gap-1.5"><h2 className="text-[17px] font-black">Pico</h2><span className="rounded-full border border-white/25 bg-white/15 px-2 py-0.5 text-[9px] font-bold">KNOWVA GUIDE</span></div><p className="mt-0.5 text-[11px] font-medium text-sky-50">Your learning journey, connected.</p></div>
             <button onClick={()=>setOpen(false)} className="rounded-xl p-2 text-white/90 hover:bg-white/15" aria-label="Minimise Pico"><Minimize2 size={17}/></button>
             <button onClick={()=>{setOpen(false);setMessages([]);}} className="rounded-xl p-2 text-white/90 hover:bg-white/15" aria-label="Close Pico"><X size={17}/></button>
@@ -128,6 +130,6 @@ export default function NaviCompanion({user,activeTab,materials,notes,recentMess
         </div>
       </motion.section>}
     </AnimatePresence>
-    <motion.button type="button" onClick={()=>setOpen(value=>!value)} whileHover={{scale:1.05}} whileTap={{scale:0.94}} className="group relative ml-auto flex h-[58px] w-[58px] items-center justify-center rounded-[21px] border border-white/70 bg-gradient-to-br from-[#116FCB] via-[#2696E8] to-[#63C6F6] text-white shadow-[0_10px_28px_rgba(24,126,205,0.34)] ring-4 ring-sky-100/70" aria-label={open?'Close Pico assistant':'Open Pico assistant'} title="Meet Pico"><motion.span className="absolute inset-0 rounded-[21px] border border-white/50" animate={{scale:[1,1.17,1],opacity:[0.55,0,0.55]}} transition={{duration:2.8,repeat:Infinity,ease:'easeInOut'}}/><PicoFace/><span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-white bg-[#FFCB63] px-1 text-[8px] font-black text-[#714600]">N</span></motion.button>
+    <button type="button" onClick={()=>setOpen(value=>!value)} className="group relative ml-auto flex h-[58px] w-[58px] items-center justify-center rounded-[21px] border border-white/70 bg-gradient-to-br from-[#116FCB] via-[#2696E8] to-[#63C6F6] text-white shadow-[0_10px_28px_rgba(24,126,205,0.34)] ring-4 ring-sky-100/70" aria-label={open?'Close Pico assistant':'Open Pico assistant'} title="Meet Pico"><span className="absolute inset-0 rounded-[21px] border border-white/50"/><PicoFace/><span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-white bg-[#FFCB63] px-1 text-[8px] font-black text-[#714600]">N</span></button>
   </div>;
 }

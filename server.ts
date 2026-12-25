@@ -1199,51 +1199,64 @@ CONVERSATION STYLE:
         console.log(`[STUDY NOTE DIAGNOSTIC] StudyNote validation succeeded ✓`);
       }
 
-      // Enforce the compact revision-card budget in code as well as in the prompt.
-      // This keeps the existing saved-note schema intact while preventing oversized model output.
-      const compactText = (value: any, maxChars: number): string => {
-        const text = String(value ?? "").replace(/\s+/g, " ").trim();
-        if (text.length <= maxChars) return text;
-        const shortened = text.slice(0, maxChars - 1);
-        const lastSpace = shortened.lastIndexOf(" ");
-        return (lastSpace > Math.floor(maxChars * 0.65) ? shortened.slice(0, lastSpace) : shortened).trimEnd() + "…";
+      // Hard global word budget: prevent every section from independently filling its own limit.
+      // Keep the existing note schema, but spend words only on the highest-value revision content.
+      const wordBudget = { remaining: requestedMode === "focused" ? 165 : 235 };
+      const compactWords = (value: any, maxWords: number): string => {
+        const words = String(value ?? "").replace(/\\s+/g, " ").trim().split(" ").filter(Boolean);
+        if (!words.length || wordBudget.remaining <= 0) return "";
+        const allowed = Math.min(maxWords, wordBudget.remaining);
+        const selected = words.slice(0, allowed);
+        wordBudget.remaining -= selected.length;
+        return selected.join(" ") + (selected.length < words.length ? "…" : "");
       };
-      const compactStringList = (value: any, maxItems: number, maxChars: number): string[] =>
-        (Array.isArray(value) ? value : [])
-          .slice(0, maxItems)
-          .map((item: any) => compactText(item, maxChars))
-          .filter((item: string) => item.length > 0);
+      const compactList = (value: any, maxItems: number, maxWordsPerItem: number): string[] => {
+        const result: string[] = [];
+        for (const item of (Array.isArray(value) ? value : []).slice(0, maxItems)) {
+          if (wordBudget.remaining <= 0) break;
+          const compacted = compactWords(item, maxWordsPerItem);
+          if (compacted) result.push(compacted);
+        }
+        return result;
+      };
 
       const rawNodes = Array.isArray(noteObj.conceptMap?.nodes) ? noteObj.conceptMap.nodes : [];
+      const compactNodes: any[] = [];
+      for (const node of rawNodes.slice(0, requestedMode === "focused" ? 3 : 4)) {
+        if (!node || !node.name || !node.explanation || wordBudget.remaining <= 0) continue;
+        const compactNode = {
+          name: compactWords(node.name, 5),
+          role: compactWords(node.role || "", 3),
+          explanation: compactWords(node.explanation, 16),
+          connection: compactWords(node.connection || "", 4)
+        };
+        if (compactNode.name && compactNode.explanation) compactNodes.push(compactNode);
+      }
+
+      const compactDefinitions: any[] = [];
+      for (const definition of (Array.isArray(noteObj.definitions) ? noteObj.definitions : [])
+        .slice(0, requestedMode === "focused" ? 3 : 5)) {
+        if (!definition || !definition.term || !definition.definition || wordBudget.remaining <= 0) continue;
+        const item = {
+          term: compactWords(definition.term, 4),
+          definition: compactWords(definition.definition, 13)
+        };
+        if (item.term && item.definition) compactDefinitions.push(item);
+      }
+
       const compiledNote = {
         userId,
-        title: compactText(noteObj.title, 90),
-        centralIdea: compactText(noteObj.centralIdea || noteObj.summary || "", 180),
-        learningFlow: compactStringList(noteObj.learningFlow, 4, 90),
-        conceptMap: {
-          nodes: rawNodes
-            .slice(0, requestedMode === "focused" ? 4 : 6)
-            .filter((node: any) => node && node.name && node.explanation)
-            .map((node: any) => ({
-              name: compactText(node.name, 55),
-              role: compactText(node.role || "", 35),
-              explanation: compactText(node.explanation, 180),
-              connection: compactText(node.connection || "", 65)
-            }))
-        },
-        summary: compactText(noteObj.summary, 320),
-        keyConcepts: compactStringList(noteObj.keyConcepts, 6, 55),
-        definitions: (Array.isArray(noteObj.definitions) ? noteObj.definitions : [])
-          .slice(0, requestedMode === "focused" ? 5 : 7)
-          .filter((d: any) => d && typeof d === "object" && d.term && d.definition)
-          .map((d: any) => ({
-            term: compactText(d.term, 55),
-            definition: compactText(d.definition, 145)
-          })),
-        mechanisms: compactStringList(noteObj.mechanisms, 4, 110),
-        examPoints: compactStringList(noteObj.examPoints, 5, 125),
-        memoryCues: compactStringList(noteObj.memoryCues, 2, 110),
-        vivaQuestions: compactStringList(noteObj.vivaQuestions, 3, 100),
+        title: String(noteObj.title || "Study Notes").replace(/\\s+/g, " ").trim().slice(0, 90),
+        centralIdea: compactWords(noteObj.centralIdea || noteObj.summary || "", 18),
+        learningFlow: compactList(noteObj.learningFlow, 3, 9),
+        conceptMap: { nodes: compactNodes },
+        summary: compactWords(noteObj.summary || "", 24),
+        keyConcepts: compactNodes.map((node: any) => node.name).filter(Boolean),
+        definitions: compactDefinitions,
+        mechanisms: compactList(noteObj.mechanisms, 3, 10),
+        examPoints: compactList(noteObj.examPoints, 4, 10),
+        memoryCues: compactList(noteObj.memoryCues, 2, 8),
+        vivaQuestions: compactList(noteObj.vivaQuestions, requestedMode === "focused" ? 2 : 3, 9),
         sourceTitle,
         createdAt: new Date().toISOString(),
         isFavorite: false

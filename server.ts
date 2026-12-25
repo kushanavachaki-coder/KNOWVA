@@ -916,7 +916,6 @@ CONVERSATION STYLE:
       const { question, answer, sources = [], noteMode = "focused", noteFormat = "quick", detailLevel = "balanced" } = req.body;
       const requestedMode = ["focused", "topic", "whole"].includes(noteMode) ? noteMode : "focused";
       const requestedFormat = noteFormat === "flashcards" ? "flashcards" : "exam";
-      const requestedDetail = requestedFormat === "exam" ? "detailed" : "balanced";
       const userId = (req as any).user.uid;
 
       if (!question || !answer) {

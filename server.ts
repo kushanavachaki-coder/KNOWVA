@@ -1031,7 +1031,7 @@ CONVERSATION STYLE:
         "- If a section adds no new learning value, return an empty array. Never repeat facts between sections.",
         "- Use keywords, short phrases, contrasts and tables-in-words; avoid long paragraphs, introductions, conclusions and generic advice.",
         "",
-        "FINAL LENGTH TARGET: focused note 250-400 words; broader topic note 350-550 words. Prefer the lower end. Keep all existing JSON fields, but keep their contents brief enough to revise in 3 minutes.",
+        "FINAL LENGTH TARGET: focused note 100-160 words; broader topic note 170-230 words. Prefer the lower end. This is a quick-recall sheet, not a chapter.",
         "",
         "STUDENT QUESTION: " + safeQuestion,
         "ASK ANSWER (important context for the exact doubt): " + safeAnswer,
@@ -1056,7 +1056,7 @@ CONVERSATION STYLE:
             contents: prompt,
             config: {
               temperature: 0.3,
-              maxOutputTokens: 1700,
+              maxOutputTokens: 1200,
               responseMimeType: "application/json",
               responseSchema: {
                 type: Type.OBJECT,
@@ -1199,14 +1199,13 @@ CONVERSATION STYLE:
         console.log(`[STUDY NOTE DIAGNOSTIC] StudyNote validation succeeded ✓`);
       }
 
-      // Hard global word budget: prevent every section from independently filling its own limit.
-      // Keep the existing note schema, but spend words only on the highest-value revision content.
-      const wordBudget = { remaining: requestedMode === "focused" ? 165 : 235 };
+      // A single shared word budget is the final guardrail: no section can grow independently.
+      // Preserve every existing field, but reserve space for recall, key facts and self-testing.
+      const wordBudget = { remaining: requestedMode === "focused" ? 150 : 215 };
       const compactWords = (value: any, maxWords: number): string => {
-        const words = String(value ?? "").replace(/\\s+/g, " ").trim().split(" ").filter(Boolean);
+        const words = String(value ?? "").replace(/\s+/g, " ").trim().split(" ").filter(Boolean);
         if (!words.length || wordBudget.remaining <= 0) return "";
-        const allowed = Math.min(maxWords, wordBudget.remaining);
-        const selected = words.slice(0, allowed);
+        const selected = words.slice(0, Math.min(maxWords, wordBudget.remaining));
         wordBudget.remaining -= selected.length;
         return selected.join(" ") + (selected.length < words.length ? "…" : "");
       };
@@ -1214,49 +1213,59 @@ CONVERSATION STYLE:
         const result: string[] = [];
         for (const item of (Array.isArray(value) ? value : []).slice(0, maxItems)) {
           if (wordBudget.remaining <= 0) break;
-          const compacted = compactWords(item, maxWordsPerItem);
-          if (compacted) result.push(compacted);
+          const text = compactWords(item, maxWordsPerItem);
+          if (text) result.push(text);
         }
         return result;
       };
 
       const rawNodes = Array.isArray(noteObj.conceptMap?.nodes) ? noteObj.conceptMap.nodes : [];
+      const rawDefinitions = Array.isArray(noteObj.definitions) ? noteObj.definitions : [];
       const compactNodes: any[] = [];
-      for (const node of rawNodes.slice(0, requestedMode === "focused" ? 3 : 4)) {
+      const compactDefinitions: any[] = [];
+
+      const centralIdea = compactWords(noteObj.centralIdea || noteObj.summary || "", 15);
+      const summary = compactWords(noteObj.summary || "", 15);
+      const learningFlow = compactList(noteObj.learningFlow, 3, 7);
+
+      for (const node of rawNodes.slice(0, requestedMode === "focused" ? 2 : 3)) {
         if (!node || !node.name || !node.explanation || wordBudget.remaining <= 0) continue;
         const compactNode = {
-          name: compactWords(node.name, 5),
-          role: compactWords(node.role || "", 3),
-          explanation: compactWords(node.explanation, 16),
-          connection: compactWords(node.connection || "", 4)
+          name: compactWords(node.name, 3),
+          role: compactWords(node.role || "", 2),
+          explanation: compactWords(node.explanation, 10),
+          connection: compactWords(node.connection || "", 2)
         };
         if (compactNode.name && compactNode.explanation) compactNodes.push(compactNode);
       }
 
-      const compactDefinitions: any[] = [];
-      for (const definition of (Array.isArray(noteObj.definitions) ? noteObj.definitions : [])
-        .slice(0, requestedMode === "focused" ? 3 : 5)) {
+      for (const definition of rawDefinitions.slice(0, requestedMode === "focused" ? 2 : 3)) {
         if (!definition || !definition.term || !definition.definition || wordBudget.remaining <= 0) continue;
         const item = {
-          term: compactWords(definition.term, 4),
-          definition: compactWords(definition.definition, 13)
+          term: compactWords(definition.term, 3),
+          definition: compactWords(definition.definition, 9)
         };
         if (item.term && item.definition) compactDefinitions.push(item);
       }
 
+      const examPoints = compactList(noteObj.examPoints, 3, 8);
+      const mechanisms = compactList(noteObj.mechanisms, 2, 8);
+      const memoryCues = compactList(noteObj.memoryCues, 2, 5);
+      const vivaQuestions = compactList(noteObj.vivaQuestions, requestedMode === "focused" ? 2 : 3, 6);
+
       const compiledNote = {
         userId,
-        title: String(noteObj.title || "Study Notes").replace(/\\s+/g, " ").trim().slice(0, 90),
-        centralIdea: compactWords(noteObj.centralIdea || noteObj.summary || "", 18),
-        learningFlow: compactList(noteObj.learningFlow, 3, 9),
+        title: String(noteObj.title || "Study Notes").replace(/\s+/g, " ").trim().slice(0, 90),
+        centralIdea,
+        learningFlow,
         conceptMap: { nodes: compactNodes },
-        summary: compactWords(noteObj.summary || "", 24),
+        summary,
         keyConcepts: compactNodes.map((node: any) => node.name).filter(Boolean),
         definitions: compactDefinitions,
-        mechanisms: compactList(noteObj.mechanisms, 3, 10),
-        examPoints: compactList(noteObj.examPoints, 4, 10),
-        memoryCues: compactList(noteObj.memoryCues, 2, 8),
-        vivaQuestions: compactList(noteObj.vivaQuestions, requestedMode === "focused" ? 2 : 3, 9),
+        mechanisms,
+        examPoints,
+        memoryCues,
+        vivaQuestions,
         sourceTitle,
         createdAt: new Date().toISOString(),
         isFavorite: false

@@ -34,6 +34,15 @@ function formatAssistantReply(value: string): string {
   return String(value || "")
     .replace(/```[a-zA-Z0-9_-]*\n?/g, "")
     .replace(/```/g, "")
+    .replace(/&nbsp;|&#160;|&#xA0;/gi, " ")
+    .replace(/&#x([0-9a-f]+);/gi, (_, hex: string) => String.fromCodePoint(parseInt(hex, 16)))
+    .replace(/&#(\d+);/g, (_, decimal: string) => String.fromCodePoint(parseInt(decimal, 10)))
+    .replace(/&amp;/gi, "&")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/<\/?(?:p|div|span|br|strong|em|b|i|ul|ol|li|h[1-6])\b[^>]*>/gi, "")
     .replace(/^\s{0,3}#{1,6}\s*/gm, "")
     .replace(/\*\*(.*?)\*\*/gs, "$1")
     .replace(/__(.*?)__/gs, "$1")
@@ -416,35 +425,19 @@ export default function ChatSection({
                   </div>
 
                   {/* Body Text */}
-                  <div className="whitespace-pre-wrap break-words text-sm font-normal leading-7 text-slate-700">{msg.sender === 'assistant' ? formatAssistantReply(msg.text) : msg.text}</div>
+                  <div className="knowva-assistant-reply whitespace-pre-wrap break-words">{msg.sender === 'assistant' ? formatAssistantReply(msg.text) : msg.text}</div>
                   
                   {/* Sources display & Action labels */}
                   {msg.sender === 'assistant' && (
                     <div className="mt-4 pt-3 border-t border-slate-100 space-y-2.5">
                       
-                      {/* Document vs Extra Info Banner Indicator */}
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        {materials.length > 0 ? (
-                          <div className="flex items-center gap-1 text-[10px] bg-emerald-50 text-emerald-700 border border-emerald-100 px-2 py-0.5 rounded-lg font-bold">
-                            <Check className="h-3 w-3 text-emerald-600" />
-                            <span>Syllabus Verified</span>
-                          </div>
-                        ) : (
-                          <div className="flex items-center gap-1 text-[10px] bg-amber-50 text-amber-700 border border-amber-100 px-2 py-0.5 rounded-lg font-bold">
-                            <Info className="h-3 w-3 text-amber-600" />
-                            <span>Extra Info Supplemental</span>
-                          </div>
-                        )}
-
-                        {/* Page citations */}
-                        {msg.sources && msg.sources.length > 0 && (
-                          <div className="flex items-center gap-1 text-[10px] text-slate-400 font-bold">
-                            <Bookmark className="h-3 w-3 text-sky-500" />
-                            <span className="truncate max-w-[120px]">{msg.sources[0].title} (p. {msg.sources[0].page})</span>
-                          </div>
-                        )}
-                      </div>
-
+                      {/* Quiet source reference: no misleading verification badge. */}
+                      {msg.sources && msg.sources.length > 0 && (
+                        <div className="flex items-center gap-1.5 text-[11px] text-slate-500 font-medium">
+                          <Bookmark className="h-3.5 w-3.5 text-sky-500 shrink-0" />
+                          <span className="truncate">{msg.sources[0].title}{msg.sources[0].page ? ` · page ${msg.sources[0].page}` : ""}</span>
+                        </div>
+                      )}
                       {/* Create Note Card */}
                       <div className="flex justify-end pt-1">
                         <button
@@ -479,7 +472,7 @@ export default function ChatSection({
                 <div className="max-w-[90%] rounded-2xl p-4 text-xs bg-white border border-slate-100/70 shadow-sm">
                   <div className="flex items-center gap-2 text-slate-500 font-bold">
                     <Loader2 className="h-3.5 w-3.5 text-sky-500 animate-spin" />
-                    <span>Knowva is researching your syllabus context...</span>
+                    <span>Knowva is preparing your answer...</span>
                   </div>
                 </div>
               </div>

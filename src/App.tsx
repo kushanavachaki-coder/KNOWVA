@@ -218,7 +218,10 @@ export default function App() {
           vivaQuestions: Array.isArray(data.vivaQuestions) ? data.vivaQuestions : [],
           sourceTitle: String(data.sourceTitle || 'General Knowledge'),
           createdAt: rawDate ? new Date(rawDate) : new Date(Date.now()),
-          isFavorite: Boolean(data.isFavorite)
+          isFavorite: Boolean(data.isFavorite),
+          noteFormat: ['flashcards', 'exam', 'diagram', 'quick'].includes(data.noteFormat) ? data.noteFormat : undefined,
+          detailLevel: ['short', 'balanced', 'detailed'].includes(data.detailLevel) ? data.detailLevel : undefined,
+          flashcards: Array.isArray(data.flashcards) ? data.flashcards : []
         });
       });
       const uniqueNotes = Array.from(new Map(notes.map(note => [note.id, note])).values());

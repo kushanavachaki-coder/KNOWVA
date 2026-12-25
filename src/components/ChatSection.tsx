@@ -12,8 +12,6 @@ import {
   FileText, 
   Sparkles, 
   FileEdit, 
-  Check, 
-  Info,
   ArrowRight,
   Bookmark,
   Loader2
@@ -377,7 +375,7 @@ export default function ChatSection({
                 Study smarter with your notes.
               </h1>
               <p className="text-[11px] text-slate-500 max-w-xs mx-auto leading-normal font-medium">
-                Knowva answers study questions and drafts note cards based strictly on your syllabus, keeping your dialogue facts-anchored.
+                Knowva uses your study materials to guide clear explanations and helpful study notes.
               </p>
             </div>
 
@@ -512,8 +510,8 @@ export default function ChatSection({
           
           <p className="text-[9px] text-center text-slate-400 mt-2 font-semibold">
             {materials.length > 0 
-              ? `Knowva answers are anchored to context from: "${materials[materials.length - 1].name}".`
-              : "Upload PDF or paste notes above to target answers directly to your syllabus."}
+              ? "Your study material is ready. Ask a question to explore any topic."
+              : "Upload a PDF or paste notes to connect your questions to your course material."}
           </p>
         </form>
       </div>

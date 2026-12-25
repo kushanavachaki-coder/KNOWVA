@@ -781,7 +781,9 @@ body {
 }
 @media (prefers-reduced-motion: reduce) {
   .knowva-memory-card-inner,.knowva-memory-progress span,.knowva-memory-orbit,.knowva-memory-emoji,.knowva-memory-flip-button,.knowva-memory-controls > button,.knowva-memory-dots button { animation:none !important; transition:none !important; }
-  .knowva-memory-card-wrap.is-revealed .knowva-memory-card-inner { transform:none; }
-  .knowva-memory-front { display:none; }
+  .knowva-memory-card-inner { transform:none !important; }
+  .knowva-memory-front { transform:none !important; }
+  .knowva-memory-back { transform:none !important; }
+  .knowva-memory-card-wrap.is-revealed .knowva-memory-front { display:none; }
   .knowva-memory-card-wrap:not(.is-revealed) .knowva-memory-back { display:none; }
 }

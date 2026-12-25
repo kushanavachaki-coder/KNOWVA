@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
 import { ArrowUpRight, BookOpen, Brain, GraduationCap, Minimize2, Sparkles, Zap, X } from 'lucide-react';
 import { fetchWithTimeout } from '../utils/apiTimeout';
 import { TabType, StudyMaterial, StudyNote, User } from '../types';
@@ -103,8 +102,7 @@ export default function NaviCompanion({user,activeTab,materials,notes,recentMess
   const apply=(action?:Action)=>{if(action?.type==='navigate'&&action.tab&&tabs.some(item=>item.tab===action.tab)){onNavigate(action.tab);setOpen(false);}};
 
   return <div className="fixed bottom-[86px] right-4 z-[80] sm:bottom-6 sm:right-6" aria-live="polite">
-    <AnimatePresence>
-      {open&&<motion.section initial={{opacity:0,y:18,scale:0.97}} animate={{opacity:1,y:0,scale:1}} exit={{opacity:0,y:12,scale:0.98}} transition={{duration:0.16,ease:'easeOut'}} className="mb-3 flex h-[min(590px,calc(100dvh-130px))] w-[min(390px,calc(100vw-28px))] flex-col overflow-hidden rounded-[28px] border border-sky-100 bg-white shadow-[0_24px_80px_rgba(24,92,150,0.24)]" role="dialog" aria-label="Pico study companion">
+    {open&&<section className="pico-panel-enter mb-3 flex h-[min(590px,calc(100dvh-130px))] w-[min(390px,calc(100vw-28px))] flex-col overflow-hidden rounded-[28px] border border-sky-100 bg-white shadow-[0_24px_80px_rgba(24,92,150,0.24)]" role="dialog" aria-label="Pico study companion">
         <div className="relative shrink-0 overflow-hidden bg-gradient-to-br from-[#126FCB] via-[#248FE4] to-[#5ABCF4] px-4 pb-4 pt-4 text-white">
           <div className="pointer-events-none absolute -right-7 -top-10 h-32 w-32 rounded-full border border-white/20"/><div className="pointer-events-none absolute right-8 top-7 h-16 w-16 rounded-full border border-white/20"/>
           <div className="relative flex items-center gap-3">
@@ -128,8 +126,7 @@ export default function NaviCompanion({user,activeTab,materials,notes,recentMess
           <form onSubmit={event=>{event.preventDefault();void send(input);}} className="flex items-center gap-2 rounded-[18px] border border-sky-200 bg-[#F7FBFF] p-1.5 pl-3 shadow-inner focus-within:border-sky-400"><input ref={inputRef} value={input} onChange={event=>setInput(event.target.value)} placeholder="Ask Pico about your Knowva journey…" className="min-w-0 flex-1 bg-transparent py-2 text-[12px] font-medium text-slate-700 outline-none placeholder:text-slate-400" disabled={loading}/><button type="submit" disabled={!input.trim()||loading} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[13px] bg-gradient-to-br from-[#147BD0] to-[#43B4F2] text-white shadow-md disabled:opacity-40" aria-label="Send to Pico"><ArrowUpRight size={17}/></button></form>
           <p className="mt-1.5 text-center text-[9px] font-medium text-slate-400">Pico guides and navigates. Your specialist study tools remain in charge.</p>
         </div>
-      </motion.section>}
-    </AnimatePresence>
+      </section>}
     <button type="button" onClick={()=>setOpen(value=>!value)} className="group relative ml-auto flex h-[58px] w-[58px] items-center justify-center rounded-[21px] border border-white/70 bg-gradient-to-br from-[#116FCB] via-[#2696E8] to-[#63C6F6] text-white shadow-[0_10px_28px_rgba(24,126,205,0.34)] ring-4 ring-sky-100/70" aria-label={open?'Close Pico assistant':'Open Pico assistant'} title="Meet Pico"><span className="absolute inset-0 rounded-[21px] border border-white/50"/><PicoFace/><span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-white bg-[#FFCB63] px-1 text-[8px] font-black text-[#714600]">N</span></button>
   </div>;
 }

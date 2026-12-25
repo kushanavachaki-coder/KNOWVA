@@ -1010,7 +1010,7 @@ CONVERSATION STYLE:
           ? "NOTE SCOPE: Stay focused on the exact question and relevant PDF passages."
           : requestedMode === "topic"
             ? "NOTE SCOPE: Cover the related topic and its important connected subtopics, not unrelated chapters."
-            : "NOTE SCOPE: Create a compact overview of the entire PDF, preserving its main sections and key ideas.",
+            : "NOTE SCOPE: Create detailed, organised study notes covering the entire PDF, preserving its main sections and key ideas.",
         "NOTE FORMAT: " + requestedFormat + ". " + (requestedFormat === "flashcards"
           ? "Create a playful visual memory deck of concept cards, NOT question-and-answer cards."
           : "Create proper detailed exam notes, like a well-written undergraduate textbook section."),
@@ -1019,7 +1019,7 @@ CONVERSATION STYLE:
         "SOURCE RULES:",
         "- Use the supplied PDF sections as the authority for what the document covers. Do not invent document-specific claims.",
         "- Explain necessary academic concepts accurately in simple undergraduate language.",
-        "- Remove repetition, introductions, filler, lengthy background and decorative wording.",
+        "- Remove repetition and filler, but retain useful background, context, and introductions that help explain the subject.",
         "",
         "FORMAT-SPECIFIC CONTENT RULES:",
         requestedFormat === "flashcards"
@@ -1086,7 +1086,20 @@ CONVERSATION STYLE:
                     },
                     required: ["nodes"]
                   },
-                  summary: { type: Type.STRING, description: "A concise overview of no more than three short sentences" },
+                  summary: { type: Type.STRING, description: "A useful overview of the selected topic" },
+                  sections: {
+                    type: Type.ARRAY,
+                    items: {
+                      type: Type.OBJECT,
+                      properties: {
+                        heading: { type: Type.STRING },
+                        content: { type: Type.STRING },
+                        keyPoints: { type: Type.ARRAY, items: { type: Type.STRING } }
+                      },
+                      required: ["heading", "content", "keyPoints"]
+                    },
+                    description: "For exam notes, 4-10 logically ordered detailed sections with full explanations and supporting points. Empty for flashcards."
+                  },
                   keyConcepts: {
                     type: Type.ARRAY,
                     items: { type: Type.STRING },
@@ -1146,6 +1159,7 @@ CONVERSATION STYLE:
                   "learningFlow",
                   "conceptMap",
                   "summary",
+                  "sections",
                   "keyConcepts",
                   "definitions",
                   "mechanisms",
@@ -1262,11 +1276,21 @@ CONVERSATION STYLE:
               example: cleanText(card.example || "", 360)
             }))
         : [];
+      const sections = requestedFormat === "exam" && Array.isArray(noteObj.sections)
+        ? noteObj.sections.slice(0, 12)
+            .filter((section: any) => section && typeof section.heading === "string" && typeof section.content === "string")
+            .map((section: any) => ({
+              heading: cleanText(section.heading, 180),
+              content: cleanText(section.content, 5200),
+              keyPoints: cleanList(section.keyPoints, 10, 1200)
+            }))
+        : [];
       const compiledNote = {
         userId,
         noteFormat: requestedFormat,
         detailLevel: requestedFormat === "exam" ? "detailed" : "balanced",
         flashcards,
+        sections,
         title: String(noteObj.title || "Study Notes").replace(/\s+/g, " ").trim().slice(0, 90),
         centralIdea,
         learningFlow,

@@ -1,4 +1,4 @@
-const CACHE_NAME = "knowva-shell-v1";
+const CACHE_NAME = "knowva-shell-v2";
 const APP_SHELL = ["/", "/index.html", "/knowva-mark.svg", "/manifest.webmanifest"];
 
 self.addEventListener("install", (event) => {

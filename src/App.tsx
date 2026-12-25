@@ -221,7 +221,8 @@ export default function App() {
           isFavorite: Boolean(data.isFavorite),
           noteFormat: ['flashcards', 'exam', 'diagram', 'quick'].includes(data.noteFormat) ? data.noteFormat : undefined,
           detailLevel: ['short', 'balanced', 'detailed'].includes(data.detailLevel) ? data.detailLevel : undefined,
-          flashcards: Array.isArray(data.flashcards) ? data.flashcards : []
+          flashcards: Array.isArray(data.flashcards) ? data.flashcards : [],
+          sections: Array.isArray(data.sections) ? data.sections : []
         });
       });
       const uniqueNotes = Array.from(new Map(notes.map(note => [note.id, note])).values());
@@ -378,7 +379,8 @@ export default function App() {
         isFavorite: false,
         noteFormat: newNote.noteFormat || 'quick',
         detailLevel: newNote.detailLevel || 'balanced',
-        flashcards: newNote.flashcards || []
+        flashcards: newNote.flashcards || [],
+        sections: newNote.sections || []
       });
       if (import.meta.env.DEV) {
         console.log("[DIAGNOSTIC] Firestore save succeeded ✓ (Document ID: " + noteId + ")");

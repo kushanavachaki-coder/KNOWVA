@@ -913,8 +913,10 @@ CONVERSATION STYLE:
   // 3. Generate Personalized Study Note (based on question + answer + context)
   app.post("/api/notes/generate", requireAuth, async (req, res) => {
     try {
-      const { question, answer, sources = [], noteMode = "focused" } = req.body;
-      const requestedMode = noteMode === "topic" ? "topic" : "focused";
+      const { question, answer, sources = [], noteMode = "focused", noteFormat = "quick", detailLevel = "balanced" } = req.body;
+      const requestedMode = ["focused", "topic", "whole"].includes(noteMode) ? noteMode : "focused";
+      const requestedFormat = ["flashcards", "exam", "diagram", "quick"].includes(noteFormat) ? noteFormat : "quick";
+      const requestedDetail = ["short", "balanced", "detailed"].includes(detailLevel) ? detailLevel : "balanced";
       const userId = (req as any).user.uid;
 
       if (!question || !answer) {
@@ -960,7 +962,7 @@ CONVERSATION STYLE:
 
       // Focused notes use only the most relevant chunks from the source document.
       // Topic notes retain the existing broad, document-wide coverage.
-      if (requestedMode === "focused") {
+      if (requestedMode !== "whole") {
         const stopWords = new Set(["about", "after", "again", "also", "among", "based", "being", "between", "could", "describe", "different", "explain", "from", "have", "into", "itself", "make", "more", "most", "other", "please", "should", "some", "than", "that", "their", "there", "these", "they", "this", "those", "through", "under", "what", "when", "where", "which", "while", "with", "would", "your"]);
         const queryTerms = Array.from(new Set(
           ((safeQuestion + " " + safeAnswer)
@@ -980,7 +982,7 @@ CONVERSATION STYLE:
           return { chunk, score: score + sourcePageBoost, index };
         }).sort((a, b) => b.score - a.score || a.index - b.index);
 
-        const relevant = rankedChunks.filter(item => item.score > 0).slice(0, 7);
+        const relevant = rankedChunks.filter(item => item.score > 0).slice(0, requestedMode === "focused" ? 7 : 18);
         const fallbackPages = documentChunks.filter(chunk => sourceList.some((source: any) =>
           source?.documentId === chunk.documentId && Number(source?.page) === Number(chunk.pageNumber)
         ));
@@ -1005,8 +1007,18 @@ CONVERSATION STYLE:
       const prompt = [
         "You are Knowva, creating compact, high-retention undergraduate study notes. Preserve the existing note structure, but never turn notes into a long chapter.",
         requestedMode === "focused"
-          ? "NOTE SCOPE: Create focused notes ONLY for the student's specific question. Use the supplied relevant PDF excerpts to complete and correct the answer. Include closely related details only when needed to understand or remember this exact concept. Do not expand into the entire chapter or unrelated PDF topics."
-          : "NOTE SCOPE: Create a concise, connected set of notes for the broader topic represented by the uploaded PDF. Cover its important related subtopics, but remain selective and revision-friendly; do not reproduce the chapter.",
+          ? "NOTE SCOPE: Stay focused on the exact question and relevant PDF passages."
+          : requestedMode === "topic"
+            ? "NOTE SCOPE: Cover the related topic and its important connected subtopics, not unrelated chapters."
+            : "NOTE SCOPE: Create a compact overview of the entire PDF, preserving its main sections and key ideas.",
+        "NOTE FORMAT: " + requestedFormat + ". " + (requestedFormat === "flashcards"
+          ? "Create 6-12 distinct atomic question-answer flashcards."
+          : requestedFormat === "exam"
+            ? "Create structured exam-ready notes with definitions, explanations, key points and processes."
+            : requestedFormat === "diagram"
+              ? "Create a visual concept flow using concise ordered stages and connected concept nodes."
+              : "Create a compact high-yield quick revision sheet."),
+        "DETAIL LEVEL: " + requestedDetail + ". " + (requestedDetail === "short" ? "Be very concise." : requestedDetail === "detailed" ? "Explain important points fully without padding." : "Be concise but complete."),
         "",
         "SOURCE RULES:",
         "- Use the supplied PDF sections as the authority for what the document covers. Do not invent document-specific claims.",
@@ -1124,7 +1136,16 @@ CONVERSATION STYLE:
                   vivaQuestions: {
                     type: Type.ARRAY,
                     items: { type: Type.STRING },
-                    description: "Three or four short active-recall questions answerable from this note"
+                    description: "Short active-recall questions answerable from this note"
+                  },
+                  flashcards: {
+                    type: Type.ARRAY,
+                    items: {
+                      type: Type.OBJECT,
+                      properties: { front: { type: Type.STRING }, back: { type: Type.STRING } },
+                      required: ["front", "back"]
+                    },
+                    description: "Question and answer cards for flashcards format; empty for other formats"
                   }
                 },
                 required: [
@@ -1138,7 +1159,8 @@ CONVERSATION STYLE:
                   "mechanisms",
                   "examPoints",
                   "memoryCues",
-                  "vivaQuestions"
+                  "vivaQuestions",
+                  "flashcards"
                 ]
               }
             }
@@ -1255,6 +1277,13 @@ CONVERSATION STYLE:
 
       const compiledNote = {
         userId,
+        noteFormat: requestedFormat,
+        detailLevel: requestedDetail,
+        flashcards: requestedFormat === "flashcards" && Array.isArray(noteObj.flashcards)
+          ? noteObj.flashcards.slice(0, requestedDetail === "short" ? 6 : requestedDetail === "detailed" ? 12 : 9)
+              .filter((card: any) => card && typeof card.front === "string" && typeof card.back === "string")
+              .map((card: any) => ({ front: card.front.trim().slice(0, 240), back: card.back.trim().slice(0, 420) }))
+          : [],
         title: String(noteObj.title || "Study Notes").replace(/\s+/g, " ").trim().slice(0, 90),
         centralIdea,
         learningFlow,

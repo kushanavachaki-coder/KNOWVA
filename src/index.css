@@ -719,7 +719,7 @@ body {
 .knowva-memory-card-wrap.is-revealed .knowva-memory-card-inner { transform:rotateY(180deg); }
 .knowva-memory-face { position:absolute; inset:0; min-height:430px; display:flex; flex-direction:column; overflow:hidden; border:1px solid rgba(255,255,255,.72); border-radius:27px; padding:clamp(19px,4vw,31px); backface-visibility:hidden; -webkit-backface-visibility:hidden; box-shadow:0 17px 35px rgba(38,42,74,.14), inset 0 1px 0 rgba(255,255,255,.48); }
 .knowva-memory-front { color:#25243b; }
-.knowva-memory-back { transform:rotateY(180deg); color:#25243b; }
+.knowva-memory-back { transform:rotateY(180deg); color:#25243b; overflow-y:auto; overscroll-behavior:contain; -webkit-overflow-scrolling:touch; }
 .palette-mint .knowva-memory-face { background:linear-gradient(145deg,#b8f3df 0%,#83d8d2 48%,#75c8ed 100%); }
 .palette-tangerine .knowva-memory-face { background:linear-gradient(145deg,#ffe0a6 0%,#ffb68e 52%,#ff91a8 100%); }
 .palette-lilac .knowva-memory-face { background:linear-gradient(145deg,#e5d5ff 0%,#c4b5fd 50%,#a5b4fc 100%); }

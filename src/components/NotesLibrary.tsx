@@ -55,6 +55,9 @@ export default function NotesLibrary({ notes, materials, onDelete, onToggleFavor
     note.centralIdea || note.summary,
     'OVERVIEW',
     note.summary,
+    ...list(note.sections).flatMap(section => [section.heading, section.content, ...list(section.keyPoints)]),
+    'MEMORY DECK',
+    ...list(note.flashcards).flatMap(card => [card.title || card.front, card.coreIdea || card.back, card.memoryHook, card.example]),
     'LEARNING FLOW',
     ...list(note.learningFlow).map((item, index) => `${index + 1}. ${item}`),
     'CONNECTED CONCEPTS',
@@ -76,6 +79,7 @@ export default function NotesLibrary({ notes, materials, onDelete, onToggleFavor
     const hasConcepts = list(opened.conceptMap?.nodes).length > 0;
     const sections = [
       { id: 'note-overview', label: 'Overview' },
+      ...list(opened.sections).map((section,index) => ({ id: `note-section-${index}`, label: section.heading })),
       ...(list(opened.learningFlow).length ? [{ id: 'note-flow', label: 'Learning flow' }] : []),
       ...(hasConcepts || list(opened.keyConcepts).length ? [{ id: 'note-concepts', label: 'Connected concepts' }] : []),
       ...(list(opened.definitions).length ? [{ id: 'note-definitions', label: 'Definitions' }] : []),
@@ -166,6 +170,12 @@ export default function NotesLibrary({ notes, materials, onDelete, onToggleFavor
               <p className="whitespace-pre-wrap break-words text-sm leading-7 text-slate-700 sm:text-[15px] sm:leading-8">{opened.summary || 'No summary saved.'}</p>
             </div>
           </section>
+
+          {opened.noteFormat !== 'flashcards' && list(opened.sections).map((section,index)=><section id={`note-section-${index}`} key={index} className="scroll-mt-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+            <div className="mb-3 flex items-start gap-3"><span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-sky-100 text-xs font-black text-sky-700">{String(index+1).padStart(2,'0')}</span><h2 className="text-lg font-black leading-snug text-slate-900 sm:text-xl">{section.heading}</h2></div>
+            <p className="whitespace-pre-wrap break-words text-sm leading-7 text-slate-700 sm:text-[15px] sm:leading-8">{section.content}</p>
+            {list(section.keyPoints).length > 0 && <ul className="mt-4 space-y-2 rounded-xl bg-sky-50/60 p-4">{list(section.keyPoints).map((point,i)=><li key={i} className="flex gap-2 text-sm leading-6 text-slate-700"><span className="font-black text-sky-600">•</span><span>{point}</span></li>)}</ul>}
+          </section>)}
 
           {sections.length > 1 && <nav aria-label="Note contents" className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
             <div className="mb-3 flex items-center gap-2 text-xs font-extrabold text-slate-700"><ListTree size={16} className="text-sky-600"/> In this note</div>

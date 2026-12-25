@@ -90,6 +90,8 @@ export interface StudyNote {
   detailLevel?: 'short' | 'balanced' | 'detailed';
   /** Concept-led memory cards; front/back remain optional for legacy saved cards. */
   flashcards?: { title?: string; symbol?: string; coreIdea?: string; memoryHook?: string; example?: string; front?: string; back?: string }[];
+  /** Full structured body for detailed exam notes. */
+  sections?: { heading: string; content: string; keyPoints: string[] }[];
 }
 
 export interface Source {

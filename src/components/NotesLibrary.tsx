@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowLeft, BookOpen, FileText, Search, Star, Trash2, Copy, Check, ListTree, ChevronRight, Network, X, Sparkles, Heart, CalendarDays } from 'lucide-react';
+import { ArrowLeft, BookOpen, FileText, Search, Star, Trash2, Copy, Check, ListTree, ChevronRight, Network, X, Sparkles } from 'lucide-react';
 import { StudyMaterial, StudyNote } from '../types';
 
 interface Props {

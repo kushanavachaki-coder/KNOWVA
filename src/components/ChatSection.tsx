@@ -29,6 +29,24 @@ interface ChatSectionProps {
   isAiAnswering: boolean;
 }
 
+/** Present model replies as readable conversation text, even if a model returns Markdown markers. */
+function formatAssistantReply(value: string): string {
+  return String(value || "")
+    .replace(/```[a-zA-Z0-9_-]*\n?/g, "")
+    .replace(/```/g, "")
+    .replace(/^\s{0,3}#{1,6}\s*/gm, "")
+    .replace(/\*\*(.*?)\*\*/gs, "$1")
+    .replace(/__(.*?)__/gs, "$1")
+    .replace(/(?<!\*)\*([^*\n]+)\*(?!\*)/g, "$1")
+    .replace(/`([^`\n]+)`/g, "$1")
+    .replace(/^\s*[-*+]\s+/gm, "• ")
+    .replace(/^\s*(\d+)\.\s+/gm, "$1. ")
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g, "$1")
+    .replace(/[ \t]+$/gm, "")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
 export default function ChatSection({ 
   userId,
   materials, 
@@ -398,7 +416,7 @@ export default function ChatSection({
                   </div>
 
                   {/* Body Text */}
-                  <p className="leading-relaxed whitespace-pre-wrap font-semibold">{msg.text}</p>
+                  <div className="whitespace-pre-wrap break-words text-sm font-normal leading-7 text-slate-700">{msg.sender === 'assistant' ? formatAssistantReply(msg.text) : msg.text}</div>
                   
                   {/* Sources display & Action labels */}
                   {msg.sender === 'assistant' && (

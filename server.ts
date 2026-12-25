@@ -1217,8 +1217,14 @@ CONVERSATION STYLE:
 
       // Clean each section independently. A shared word budget used to cut later sections
       // mid-sentence, which made even short revision notes incomplete.
-      const cleanText = (value: any, maxChars: number): string =>
-        String(value ?? "").replace(/\\s+/g, " ").trim().slice(0, maxChars).replace(/\\s+\\S*$/, (tail) => tail);
+      const cleanText = (value: any, maxChars: number): string => {
+        const text = String(value ?? "").replace(/\\s+/g, " ").trim();
+        if (text.length <= maxChars) return text;
+        const candidate = text.slice(0, maxChars);
+        const sentenceEnd = Math.max(candidate.lastIndexOf(". "), candidate.lastIndexOf("? "), candidate.lastIndexOf("! "));
+        // Never save a broken sentence. If no complete sentence fits, keep the full original.
+        return sentenceEnd >= Math.floor(maxChars * 0.55) ? candidate.slice(0, sentenceEnd + 1).trim() : text;
+      };
       const cleanList = (value: any, maxItems: number, maxChars: number): string[] =>
         (Array.isArray(value) ? value : []).slice(0, maxItems)
           .map((item: any) => cleanText(item, maxChars))

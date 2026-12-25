@@ -1279,10 +1279,16 @@ CONVERSATION STYLE:
         userId,
         noteFormat: requestedFormat,
         detailLevel: requestedDetail,
-        flashcards: requestedFormat === "flashcards" && Array.isArray(noteObj.flashcards)
-          ? noteObj.flashcards.slice(0, requestedDetail === "short" ? 6 : requestedDetail === "detailed" ? 12 : 9)
+        flashcards: requestedFormat === "flashcards"
+          ? (Array.isArray(noteObj.flashcards) ? noteObj.flashcards : [])
               .filter((card: any) => card && typeof card.front === "string" && typeof card.back === "string")
+              .slice(0, requestedDetail === "short" ? 6 : requestedDetail === "detailed" ? 12 : 9)
               .map((card: any) => ({ front: card.front.trim().slice(0, 240), back: card.back.trim().slice(0, 420) }))
+              .concat(
+                (Array.isArray(noteObj.definitions) ? noteObj.definitions : [])
+                  .filter((item: any) => item && item.term && item.definition)
+                  .map((item: any) => ({ front: "What is " + String(item.term).trim() + "?", back: String(item.definition).trim() }))
+              ).slice(0, requestedDetail === "short" ? 6 : requestedDetail === "detailed" ? 12 : 9)
           : [],
         title: String(noteObj.title || "Study Notes").replace(/\s+/g, " ").trim().slice(0, 90),
         centralIdea,

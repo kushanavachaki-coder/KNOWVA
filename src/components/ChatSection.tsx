@@ -72,7 +72,7 @@ export default function ChatSection({
   const [selectedDetail, setSelectedDetail] = useState<'short' | 'balanced' | 'detailed'>('balanced');
   const [generatedFlashcards, setGeneratedFlashcards] = useState<{front:string;back:string}[]>([]);
 
-  const handleCreateStudyNoteDirect = async (msg: Message, noteMode: "focused" | "topic" = "focused") => {
+  const handleCreateStudyNoteDirect = async (msg: Message, noteMode: "focused" | "topic" | "whole" = "focused") => {
     if (import.meta.env.DEV) {
       console.log("[DIAGNOSTIC] Create Study Notes clicked ✓");
     }
@@ -497,6 +497,10 @@ export default function ChatSection({
                               >
                                 <span className="block text-xs font-bold text-slate-800">Notes from the PDF topic</span>
                                 <span className="mt-0.5 block text-[10px] leading-4 text-slate-500">Concise revision notes covering the wider related topic.</span>
+                              </button>
+                              <button type="button" onClick={() => handleCreateStudyNoteDirect(msg, "whole")} className="w-full rounded-lg p-2.5 text-left hover:bg-sky-50 transition-colors">
+                                <span className="block text-xs font-bold text-slate-800">Notes from the whole PDF</span>
+                                <span className="mt-0.5 block text-[10px] leading-4 text-slate-500">A compact overview of the entire uploaded document.</span>
                               </button>
                             </div>
                           )}

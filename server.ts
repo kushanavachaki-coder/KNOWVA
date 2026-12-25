@@ -1202,7 +1202,7 @@ CONVERSATION STYLE:
       // Enforce the compact revision-card budget in code as well as in the prompt.
       // This keeps the existing saved-note schema intact while preventing oversized model output.
       const compactText = (value: any, maxChars: number): string => {
-        const text = String(value ?? "").replace(/\\s+/g, " ").trim();
+        const text = String(value ?? "").replace(/\s+/g, " ").trim();
         if (text.length <= maxChars) return text;
         const shortened = text.slice(0, maxChars - 1);
         const lastSpace = shortened.lastIndexOf(" ");

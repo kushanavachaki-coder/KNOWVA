@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { ArrowLeft, BookOpen, FileText, Search, Star, Trash2, Copy, Check, ListTree, ChevronRight, Network, X, Sparkles } from 'lucide-react';
+import { ArrowLeft, BookOpen, FileText, Search, Star, Trash2, Copy, Check, ListTree, ChevronRight, Network, X, Sparkles, Heart, CalendarDays } from 'lucide-react';
 import { StudyMaterial, StudyNote } from '../types';
 
 interface Props {
@@ -89,21 +89,22 @@ export default function NotesLibrary({ notes, materials, onDelete, onToggleFavor
       ...(list(opened.vivaQuestions).some(Boolean) ? [{ id: 'note-viva', label: 'Viva questions' }] : [])
     ];
 
-    return <main className="flex h-full min-h-0 w-full flex-col bg-[#f7faff] text-left" style={{ height: '100%', minHeight: 0 }}>
-      <header className="z-20 flex shrink-0 items-center gap-3 border-b border-slate-200/80 bg-white/95 px-3 py-3 shadow-sm backdrop-blur sm:px-6">
-        <button type="button" onClick={() => setOpenedId(null)} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-50" aria-label="Back to notes"><ArrowLeft size={19}/></button>
+    return <main className="kv-note-reader flex h-full min-h-0 w-full flex-col text-left" style={{ height: '100%', minHeight: 0 }}>
+      <header className="kv-note-reader-header z-20 flex shrink-0 items-center gap-3 px-3 py-3 sm:px-6">
+        <button type="button" onClick={() => setOpenedId(null)} className="kv-reader-icon-button" aria-label="Close study note" title="Close"><X size={18}/></button>
         <div className="min-w-0 flex-1">
-          <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-sky-600">Knowva · Study note</p>
-          <h1 className="break-words text-base font-extrabold leading-snug text-slate-900 sm:text-lg">{opened.title}</h1>
+          <p className="kv-reader-eyebrow"><BookOpen size={12}/> KNOWVA STUDY SPACE</p>
+          <h1 className="break-words text-base font-extrabold leading-snug sm:text-lg">{opened.title}</h1>
         </div>
-        <button type="button" onClick={() => void copyText(noteText(opened))} className="flex h-10 shrink-0 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-xs font-bold text-slate-600 transition hover:border-sky-200 hover:bg-sky-50 hover:text-sky-700" aria-label="Copy complete note">
+        <button type="button" onClick={() => void copyText(noteText(opened))} className="kv-reader-action" aria-label="Copy complete note">
           {copied ? <Check size={16} className="text-emerald-600"/> : <Copy size={16}/>}<span className="hidden sm:inline">{copied ? 'Copied' : 'Copy note'}</span>
         </button>
-        <button type="button" onClick={() => onToggleFavorite(opened.id)} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white transition hover:bg-amber-50" aria-label="Toggle favorite"><Star size={18} className={opened.isFavorite ? 'fill-amber-400 text-amber-500' : 'text-slate-400'}/></button>
+        <button type="button" onClick={() => onToggleFavorite(opened.id)} className={`kv-reader-icon-button ${opened.isFavorite ? "is-favorite" : ""}`} aria-label="Toggle favorite" title={opened.isFavorite ? "Remove from favorites" : "Add to favorites"}><Star size={18} className={opened.isFavorite ? 'fill-amber-400 text-amber-500' : 'text-slate-400'}/></button>
+        <button type="button" onClick={() => { if (window.confirm("Delete this saved study note? This cannot be undone.")) { onDelete(opened.id); setOpenedId(null); } }} className="kv-reader-icon-button is-delete" aria-label="Delete study note" title="Delete note"><Trash2 size={17}/></button>
       </header>
 
-      <article className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain px-3 py-5 pb-12 sm:px-6 sm:py-7" style={{ WebkitOverflowScrolling: 'touch' }}>
-        <div className="mx-auto max-w-4xl space-y-5">
+      <article className="kv-note-reader-scroll min-h-0 flex-1 overflow-y-auto overscroll-y-contain px-3 py-5 pb-12 sm:px-6 sm:py-7" style={{ WebkitOverflowScrolling: 'touch' }}>
+        <div className="kv-note-reader-content mx-auto max-w-4xl space-y-5">
           {opened.noteFormat === 'flashcards' && list(opened.flashcards).length > 0 && <section className="kv-playstudio">
             <div className="kv-playstudio-head">
               <div><span className="kv-playstudio-eyebrow"><Sparkles size={14}/> KNOWVA PLAY STUDIO</span><h2>Collect a little knowledge.</h2><p>Every card is a new idea. Flip it, learn it, keep moving.</p></div>
@@ -259,9 +260,9 @@ export default function NotesLibrary({ notes, materials, onDelete, onToggleFavor
     </main>;
   }
 
-  return <main className="h-full min-h-0 w-full overflow-y-auto bg-[#f7faff] px-3 py-4 pb-28 text-left sm:px-5" style={{ WebkitOverflowScrolling: 'touch' }}>
-    <div className="mx-auto max-w-5xl space-y-5">
-      <header className="overflow-hidden rounded-3xl border border-sky-100 bg-white shadow-sm">
+  return <main className="kv-notes-library h-full min-h-0 w-full overflow-y-auto px-3 py-4 pb-28 text-left sm:px-5" style={{ WebkitOverflowScrolling: 'touch' }}>
+    <div className="kv-library-inner mx-auto max-w-5xl space-y-5">
+      <header className="kv-library-hero overflow-hidden rounded-3xl">
         <div className="bg-gradient-to-r from-sky-50 via-white to-cyan-50 p-5 sm:p-6">
           <div className="flex items-center gap-3"><div className="rounded-2xl bg-sky-100 p-3 text-sky-700"><BookOpen size={23}/></div><div><p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-sky-700">Your learning space</p><h1 className="text-xl font-black tracking-tight text-slate-900 sm:text-2xl">Study Library</h1></div></div>
           <p className="mt-3 max-w-xl text-sm leading-6 text-slate-600">Your saved learning guides, organised and ready whenever you need them.</p>
@@ -269,16 +270,16 @@ export default function NotesLibrary({ notes, materials, onDelete, onToggleFavor
         </div>
       </header>
 
-      <section className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:flex-row">
+      <section className="kv-library-toolbar flex flex-col gap-3 rounded-2xl p-3 sm:flex-row">
         <div className="relative min-w-0 flex-1"><Search size={17} className="absolute left-3 top-3.5 text-slate-400"/><input value={search} onChange={event => setSearch(event.target.value)} placeholder="Search your saved notes" className="min-h-11 w-full rounded-xl border border-slate-200 bg-slate-50 py-2.5 pl-10 pr-3 text-sm outline-none transition focus:border-sky-400 focus:bg-white"/></div>
         <button type="button" onClick={() => setFavoritesOnly(value => !value)} className={`min-h-11 rounded-xl border px-4 text-xs font-bold transition ${favoritesOnly ? 'border-amber-200 bg-amber-50 text-amber-700' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'}`}><Star size={14} className="mr-2 inline"/>Favorites only</button>
       </section>
 
       {visibleNotes.length === 0 ? <section className="rounded-3xl border border-dashed border-slate-300 bg-white p-9 text-center shadow-sm"><div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-sky-50 text-sky-600"><FileText size={26}/></div><p className="mt-4 text-base font-extrabold text-slate-800">{uniqueNotes.length ? 'No matching notes' : 'Your library is ready'}</p><p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-slate-500">{uniqueNotes.length ? 'Try another search or turn off the favorites filter.' : 'Create a study note from an answer in Ask and it will appear here.'}</p>{!uniqueNotes.length && <button type="button" onClick={onGoToAsk} className="mt-5 rounded-xl bg-sky-600 px-5 py-3 text-xs font-bold text-white shadow-sm transition hover:bg-sky-700">Go to Ask</button>}</section> :
-        <section className="grid grid-cols-1 gap-4 sm:grid-cols-2">{visibleNotes.map(note => <article key={note.id} className="group flex min-w-0 flex-col rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-sky-200 hover:shadow-md sm:p-5">
-          <div className="flex items-start gap-3"><div className="shrink-0 rounded-xl bg-sky-50 p-3 text-sky-700"><FileText size={19}/></div><div className="min-w-0 flex-1"><h2 className="break-words text-[15px] font-extrabold leading-snug text-slate-900">{note.title}</h2><p className="mt-2 line-clamp-3 whitespace-pre-wrap break-words text-sm leading-6 text-slate-600">{note.centralIdea || note.summary}</p></div>{note.isFavorite && <Star size={16} className="shrink-0 fill-amber-400 text-amber-500"/>}</div>
+        <section className="kv-library-grid grid grid-cols-1 gap-4 sm:grid-cols-2">{visibleNotes.map((note,index) => <article key={note.id} style={{"--note-index":index} as React.CSSProperties} className={`kv-library-card group flex min-w-0 flex-col rounded-2xl p-4 sm:p-5 ${note.noteFormat === "flashcards" ? "is-flashcards" : "is-exam"}`}>
+          <div className="flex items-start gap-3"><div className="kv-library-card-icon shrink-0 rounded-xl p-3"><FileText size={19}/></div><div className="min-w-0 flex-1"><h2 className="break-words text-[15px] font-extrabold leading-snug text-slate-900">{note.title}</h2><p className="mt-2 line-clamp-3 whitespace-pre-wrap break-words text-sm leading-6 text-slate-600">{note.centralIdea || note.summary}</p></div>{note.isFavorite && <Star size={16} className="shrink-0 fill-amber-400 text-amber-500"/>}</div>
           <div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-slate-400"><span className="max-w-[65%] truncate">{note.sourceTitle || 'Study material'}</span><span>·</span><span>{dateText(note.createdAt)}</span></div>
-          <div className="mt-4 flex items-center gap-2 border-t border-slate-100 pt-3"><button type="button" onClick={() => { setOpenedId(note.id); setActiveFlashcard(0); setRevealedCards({}); }} className="min-h-11 flex-1 rounded-xl bg-sky-600 px-3 text-xs font-extrabold text-white shadow-sm transition hover:bg-sky-700">{note.noteFormat === "flashcards" ? "Study flashcards" : note.noteFormat === "exam" ? "Open exam notes" : note.noteFormat === "diagram" ? "Open diagram notes" : "Open revision note"}</button><button type="button" onClick={() => onToggleFavorite(note.id)} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-500 transition hover:border-amber-200 hover:bg-amber-50" aria-label="Toggle favorite"><Star size={16} className={note.isFavorite ? 'fill-amber-400 text-amber-500' : ''}/></button><button type="button" onClick={() => onDelete(note.id)} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-400 transition hover:border-rose-200 hover:bg-rose-50 hover:text-rose-600" aria-label="Delete note"><Trash2 size={16}/></button></div>
+          <div className="mt-4 flex items-center gap-2 border-t border-slate-100 pt-3"><button type="button" onClick={() => { setOpenedId(note.id); setActiveFlashcard(0); setRevealedCards({}); }} className="kv-library-open min-h-11 flex-1 rounded-xl px-3 text-xs font-extrabold">{note.noteFormat === "flashcards" ? "Study flashcards" : note.noteFormat === "exam" ? "Open exam notes" : note.noteFormat === "diagram" ? "Open diagram notes" : "Open revision note"}</button><button type="button" onClick={() => onToggleFavorite(note.id)} className={`kv-library-icon-action ${note.isFavorite ? "is-favorite" : ""}`} aria-label="Toggle favorite"><Star size={16} className={note.isFavorite ? 'fill-amber-400 text-amber-500' : ''}/></button><button type="button" onClick={() => onDelete(note.id)} className="kv-library-icon-action is-delete" aria-label="Delete note"><Trash2 size={16}/></button></div>
         </article>)}</section>}
 
       <details className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"><summary className="cursor-pointer text-xs font-bold text-slate-600">Uploaded study materials ({materials.length})</summary><div className="mt-3 space-y-2">{materials.map(item => <div key={item.id} className="rounded-xl bg-slate-50 p-3 text-xs text-slate-700">{item.name}</div>)}</div></details>

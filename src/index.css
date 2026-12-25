@@ -517,3 +517,150 @@ body {
     transition: color 120ms ease, background-color 120ms ease;
   }
 }
+
+
+/* Final mobile stability pass: one scroll owner, predictable viewport and safe-area spacing. */
+@media (max-width: 767px) {
+  html,
+  body,
+  #root {
+    width: 100%;
+    min-height: 100%;
+    overflow-x: clip;
+  }
+
+  .knowva-app {
+    width: 100%;
+    min-height: 100dvh;
+    min-height: 100svh;
+    padding-bottom: 0 !important;
+    overflow-x: clip;
+  }
+
+  #app-header {
+    top: 0;
+    z-index: 40;
+    padding-top: max(10px, env(safe-area-inset-top));
+  }
+
+  .knowva-workspace {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    min-height: 0;
+    overflow-x: clip;
+    padding-bottom: calc(78px + env(safe-area-inset-bottom));
+  }
+
+  .knowva-workspace > *,
+  #ask-workspace,
+  #study-material-section,
+  #progress-section-container,
+  #notes-section-container,
+  #profile-section-container {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .knowva-workspace img,
+  .knowva-workspace video,
+  .knowva-workspace canvas,
+  .knowva-workspace svg {
+    max-width: 100%;
+  }
+
+  .knowva-workspace p,
+  .knowva-workspace h1,
+  .knowva-workspace h2,
+  .knowva-workspace h3,
+  .knowva-workspace button,
+  .knowva-workspace label {
+    overflow-wrap: anywhere;
+  }
+
+  .knowva-workspace [class*="overflow-y-auto"],
+  .knowva-workspace [class*="overflow-auto"] {
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
+  }
+
+  #mobile-bottom-nav {
+    bottom: 0;
+    z-index: 50;
+    padding-bottom: env(safe-area-inset-bottom);
+    background: #fff;
+    transform: translateZ(0);
+    isolation: isolate;
+  }
+
+  #mobile-bottom-nav > div {
+    height: 60px;
+    min-height: 60px;
+    padding-left: 2px;
+    padding-right: 2px;
+  }
+
+  #mobile-bottom-nav button {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 48px;
+    max-width: none;
+    gap: 2px;
+    touch-action: manipulation;
+  }
+
+  #mobile-bottom-nav button span {
+    white-space: nowrap;
+    letter-spacing: 0;
+    font-size: 9px;
+  }
+
+  #mobile-bottom-nav button > div[class*="absolute"] {
+    width: min(48px, calc(100% - 4px));
+    height: 44px;
+  }
+
+  #ask-workspace {
+    gap: 12px;
+  }
+
+  .ask-hero-panel {
+    min-width: 0;
+    gap: 10px;
+  }
+
+  .ask-hero-panel > * {
+    min-width: 0;
+  }
+
+  .ask-chat-panel {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  #study-material-section {
+    padding: 16px;
+  }
+
+  #notes-section-container {
+    overflow-x: clip;
+  }
+
+  #notes-section-container article,
+  #notes-section-container section {
+    min-width: 0;
+  }
+
+  /* Keep dialogs above the page without expensive blur on touch GPUs. */
+  .knowva-app > .fixed.inset-0 {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@supports not (height: 100dvh) {
+  @media (max-width: 767px) {
+    .knowva-app { min-height: 100vh; }
+  }
+}

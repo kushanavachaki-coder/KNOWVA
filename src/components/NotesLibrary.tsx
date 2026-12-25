@@ -104,75 +104,55 @@ export default function NotesLibrary({ notes, materials, onDelete, onToggleFavor
 
       <article className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain px-3 py-5 pb-12 sm:px-6 sm:py-7" style={{ WebkitOverflowScrolling: 'touch' }}>
         <div className="mx-auto max-w-4xl space-y-5">
-          {opened.noteFormat === 'flashcards' && list(opened.flashcards).length > 0 && <section className="knowva-memory-deck">
-            <div className="knowva-memory-heading">
-              <div>
-                <p className="knowva-memory-kicker"><Sparkles size={13}/> KNOWVA PLAY DECK</p>
-                <h2>Little cards. Big ideas.</h2>
-                <p>Flip, explore and collect the concepts you learn.</p>
-              </div>
-              <div className="knowva-memory-count"><span>{String(activeFlashcard + 1).padStart(2,'0')}</span><i>/ {String(list(opened.flashcards).length).padStart(2,'0')}</i></div>
+          {opened.noteFormat === 'flashcards' && list(opened.flashcards).length > 0 && <section className="kv-playstudio">
+            <div className="kv-playstudio-head">
+              <div><span className="kv-playstudio-eyebrow"><Sparkles size={14}/> KNOWVA PLAY STUDIO</span><h2>Collect a little knowledge.</h2><p>Every card is a new idea. Flip it, learn it, keep moving.</p></div>
+              <div className="kv-playstudio-counter"><strong>{String(activeFlashcard + 1).padStart(2,'0')}</strong><span> / {String(list(opened.flashcards).length).padStart(2,'0')}</span></div>
             </div>
-            <div className="knowva-memory-progress" aria-label={`Card ${activeFlashcard + 1} of ${list(opened.flashcards).length}`}>
-              <span style={{ width: `${((activeFlashcard + 1) / list(opened.flashcards).length) * 100}%` }}/>
-            </div>
+            <div className="kv-playstudio-track"><span style={{width:`${((activeFlashcard + 1) / list(opened.flashcards).length) * 100}%`}}/></div>
             {(() => {
               const card = list(opened.flashcards)[activeFlashcard];
               if (!card) return null;
               const isRevealed = !!revealedCards[activeFlashcard];
-              const palettes = ['mint','tangerine','lilac','berry','ocean'];
-              const palette = palettes[activeFlashcard % palettes.length];
-              return <div className={`knowva-memory-card-wrap palette-${palette} ${isRevealed ? 'is-revealed' : ''}`}>
-                <div className="knowva-memory-card-inner">
-                  <div className="knowva-memory-face knowva-memory-front">
-                    <div className="knowva-memory-card-top">
-                      <span className="knowva-memory-stamp">KNOWVA <b>✳</b></span>
-                      <span className="knowva-memory-number">CARD {String(activeFlashcard + 1).padStart(2,'0')}</span>
+              const themes = ['pop-coral','pop-lime','pop-blue','pop-violet','pop-yellow'];
+              const theme = themes[activeFlashcard % themes.length];
+              return <div className={`kv-playcard-stage ${theme} ${isRevealed ? 'revealed' : ''}`} key={activeFlashcard}>
+                <div className="kv-playcard-shadow kv-playcard-shadow-back"/>
+                <div className="kv-playcard-shadow kv-playcard-shadow-front"/>
+                <div className="kv-playcard">
+                  <div className="kv-playcard-front">
+                    <div className="kv-playcard-topline"><span className="kv-playcard-brand">K<span>✳</span> KNOWVA</span><span className="kv-playcard-index">COLLECTIBLE {String(activeFlashcard+1).padStart(2,'0')}</span></div>
+                    <div className="kv-playcard-art">
+                      <span className="kv-playcard-art-orbit"/>
+                      <span className="kv-playcard-emoji">{card.symbol || ['🧬','🌱','⚡','🪐','💡'][activeFlashcard % 5]}</span>
+                      <span className="kv-playcard-art-star star-a">✦</span><span className="kv-playcard-art-star star-b">✳</span>
+                      <span className="kv-playcard-art-label">NEW DISCOVERY</span>
                     </div>
-                    <div className="knowva-memory-art" aria-hidden="true">
-                      <span className="knowva-memory-orbit orbit-one"/>
-                      <span className="knowva-memory-orbit orbit-two"/>
-                      <span className="knowva-memory-emoji">{card.symbol || ['🌈','🪴','🧬','💡','🪄'][activeFlashcard % 5]}</span>
-                      <span className="knowva-memory-spark spark-one">✦</span>
-                      <span className="knowva-memory-spark spark-two">✧</span>
-                    </div>
-                    <div className="knowva-memory-front-copy">
-                      <span className="knowva-memory-overline">TODAY'S LITTLE DISCOVERY</span>
-                      <h3>{card.title || card.front || 'A concept to remember'}</h3>
-                      <p>What do you know about this? Take a guess before you flip.</p>
-                    </div>
-                    <button type="button" className="knowva-memory-flip-button" onClick={() => setRevealedCards(prev => ({...prev,[activeFlashcard]:true}))}>
-                      <span>Flip to discover</span><span aria-hidden="true">↗</span>
-                    </button>
-                    <span className="knowva-memory-card-decoration" aria-hidden="true">✳</span>
+                    <div className="kv-playcard-title-wrap"><span className="kv-playcard-category">TODAY'S CONCEPT</span><h3>{card.title || card.front || 'A concept to remember'}</h3></div>
+                    <div className="kv-playcard-bottom"><span>THINK • GUESS • FLIP</span><button type="button" onClick={()=>setRevealedCards(prev=>({...prev,[activeFlashcard]:true}))}>REVEAL <b>↗</b></button></div>
+                    <span className="kv-playcard-watermark">K!</span>
                   </div>
-                  <div className="knowva-memory-face knowva-memory-back">
-                    <div className="knowva-memory-card-top">
-                      <span className="knowva-memory-stamp">THE REVEAL <b>✦</b></span>
-                      <span className="knowva-memory-number">NO. {String(activeFlashcard + 1).padStart(2,'0')}</span>
+                  <div className="kv-playcard-back">
+                    <div className="kv-playcard-topline"><span className="kv-playcard-brand">THE BIG IDEA <span>✦</span></span><span className="kv-playcard-index">CARD {String(activeFlashcard+1).padStart(2,'0')}</span></div>
+                    <div className="kv-playcard-answer-content">
+                      <span className="kv-playcard-category">REMEMBER THIS</span>
+                      <h3>{card.title || card.front || 'The concept'}</h3>
+                      <p className="kv-playcard-answer">{card.coreIdea || card.back || 'Review this concept in your detailed exam notes.'}</p>
+                      {card.memoryHook && <div className="kv-playcard-extra"><span>🧠 MEMORY HACK</span><p>{card.memoryHook}</p></div>}
+                      {card.example && <div className="kv-playcard-extra"><span>🔍 REAL-WORLD LINK</span><p>{card.example}</p></div>}
                     </div>
-                    <div className="knowva-memory-back-copy">
-                      <span className="knowva-memory-overline">HERE'S THE BIG IDEA</span>
-                      <h3>{card.title || card.front || 'Remember this'}</h3>
-                      <p className="knowva-memory-answer">{card.coreIdea || card.back || 'Review this concept in your study notes.'}</p>
-                      {card.memoryHook && <div className="knowva-memory-tip"><span>🧠 MEMORY TRICK</span><p>{card.memoryHook}</p></div>}
-                      {card.example && <div className="knowva-memory-example"><span>🔎 SEE IT IN ACTION</span><p>{card.example}</p></div>}
-                    </div>
-                    <div className="knowva-memory-back-actions">
-                      <button type="button" onClick={() => setRevealedCards(prev => ({...prev,[activeFlashcard]:false}))}>↶ Flip back</button>
-                      <button type="button" onClick={() => {setRevealedCards(prev=>({...prev,[activeFlashcard]:false}));setActiveFlashcard(i=>Math.min(list(opened.flashcards).length-1,i+1));}}>Got it! <span>→</span></button>
-                    </div>
-                    <span className="knowva-memory-card-decoration" aria-hidden="true">✳</span>
+                    <div className="kv-playcard-bottom"><button type="button" className="kv-playcard-back-button" onClick={()=>setRevealedCards(prev=>({...prev,[activeFlashcard]:false}))}>↶ FLIP BACK</button><button type="button" onClick={()=>{setRevealedCards(prev=>({...prev,[activeFlashcard]:false}));setActiveFlashcard(i=>Math.min(list(opened.flashcards).length-1,i+1));}}>GOT IT <b>✓</b></button></div>
+                    <span className="kv-playcard-watermark">★</span>
                   </div>
                 </div>
               </div>;
             })()}
-            <div className="knowva-memory-controls">
-              <button type="button" disabled={activeFlashcard===0} onClick={() => setActiveFlashcard(i=>Math.max(0,i-1))}><span aria-hidden="true">←</span> Back</button>
-              <div className="knowva-memory-dots">{list(opened.flashcards).map((_,i)=><button key={i} type="button" onClick={()=>setActiveFlashcard(i)} aria-label={`Go to card ${i+1}`} aria-current={activeFlashcard===i ? 'step' : undefined} className={activeFlashcard===i?'active':''}/>)}</div>
-              <button type="button" disabled={activeFlashcard>=list(opened.flashcards).length-1} onClick={() => setActiveFlashcard(i=>Math.min(list(opened.flashcards).length-1,i+1))}>Next <span aria-hidden="true">→</span></button>
+            <div className="kv-playstudio-controls">
+              <button type="button" disabled={activeFlashcard===0} onClick={()=>setActiveFlashcard(i=>Math.max(0,i-1))}>← Previous</button>
+              <div className="kv-playstudio-dots">{list(opened.flashcards).map((_,i)=><button type="button" key={i} onClick={()=>setActiveFlashcard(i)} aria-label={`Open card ${i+1}`} className={activeFlashcard===i?'active':''}/>)}</div>
+              <button type="button" disabled={activeFlashcard===list(opened.flashcards).length-1} onClick={()=>setActiveFlashcard(i=>Math.min(list(opened.flashcards).length-1,i+1))}>Next →</button>
             </div>
-            <p className="knowva-memory-footnote">A tiny learning game, made from your study material. ✨</p>
+            <p className="kv-playstudio-note">Made from your study material. Built for curious minds. ✨</p>
           </section>}
           {opened.noteFormat !== 'flashcards' && opened.noteFormat === 'diagram' && list(opened.conceptMap?.nodes).length > 0 && <section className="rounded-3xl border border-sky-100 bg-white p-5 shadow-sm sm:p-7">
             <div className="flex items-center gap-2 text-sky-700"><Network size={17}/><p className="text-[10px] font-extrabold uppercase tracking-wider">Visual learning</p></div>

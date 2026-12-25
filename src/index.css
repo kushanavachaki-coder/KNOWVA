@@ -909,3 +909,40 @@ body {
 .kv-exam-paper .kv-handwritten-note{font-family:"Segoe Print","Bradley Hand",cursive!important}
 @media(max-width:640px){.kv-exam-paper{gap:16px;padding:10px;border-radius:21px}.kv-exam-paper>section,.kv-exam-paper>nav,.kv-exam-paper>footer{border-radius:16px!important}.kv-exam-paper #note-overview h2{font-size:27px!important}.kv-exam-paper>section[id^="note-section-"]>p{font-size:14px!important;line-height:1.85!important}.kv-exam-paper:before{font-size:9px}}
 @media(prefers-reduced-motion:reduce){.kv-exam-paper>section{transform:none!important}}
+
+
+/* Richer typography and colour treatment for the actual study text, not just headings. */
+.kv-exam-paper{font-family:"Trebuchet MS","Segoe UI",sans-serif;color:#34334b}
+.kv-exam-paper #note-overview>div:first-child>div:last-child p:last-child,
+.kv-exam-paper #note-overview>div:last-child>p:last-child{font-family:"Trebuchet MS","Segoe UI",sans-serif!important;font-size:15.5px!important;font-weight:600!important;letter-spacing:.005em;color:#45415a!important;line-height:2!important}
+.kv-exam-paper>section[id^="note-section-"]>p,
+.kv-exam-paper>section[id^="note-flow"] li>span:last-child,
+.kv-exam-paper>section[id^="note-mechanisms"] p,
+.kv-exam-paper>section[id^="note-exam"] li>span:last-child,
+.kv-exam-paper>section[id^="note-viva"] p{font-family:"Trebuchet MS","Segoe UI",sans-serif!important;font-size:15px!important;font-weight:550!important;letter-spacing:.005em;color:#46435c!important;line-height:2!important}
+.kv-exam-paper>section[id^="note-section-"]>p{padding:15px 17px;border-left:4px solid #83b9d9;border-radius:4px 14px 14px 4px;background:linear-gradient(100deg,#f0f8ff 0%,#fff 88%)}
+.kv-exam-paper>section[id^="note-section-"]:nth-of-type(3n+1)>p{border-left-color:#e99ab0;background:linear-gradient(100deg,#fff1f4 0%,#fff 88%)}
+.kv-exam-paper>section[id^="note-section-"]:nth-of-type(3n+2)>p{border-left-color:#86b9db;background:linear-gradient(100deg,#eff8ff 0%,#fff 88%)}
+.kv-exam-paper>section[id^="note-section-"]:nth-of-type(3n)>p{border-left-color:#9bc58c;background:linear-gradient(100deg,#f3faed 0%,#fff 88%)}
+.kv-exam-paper>section[id^="note-section-"] ul{padding:15px 18px!important;background:linear-gradient(135deg,#f1faed,#f8fbff 75%)!important;border:1px solid #dcebd4!important}
+.kv-exam-paper>section[id^="note-section-"] ul li{font-family:"Trebuchet MS","Segoe UI",sans-serif!important;font-size:13.5px!important;font-weight:650!important;color:#53624f!important;line-height:1.9!important}
+.kv-exam-paper>section[id^="note-section-"] ul li>span:last-child{color:#53624f!important}
+.kv-exam-paper #note-overview>div:last-child>p:last-child{padding:13px 16px;border-radius:13px;background:linear-gradient(100deg,#f4f7ff,#fff4f7);border-left:3px solid #a99add}
+.kv-exam-paper>section[id^="note-definitions"]>div>div{background:linear-gradient(145deg,#fff8ed,#fff)!important;border:1px solid #f0dfc1!important;box-shadow:0 4px 12px rgba(115,87,45,.055)}
+.kv-exam-paper>section[id^="note-definitions"]>div>div:nth-child(3n+2){background:linear-gradient(145deg,#eff8ff,#fff)!important;border-color:#d5e8f5!important}
+.kv-exam-paper>section[id^="note-definitions"]>div>div:nth-child(3n){background:linear-gradient(145deg,#f5f0ff,#fff)!important;border-color:#e2d8f4!important}
+.kv-exam-paper>section[id^="note-definitions"]>div>div p:first-child{font-family:"Trebuchet MS","Segoe UI",sans-serif!important;font-size:15px!important;font-weight:900!important;color:#6c5798!important}
+.kv-exam-paper>section[id^="note-definitions"]>div>div p:last-child{font-family:"Trebuchet MS","Segoe UI",sans-serif!important;font-size:13.5px!important;font-weight:550!important;line-height:1.9!important;color:#555268!important}
+.kv-exam-paper>section[id^="note-concepts"] [class*="rounded-2xl"] p{font-family:"Trebuchet MS","Segoe UI",sans-serif!important;color:#4e4a62!important;line-height:1.9!important}
+.kv-exam-paper>section[id^="note-concepts"] [class*="rounded-2xl"] p:first-of-type{font-size:13.5px!important}
+.kv-exam-paper>section[id^="note-flow"] li{border:1px solid #e2eaf4!important;background:linear-gradient(110deg,#f2f8ff,#fff)!important;box-shadow:0 3px 10px rgba(67,103,140,.05)}
+.kv-exam-paper>section[id^="note-flow"] li:nth-child(even){background:linear-gradient(110deg,#fff2f5,#fff)!important;border-color:#f1dfe6!important}
+.kv-exam-paper>section[id^="note-mechanisms"] p{padding:15px 17px!important;border:1px solid #dce9f5!important;border-left:4px solid #80b6dc!important;background:linear-gradient(110deg,#eff8ff,#fff)!important}
+.kv-exam-paper>section[id^="note-exam"] li{font-family:"Trebuchet MS","Segoe UI",sans-serif!important;color:#4d4a61!important;background:linear-gradient(100deg,#fff8e8,#fff)!important;border:1px solid #f1e6ca!important;border-radius:12px!important;margin-bottom:8px;font-size:13.5px!important;font-weight:650!important;line-height:1.85!important}
+.kv-exam-paper>section[id^="note-memory"] p{padding:14px 16px!important;border:1px dashed #e8c97c!important;background:linear-gradient(110deg,#fff2bd,#fffaf0)!important;color:#70552f!important;font-size:14px!important;font-weight:650!important}
+.kv-exam-paper>section[id^="note-viva"]>div>div{background:linear-gradient(110deg,#eef8ff,#fff)!important}
+.kv-exam-paper>section[id^="note-viva"] p{font-family:"Trebuchet MS","Segoe UI",sans-serif!important;font-size:13.5px!important;font-weight:650!important;color:#47536b!important;line-height:1.85!important}
+.kv-exam-paper>section[id^="note-viva"] span{color:#b45e8c!important}
+.kv-exam-paper>nav button{border:1px solid #e4d9f3!important;background:linear-gradient(120deg,#fff,#f4efff)!important;color:#70569b!important}
+.kv-exam-paper>footer p:last-child{font-family:"Trebuchet MS","Segoe UI",sans-serif!important;color:#64748b!important;line-height:1.8!important}
+@media(max-width:640px){.kv-exam-paper>section[id^="note-section-"]>p{padding:12px 13px;font-size:14px!important;line-height:1.9!important}.kv-exam-paper #note-overview>div:first-child>div:last-child p:last-child,.kv-exam-paper #note-overview>div:last-child>p:last-child{font-size:14px!important}.kv-exam-paper>section[id^="note-definitions"]>div>div p:last-child{font-size:13px!important}}

@@ -474,7 +474,7 @@ export default function ChatSection({
                             <div className="w-full max-w-[280px] rounded-xl border border-sky-100 bg-white p-3 shadow-lg space-y-3">
                                <div><p className="mb-1.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Choose note format</p>
                                  <select aria-label="Note format" value={selectedNoteFormat} onChange={e => setSelectedNoteFormat(e.target.value as 'flashcards' | 'exam' | 'diagram' | 'quick')} className="w-full rounded-lg border border-slate-200 bg-slate-50 p-2 text-xs font-semibold text-slate-700">
-                                   <option value="quick">Quick Revision Sheet</option><option value="flashcards">Flashcards</option><option value="exam">Exam Notes</option><option value="diagram">Diagrammatic Notes</option>
+                                   <option value="quick">Quick Revision Sheet</option><option value="flashcards">Flashcards</option><option value="exam">Exam Notes</option><option value="diagram">Concept Map</option>
                                  </select>
                                </div>
                                <div><p className="mb-1.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Detail level</p>

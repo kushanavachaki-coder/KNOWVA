@@ -1013,22 +1013,25 @@ CONVERSATION STYLE:
         "- Explain necessary academic concepts accurately in simple undergraduate language.",
         "- Remove repetition, introductions, filler, lengthy background and decorative wording.",
         "",
-        "MEMORY-FIRST OUTPUT LIMITS (follow strictly):",
-        "- centralIdea: exactly one memorable sentence.",
-        "- learningFlow: 3-5 short stages; each one compact phrase or sentence.",
+        "STRICT MEMORY-FIRST OUTPUT BUDGET (these are hard limits, not suggestions):",
+        "- Write a compact revision card, NOT a chapter, essay, lecture or exhaustive summary.",
+        "- centralIdea: exactly 1 sentence, maximum 20 words.",
+        "- learningFlow: 3-4 items maximum; each maximum 12 words.",
         requestedMode === "focused"
-          ? "- conceptMap.nodes: 2-5 essential concepts directly related to the question. Each explanation should be 1-2 short sentences; connection should be a brief phrase."
-          : "- conceptMap.nodes: 4-7 essential concepts across the broader PDF topic. Each explanation should be 1-2 short sentences; connection should be a brief phrase.",
-        "- summary: maximum 3 short sentences; no repetition of the other sections.",
-        "- keyConcepts: concise labels matching the concept map.",
-        "- definitions: only essential terms; each definition should normally be one sentence.",
-        "- mechanisms: only if relevant; use 3-6 short numbered steps, not paragraphs.",
-        "- examPoints: 4-7 high-yield facts, distinctions or relationships; one concise point per item.",
-        "- memoryCues: 1-3 genuinely useful, accurate recall hooks. Do not force mnemonics.",
-        "- vivaQuestions: 3-4 short active-recall questions directly about this note.",
-        "- Omit irrelevant sections with empty arrays. Never repeat the same fact across multiple sections unless a tiny recap is essential.",
+          ? "- conceptMap.nodes: 2-4 nodes maximum, only essential concepts for this exact question."
+          : "- conceptMap.nodes: 3-6 nodes maximum, only the most important subtopics of the selected PDF topic.",
+        "- Every concept node explanation: maximum 22 words; role maximum 5 words; connection maximum 8 words.",
+        "- summary: maximum 2 sentences and 45 words total. It must add a quick recap, not repeat the central idea.",
+        "- keyConcepts: maximum 6 short labels; do not restate explanations.",
+        "- definitions: maximum 5 essential terms for focused notes or 7 for topic notes; each definition maximum 18 words.",
+        "- mechanisms: only when genuinely needed; maximum 4 steps, maximum 12 words per step.",
+        "- examPoints: maximum 5 points; maximum 14 words per point.",
+        "- memoryCues: maximum 2 short recall hooks; no forced mnemonics.",
+        "- vivaQuestions: maximum 3 short questions; no answers and no duplicate questions.",
+        "- If a section adds no new learning value, return an empty array. Never repeat facts between sections.",
+        "- Use keywords, short phrases, contrasts and tables-in-words; avoid long paragraphs, introductions, conclusions and generic advice.",
         "",
-        "QUALITY GATE: A student should be able to revise this note in about 3-5 minutes. Prioritise accurate keywords, contrasts, compact explanations and recall. Do not sacrifice essential meaning, but choose the shortest complete explanation.",
+        "FINAL LENGTH TARGET: focused note 250-400 words; broader topic note 350-550 words. Prefer the lower end. Keep all existing JSON fields, but keep their contents brief enough to revise in 3 minutes.",
         "",
         "STUDENT QUESTION: " + safeQuestion,
         "ASK ANSWER (important context for the exact doubt): " + safeAnswer,
@@ -1053,7 +1056,7 @@ CONVERSATION STYLE:
             contents: prompt,
             config: {
               temperature: 0.3,
-              maxOutputTokens: 2500,
+              maxOutputTokens: 1700,
               responseMimeType: "application/json",
               responseSchema: {
                 type: Type.OBJECT,
@@ -1196,34 +1199,51 @@ CONVERSATION STYLE:
         console.log(`[STUDY NOTE DIAGNOSTIC] StudyNote validation succeeded ✓`);
       }
 
+      // Enforce the compact revision-card budget in code as well as in the prompt.
+      // This keeps the existing saved-note schema intact while preventing oversized model output.
+      const compactText = (value: any, maxChars: number): string => {
+        const text = String(value ?? "").replace(/\\s+/g, " ").trim();
+        if (text.length <= maxChars) return text;
+        const shortened = text.slice(0, maxChars - 1);
+        const lastSpace = shortened.lastIndexOf(" ");
+        return (lastSpace > Math.floor(maxChars * 0.65) ? shortened.slice(0, lastSpace) : shortened).trimEnd() + "…";
+      };
+      const compactStringList = (value: any, maxItems: number, maxChars: number): string[] =>
+        (Array.isArray(value) ? value : [])
+          .slice(0, maxItems)
+          .map((item: any) => compactText(item, maxChars))
+          .filter((item: string) => item.length > 0);
+
+      const rawNodes = Array.isArray(noteObj.conceptMap?.nodes) ? noteObj.conceptMap.nodes : [];
       const compiledNote = {
         userId,
-        title: String(noteObj.title).trim(),
-        centralIdea: String(noteObj.centralIdea || noteObj.summary || "").trim(),
-        learningFlow: Array.isArray(noteObj.learningFlow) ? noteObj.learningFlow.map(String) : [],
+        title: compactText(noteObj.title, 90),
+        centralIdea: compactText(noteObj.centralIdea || noteObj.summary || "", 180),
+        learningFlow: compactStringList(noteObj.learningFlow, 4, 90),
         conceptMap: {
-          nodes: Array.isArray(noteObj.conceptMap?.nodes)
-            ? noteObj.conceptMap.nodes
-                .filter((node: any) => node && node.name && node.explanation)
-                .map((node: any) => ({
-                  name: String(node.name),
-                  role: String(node.role || ""),
-                  explanation: String(node.explanation),
-                  connection: String(node.connection || "")
-                }))
-            : []
+          nodes: rawNodes
+            .slice(0, requestedMode === "focused" ? 4 : 6)
+            .filter((node: any) => node && node.name && node.explanation)
+            .map((node: any) => ({
+              name: compactText(node.name, 55),
+              role: compactText(node.role || "", 35),
+              explanation: compactText(node.explanation, 180),
+              connection: compactText(node.connection || "", 65)
+            }))
         },
-        summary: String(noteObj.summary).trim(),
-        keyConcepts: Array.isArray(noteObj.keyConcepts) ? noteObj.keyConcepts.map(String) : [],
-        definitions: Array.isArray(noteObj.definitions) 
-          ? noteObj.definitions
-              .filter((d: any) => d && typeof d === 'object' && d.term && d.definition)
-              .map((d: any) => ({ term: String(d.term), definition: String(d.definition) }))
-          : [],
-        mechanisms: Array.isArray(noteObj.mechanisms) ? noteObj.mechanisms.map(String) : [],
-        examPoints: Array.isArray(noteObj.examPoints) ? noteObj.examPoints.map(String) : [],
-        memoryCues: Array.isArray(noteObj.memoryCues) ? noteObj.memoryCues.map(String) : [],
-        vivaQuestions: Array.isArray(noteObj.vivaQuestions) ? noteObj.vivaQuestions.map(String) : [],
+        summary: compactText(noteObj.summary, 320),
+        keyConcepts: compactStringList(noteObj.keyConcepts, 6, 55),
+        definitions: (Array.isArray(noteObj.definitions) ? noteObj.definitions : [])
+          .slice(0, requestedMode === "focused" ? 5 : 7)
+          .filter((d: any) => d && typeof d === "object" && d.term && d.definition)
+          .map((d: any) => ({
+            term: compactText(d.term, 55),
+            definition: compactText(d.definition, 145)
+          })),
+        mechanisms: compactStringList(noteObj.mechanisms, 4, 110),
+        examPoints: compactStringList(noteObj.examPoints, 5, 125),
+        memoryCues: compactStringList(noteObj.memoryCues, 2, 110),
+        vivaQuestions: compactStringList(noteObj.vivaQuestions, 3, 100),
         sourceTitle,
         createdAt: new Date().toISOString(),
         isFavorite: false

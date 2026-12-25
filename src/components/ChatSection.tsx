@@ -68,8 +68,7 @@ export default function ChatSection({
   const [compilingNoteId, setCompilingNoteId] = useState<string | null>(null);
   const [savingStudyNote, setSavingStudyNote] = useState(false);
   const [saveNoteError, setSaveNoteError] = useState<string | null>(null);
-  const [selectedNoteFormat, setSelectedNoteFormat] = useState<'flashcards' | 'exam' | 'diagram' | 'quick'>('quick');
-  const [selectedDetail, setSelectedDetail] = useState<'short' | 'balanced' | 'detailed'>('balanced');
+  const [selectedNoteFormat, setSelectedNoteFormat] = useState<'flashcards' | 'exam'>('exam');
   const [generatedFlashcards, setGeneratedFlashcards] = useState<{front:string;back:string}[]>([]);
 
   const handleCreateStudyNoteDirect = async (msg: Message, noteMode: "focused" | "topic" | "whole" = "focused") => {
@@ -118,7 +117,7 @@ export default function ChatSection({
           sources: msg.sources || [],
           noteMode,
           noteFormat: selectedNoteFormat,
-          detailLevel: selectedDetail,
+          detailLevel: selectedNoteFormat === 'exam' ? 'detailed' : 'balanced',
           userId: userId
         })
       }, 60000);
@@ -472,15 +471,11 @@ export default function ChatSection({
                           </button>
                           {noteModePickerId === msg.id && compilingNoteId === null && (
                             <div className="w-full max-w-[280px] rounded-xl border border-sky-100 bg-white p-3 shadow-lg space-y-3">
-                               <div><p className="mb-1.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Choose note format</p>
-                                 <select aria-label="Note format" value={selectedNoteFormat} onChange={e => setSelectedNoteFormat(e.target.value as 'flashcards' | 'exam' | 'diagram' | 'quick')} className="w-full rounded-lg border border-slate-200 bg-slate-50 p-2 text-xs font-semibold text-slate-700">
-                                   <option value="quick">Quick Revision Sheet</option><option value="flashcards">Flashcards</option><option value="exam">Exam Notes</option><option value="diagram">Concept Map</option>
+                               <div><p className="mb-1.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Choose study format</p>
+                                 <select aria-label="Study format" value={selectedNoteFormat} onChange={e => setSelectedNoteFormat(e.target.value as 'flashcards' | 'exam')} className="w-full rounded-lg border border-slate-200 bg-slate-50 p-2 text-xs font-semibold text-slate-700">
+                                   <option value="flashcards">Playful Memory Deck</option><option value="exam">Detailed Exam Notes</option>
                                  </select>
-                               </div>
-                               <div><p className="mb-1.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Detail level</p>
-                                 <select aria-label="Note detail level" value={selectedDetail} onChange={e => setSelectedDetail(e.target.value as 'short' | 'balanced' | 'detailed')} className="w-full rounded-lg border border-slate-200 bg-slate-50 p-2 text-xs font-semibold text-slate-700">
-                                   <option value="short">Short · rapid recall</option><option value="balanced">Balanced · recommended</option><option value="detailed">Long · full exam preparation</option>
-                                 </select>
+                                 <p className="mt-1.5 px-1 text-[10px] leading-4 text-slate-500">{selectedNoteFormat === 'flashcards' ? 'Visual concept cards with memory hooks — not quiz questions.' : 'Complete, structured notes with explanations and examples.'}</p>
                                </div>
                                <p className="px-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Choose source scope</p>
                               <button
@@ -489,7 +484,7 @@ export default function ChatSection({
                                 className="w-full rounded-lg p-2.5 text-left hover:bg-sky-50 transition-colors"
                               >
                                 <span className="block text-xs font-bold text-slate-800">Notes from this question</span>
-                                <span className="mt-0.5 block text-[10px] leading-4 text-slate-500">Short, focused notes for this exact doubt.</span>
+                                <span className="mt-0.5 block text-[10px] leading-4 text-slate-500">Create this format from the exact question and its relevant PDF evidence.</span>
                               </button>
                               <button
                                 type="button"
@@ -497,11 +492,11 @@ export default function ChatSection({
                                 className="w-full rounded-lg p-2.5 text-left hover:bg-sky-50 transition-colors"
                               >
                                 <span className="block text-xs font-bold text-slate-800">Notes from the PDF topic</span>
-                                <span className="mt-0.5 block text-[10px] leading-4 text-slate-500">Concise revision notes covering the wider related topic.</span>
+                                <span className="mt-0.5 block text-[10px] leading-4 text-slate-500">Include the related PDF topic and its connected subtopics.</span>
                               </button>
                               <button type="button" onClick={() => handleCreateStudyNoteDirect(msg, "whole")} className="w-full rounded-lg p-2.5 text-left hover:bg-sky-50 transition-colors">
                                 <span className="block text-xs font-bold text-slate-800">Notes from the whole PDF</span>
-                                <span className="mt-0.5 block text-[10px] leading-4 text-slate-500">A compact overview of the entire uploaded document.</span>
+                                <span className="mt-0.5 block text-[10px] leading-4 text-slate-500">Create this format from the whole uploaded document.</span>
                               </button>
                             </div>
                           )}

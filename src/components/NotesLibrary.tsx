@@ -176,6 +176,7 @@ export default function NotesLibrary({ notes, materials, onDelete, onToggleFavor
             {list(opened.vivaQuestions).length > 0 && <div className="border-t border-slate-100 p-5"><h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-500">Test yourself</h3>{list(opened.vivaQuestions).map((item,i)=><p key={i} className="mt-2 text-sm leading-6 text-slate-700">{i+1}. {item}</p>)}</div>}
           </section>}
           {opened.noteFormat !== 'flashcards' && <>
+          <div className="kv-exam-paper">
           <section id="note-overview" className="scroll-mt-5 overflow-hidden rounded-3xl border border-sky-100 bg-white shadow-sm">
             <div className="bg-gradient-to-br from-sky-50 via-white to-cyan-50 px-5 py-5 sm:px-7 sm:py-7">
               <div className="mb-4 flex flex-wrap items-center gap-2">
@@ -251,6 +252,7 @@ export default function NotesLibrary({ notes, materials, onDelete, onToggleFavor
           </section>}
 
           <footer className="rounded-2xl border border-slate-200 bg-white px-4 py-4 text-xs text-slate-500"><p className="font-semibold text-slate-700">Source material</p><p className="mt-1 break-words">{opened.sourceTitle || 'Study material'} · Saved {dateText(opened.createdAt)}</p></footer>
+          </div>
           </>}
         </div>
       </article>

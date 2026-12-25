@@ -88,7 +88,8 @@ export interface StudyNote {
   /** Optional format metadata; absent on older saved notes. */
   noteFormat?: 'flashcards' | 'exam' | 'diagram' | 'quick';
   detailLevel?: 'short' | 'balanced' | 'detailed';
-  flashcards?: { front: string; back: string }[];
+  /** Concept-led memory cards; front/back remain optional for legacy saved cards. */
+  flashcards?: { title?: string; symbol?: string; coreIdea?: string; memoryHook?: string; example?: string; front?: string; back?: string }[];
 }
 
 export interface Source {

@@ -1290,3 +1290,88 @@ body {
   .kv-library-card:hover { border-color: #dce9f5 !important; }
   .kv-library-open:hover { box-shadow: 0 3px 10px rgba(31,132,232,.16) !important; }
 }
+
+
+/* Reliable workspace scrolling: wheel/touch scrolling works from the content
+   surface itself, not only from the browser's scrollbar. */
+.knowva-app {
+  min-height: 100vh;
+}
+.knowva-workspace {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  scrollbar-gutter: stable;
+}
+
+/* The Notes library and reader now use the main workspace as their scroll
+   owner, avoiding nested scroll panes that fail to respond to wheel input. */
+.kv-notes-library {
+  height: auto !important;
+  min-height: min-content !important;
+  overflow: visible !important;
+}
+.kv-note-reader {
+  height: auto !important;
+  min-height: min-content !important;
+  overflow: visible !important;
+}
+.kv-note-reader-scroll {
+  flex: initial !important;
+  min-height: auto !important;
+  height: auto !important;
+  overflow: visible !important;
+  overscroll-behavior: auto !important;
+  -webkit-overflow-scrolling: auto !important;
+}
+
+/* Ask keeps its conversation pane independently scrollable, while the
+   surrounding Ask workspace also scrolls when the pointer is over its
+   header, uploaded materials, or unused panel space. */
+#ask-workspace {
+  min-height: min-content;
+}
+.ask-chat-panel {
+  min-height: 480px;
+  flex: 1 0 auto;
+}
+#chat-section-container {
+  min-height: 480px;
+  min-width: 0;
+}
+.knowva-chat-messages {
+  min-height: 160px;
+  overscroll-behavior-y: auto !important;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+}
+
+/* On phones, retain safe space above the fixed bottom navigation. */
+@media (max-width: 767px) {
+  .knowva-workspace {
+    min-height: 0;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    padding-bottom: calc(88px + env(safe-area-inset-bottom)) !important;
+    scrollbar-gutter: auto;
+    touch-action: pan-y;
+  }
+  .kv-notes-library,
+  .kv-note-reader,
+  .kv-note-reader-scroll {
+    overflow: visible !important;
+    height: auto !important;
+  }
+  .ask-chat-panel,
+  #chat-section-container {
+    min-height: 420px;
+  }
+  .knowva-chat-messages {
+    overscroll-behavior-y: auto !important;
+    touch-action: pan-y;
+  }
+}

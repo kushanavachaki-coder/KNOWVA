@@ -85,6 +85,10 @@ export interface StudyNote {
   sourceTitle: string;
   createdAt: Date;
   isFavorite: boolean;
+  /** Optional format metadata; absent on older saved notes. */
+  noteFormat?: 'flashcards' | 'exam' | 'diagram' | 'quick';
+  detailLevel?: 'short' | 'balanced' | 'detailed';
+  flashcards?: { front: string; back: string }[];
 }
 
 export interface Source {

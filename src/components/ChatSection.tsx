@@ -479,7 +479,7 @@ export default function ChatSection({
                                </div>
                                <div><p className="mb-1.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Detail level</p>
                                  <select aria-label="Note detail level" value={selectedDetail} onChange={e => setSelectedDetail(e.target.value as 'short' | 'balanced' | 'detailed')} className="w-full rounded-lg border border-slate-200 bg-slate-50 p-2 text-xs font-semibold text-slate-700">
-                                   <option value="short">Short · rapid recall</option><option value="balanced">Balanced · recommended</option><option value="detailed">Detailed · exam preparation</option>
+                                   <option value="short">Short · rapid recall</option><option value="balanced">Balanced · recommended</option><option value="detailed">Long · full exam preparation</option>
                                  </select>
                                </div>
                                <p className="px-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Choose source scope</p>

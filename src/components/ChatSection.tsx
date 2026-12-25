@@ -150,7 +150,7 @@ export default function ChatSection({
         }
 
         setNoteTitle(note.title || `Study Notes: ${questionText}`);
-        setSelectedNoteFormat(note.noteFormat || selectedNoteFormat);
+        setSelectedNoteFormat(note.noteFormat === "flashcards" ? "flashcards" : "exam");
         setGeneratedFlashcards(Array.isArray(note.flashcards) ? note.flashcards : []);
         setNoteSummary(note.summary || "");
         setNoteSections(Array.isArray(note.sections) ? note.sections : []);

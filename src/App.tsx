@@ -372,7 +372,10 @@ export default function App() {
         vivaQuestions: newNote.vivaQuestions,
         sourceTitle: newNote.sourceTitle,
         createdAt: newNote.createdAt instanceof Date ? newNote.createdAt.toISOString() : new Date().toISOString(),
-        isFavorite: false
+        isFavorite: false,
+        noteFormat: newNote.noteFormat || 'quick',
+        detailLevel: newNote.detailLevel || 'balanced',
+        flashcards: newNote.flashcards || []
       });
       if (import.meta.env.DEV) {
         console.log("[DIAGNOSTIC] Firestore save succeeded ✓ (Document ID: " + noteId + ")");

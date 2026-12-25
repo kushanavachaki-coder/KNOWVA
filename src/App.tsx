@@ -689,7 +689,7 @@ export default function App() {
   }
 
   return (
-    <div className="knowva-app min-h-screen bg-[#f3f8ff] text-slate-700 flex flex-col antialiased pb-16 md:pb-0 font-sans">
+    <div className="knowva-app min-h-screen bg-[#f3f8ff] text-slate-700 flex flex-col antialiased font-sans">
       
       {/* Custom Clear Dialogue Confirmation Modal */}
       {showClearModal && (

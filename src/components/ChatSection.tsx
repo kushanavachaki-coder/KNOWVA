@@ -68,6 +68,9 @@ export default function ChatSection({
   const [compilingNoteId, setCompilingNoteId] = useState<string | null>(null);
   const [savingStudyNote, setSavingStudyNote] = useState(false);
   const [saveNoteError, setSaveNoteError] = useState<string | null>(null);
+  const [selectedNoteFormat, setSelectedNoteFormat] = useState<'flashcards' | 'exam' | 'diagram' | 'quick'>('quick');
+  const [selectedDetail, setSelectedDetail] = useState<'short' | 'balanced' | 'detailed'>('balanced');
+  const [generatedFlashcards, setGeneratedFlashcards] = useState<{front:string;back:string}[]>([]);
 
   const handleCreateStudyNoteDirect = async (msg: Message, noteMode: "focused" | "topic" = "focused") => {
     if (import.meta.env.DEV) {
@@ -114,6 +117,8 @@ export default function ChatSection({
           answer: msg.text,
           sources: msg.sources || [],
           noteMode,
+          noteFormat: selectedNoteFormat,
+          detailLevel: selectedDetail,
           userId: userId
         })
       }, 60000);
@@ -146,6 +151,8 @@ export default function ChatSection({
         }
 
         setNoteTitle(note.title || `Study Notes: ${questionText}`);
+        setSelectedNoteFormat(note.noteFormat || selectedNoteFormat);
+        setGeneratedFlashcards(Array.isArray(note.flashcards) ? note.flashcards : []);
         setNoteSummary(note.summary || "");
         setNoteCentralIdea(note.centralIdea || note.summary || "");
         setNoteLearningFlow(Array.isArray(note.learningFlow) ? note.learningFlow : []);
@@ -281,7 +288,10 @@ export default function ChatSection({
       vivaQuestions: noteVivaQuestions.trim() ? [noteVivaQuestions.trim()] : [],
       sourceTitle: noteSourceTitle || (materials.length > 0 ? materials[materials.length - 1].name : "General Knowledge"),
       createdAt: new Date(),
-      isFavorite: false
+      isFavorite: false,
+      noteFormat: selectedNoteFormat,
+      detailLevel: selectedDetail,
+      flashcards: generatedFlashcards
     };
 
     if (import.meta.env.DEV) {
@@ -460,7 +470,18 @@ export default function ChatSection({
                             )}
                           </button>
                           {noteModePickerId === msg.id && compilingNoteId === null && (
-                            <div className="w-full max-w-[260px] rounded-xl border border-sky-100 bg-white p-2 shadow-lg space-y-1">
+                            <div className="w-full max-w-[280px] rounded-xl border border-sky-100 bg-white p-3 shadow-lg space-y-3">
+                               <div><p className="mb-1.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Choose note format</p>
+                                 <select aria-label="Note format" value={selectedNoteFormat} onChange={e => setSelectedNoteFormat(e.target.value as 'flashcards' | 'exam' | 'diagram' | 'quick')} className="w-full rounded-lg border border-slate-200 bg-slate-50 p-2 text-xs font-semibold text-slate-700">
+                                   <option value="quick">Quick Revision Sheet</option><option value="flashcards">Flashcards</option><option value="exam">Exam Notes</option><option value="diagram">Diagrammatic Notes</option>
+                                 </select>
+                               </div>
+                               <div><p className="mb-1.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Detail level</p>
+                                 <select aria-label="Note detail level" value={selectedDetail} onChange={e => setSelectedDetail(e.target.value as 'short' | 'balanced' | 'detailed')} className="w-full rounded-lg border border-slate-200 bg-slate-50 p-2 text-xs font-semibold text-slate-700">
+                                   <option value="short">Short · rapid recall</option><option value="balanced">Balanced · recommended</option><option value="detailed">Detailed · exam preparation</option>
+                                 </select>
+                               </div>
+                               <p className="px-1 text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Choose source scope</p>
                               <button
                                 type="button"
                                 onClick={() => handleCreateStudyNoteDirect(msg, "focused")}

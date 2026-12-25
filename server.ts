@@ -1016,7 +1016,7 @@ CONVERSATION STYLE:
           : requestedFormat === "exam"
             ? "Create structured exam-ready notes with definitions, explanations, key points and processes."
             : requestedFormat === "diagram"
-              ? "Create a visual concept flow using concise ordered stages and connected concept nodes."
+              ? "Create a concept map with real topic concepts and explicit relationships; never use generic process stages."
               : "Create a compact high-yield quick revision sheet."),
         "DETAIL LEVEL: " + requestedDetail + ". " + (requestedDetail === "short" ? "Be very concise." : requestedDetail === "detailed" ? "Explain important points fully without padding." : "Be concise but complete."),
         "",

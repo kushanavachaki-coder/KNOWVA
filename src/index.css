@@ -1183,3 +1183,110 @@ body {
   .kv-note-reader,.kv-note-reader-content,.kv-exam-paper>section,.kv-exam-paper>nav,.kv-exam-paper>footer{animation:none!important}
   .kv-library-open,.kv-library-icon-action{transition:none!important}
 }
+
+
+/* Android/mobile optimisation for the refreshed Notes experience.
+   Desktop styles and the original Knowva blue workspace remain unchanged. */
+@media (max-width: 767px) {
+  /* Avoid blur filters, 3D card entrances and long staggered animations on phones. */
+  .kv-library-inner {
+    animation: kv-android-fade-in 160ms ease-out both !important;
+    filter: none !important;
+    transform: none !important;
+  }
+  .kv-library-card {
+    animation: kv-android-fade-in 170ms ease-out both !important;
+    animation-delay: 0ms !important;
+    filter: none !important;
+    transform: none !important;
+    transform-style: flat !important;
+    backface-visibility: visible !important;
+    box-shadow: 0 3px 10px rgba(42,102,153,.055) !important;
+    transition: border-color 130ms ease, background-color 130ms ease !important;
+  }
+  .kv-library-card:hover,
+  .kv-library-open:hover,
+  .kv-library-icon-action:hover,
+  .kv-reader-icon-button:hover,
+  .kv-reader-action:hover {
+    transform: none !important;
+    filter: none !important;
+  }
+
+  /* Keep buttons responsive without expensive glow/scale effects on touch. */
+  .kv-library-open {
+    min-height: 46px !important;
+    box-shadow: 0 3px 10px rgba(31,132,232,.16) !important;
+    transition: background-color 130ms ease, box-shadow 130ms ease !important;
+  }
+  .kv-library-open:active,
+  .kv-library-icon-action:active,
+  .kv-reader-icon-button:active,
+  .kv-reader-action:active {
+    transform: scale(.98) !important;
+  }
+  .kv-library-icon-action {
+    transition: background-color 130ms ease, border-color 130ms ease !important;
+    box-shadow: 0 2px 6px rgba(42,102,153,.045) !important;
+  }
+  .kv-library-icon-action svg {
+    transition: none !important;
+  }
+
+  /* Reader opens like a light section transition, not a layered modal animation. */
+  .kv-note-reader {
+    animation: kv-android-fade-in 170ms ease-out both !important;
+    filter: none !important;
+    transform: none !important;
+    will-change: auto !important;
+  }
+  .kv-note-reader-content {
+    animation: kv-android-reader-content 190ms ease-out both !important;
+    animation-delay: 0ms !important;
+    filter: none !important;
+    transform: none !important;
+    will-change: auto !important;
+  }
+  .kv-exam-paper > section,
+  .kv-exam-paper > nav,
+  .kv-exam-paper > footer {
+    animation: none !important;
+    filter: none !important;
+    transform: none !important;
+  }
+  .kv-note-reader-scroll {
+    scroll-behavior: auto !important;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
+    touch-action: pan-y;
+  }
+  .kv-exam-paper {
+    isolation: auto !important;
+    box-shadow: 0 5px 14px rgba(81,83,111,.07) !important;
+    background: linear-gradient(135deg,#fffdf7,#f8fbff) !important;
+  }
+  .kv-exam-paper > section[id^="note-section-"] {
+    box-shadow: 0 3px 9px rgba(89,81,68,.045) !important;
+  }
+  .kv-playcard-stage {
+    perspective: 900px !important;
+  }
+  .kv-playcard {
+    transform-style: preserve-3d;
+    -webkit-transform-style: preserve-3d;
+  }
+}
+@keyframes kv-android-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes kv-android-reader-content {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Android devices with touch input should never run hover-only lift effects. */
+@media (max-width: 767px) and (hover: none) {
+  .kv-library-card:hover { border-color: #dce9f5 !important; }
+  .kv-library-open:hover { box-shadow: 0 3px 10px rgba(31,132,232,.16) !important; }
+}

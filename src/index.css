@@ -857,3 +857,12 @@ body {
 @keyframes kv-card-bob{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-8px) rotate(-2deg)}}
 @media(max-width:767px){.kv-playstudio{padding:14px;border-radius:23px}.kv-playcard-stage,.kv-playcard,.kv-playcard-front,.kv-playcard-back{min-height:455px}.kv-playcard-front,.kv-playcard-back{padding:17px;border-radius:21px}.kv-playcard-art{width:155px;height:155px;margin:17px auto 8px}.kv-playcard-art-orbit{width:132px;height:132px}.kv-playcard-emoji{width:100px;height:100px;font-size:55px}.kv-playcard-answer-content{padding-top:27px}.kv-playcard-answer{font-size:13px;line-height:1.65}.kv-playcard-extra{padding:10px 11px}.kv-playstudio-controls>button{padding:0 9px;font-size:10px}}
 @media(prefers-reduced-motion:reduce){.kv-playcard,.kv-playcard-art-orbit,.kv-playcard-emoji,.kv-playcard-bottom button,.kv-playstudio-track span,.kv-playstudio-dots button{animation:none!important;transition:none!important}.kv-playcard-stage.revealed .kv-playcard{transform:rotateY(180deg)}}
+
+
+/* Flip rendering correction: filters on a 3D parent flatten its child faces in some browsers. */
+.kv-playcard{filter:none!important;transform-style:preserve-3d!important;-webkit-transform-style:preserve-3d!important}
+.kv-playcard-front,.kv-playcard-back{backface-visibility:hidden!important;-webkit-backface-visibility:hidden!important;transform-style:preserve-3d}
+.kv-playcard-front{transform:rotateY(0deg) translateZ(1px)}
+.kv-playcard-back{transform:rotateY(180deg) translateZ(1px)}
+.kv-playcard-stage.revealed .kv-playcard{transform:rotateY(180deg) translateZ(0)!important}
+@media(prefers-reduced-motion:reduce){.kv-playcard-stage.revealed .kv-playcard{transform:rotateY(180deg) translateZ(0)!important}}

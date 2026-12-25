@@ -100,12 +100,34 @@ export default function NotesLibrary({ notes, materials, onDelete, onToggleFavor
 
       <article className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain px-3 py-5 pb-12 sm:px-6 sm:py-7" style={{ WebkitOverflowScrolling: 'touch' }}>
         <div className="mx-auto max-w-4xl space-y-5">
-          {opened.noteFormat === 'flashcards' && list(opened.flashcards).length > 0 && <section className="rounded-3xl border border-sky-100 bg-white p-5 shadow-sm sm:p-7">
-            <div className="flex items-center justify-between gap-3"><div><p className="text-[10px] font-extrabold uppercase tracking-wider text-sky-700">Active recall</p><h2 className="mt-1 text-lg font-black text-slate-900">Flashcards</h2></div><span className="text-xs font-bold text-slate-500">{activeFlashcard + 1} / {list(opened.flashcards).length}</span></div>
-            {(() => { const card = list(opened.flashcards)[activeFlashcard]; if (!card) return null; const isRevealed = !!revealedCards[activeFlashcard]; return <div className="mt-4 rounded-2xl border border-sky-100 bg-gradient-to-br from-sky-50 to-white p-5 sm:p-7"><p className="text-[10px] font-extrabold uppercase tracking-wider text-sky-600">{isRevealed ? 'Answer' : 'Question'}</p><p className="mt-3 min-h-24 whitespace-pre-wrap text-base font-bold leading-7 text-slate-800">{isRevealed ? card.back : card.front}</p><button type="button" onClick={() => setRevealedCards(prev => ({...prev, [activeFlashcard]: !prev[activeFlashcard]}))} className="mt-5 min-h-11 w-full rounded-xl bg-sky-600 px-4 text-sm font-bold text-white">{isRevealed ? 'Show question' : 'Reveal answer'}</button></div>; })()}
-            <div className="mt-3 flex gap-2"><button type="button" disabled={activeFlashcard===0} onClick={() => setActiveFlashcard(i=>Math.max(0,i-1))} className="min-h-10 flex-1 rounded-xl border border-slate-200 text-xs font-bold text-slate-600 disabled:opacity-40">Previous</button><button type="button" disabled={activeFlashcard>=list(opened.flashcards).length-1} onClick={() => setActiveFlashcard(i=>Math.min(list(opened.flashcards).length-1,i+1))} className="min-h-10 flex-1 rounded-xl border border-slate-200 text-xs font-bold text-sky-700 disabled:opacity-40">Next card</button></div>
+          {opened.noteFormat === 'flashcards' && list(opened.flashcards).length > 0 && <section className="overflow-hidden rounded-[2rem] border border-sky-100 bg-white p-4 shadow-sm sm:p-7">
+            <div className="flex items-center justify-between gap-3"><div><p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-sky-600">Knowva · Memory Deck</p><h2 className="mt-1 text-xl font-black tracking-tight text-slate-900">Collect the concepts</h2><p className="mt-1 text-xs text-slate-500">A little visual memory journey. Tap a card to explore it.</p></div><span className="rounded-full bg-sky-50 px-3 py-1.5 text-xs font-extrabold text-sky-700">{activeFlashcard + 1} / {list(opened.flashcards).length}</span></div>
+            {(() => {
+              const card = list(opened.flashcards)[activeFlashcard];
+              if (!card) return null;
+              const isRevealed = !!revealedCards[activeFlashcard];
+              const palette = ['from-cyan-100 via-sky-50 to-white border-cyan-200','from-amber-100 via-orange-50 to-white border-amber-200','from-violet-100 via-fuchsia-50 to-white border-violet-200','from-emerald-100 via-teal-50 to-white border-emerald-200'];
+              const legacy = !card.title && !!card.front;
+              return <div className={`relative mt-5 min-h-[330px] overflow-hidden rounded-[1.7rem] border bg-gradient-to-br p-5 transition-all duration-300 sm:min-h-[360px] sm:p-8 ${palette[activeFlashcard % palette.length]}`}>
+                <div className="pointer-events-none absolute -right-8 -top-8 h-36 w-36 rounded-full border-[18px] border-white/40"/>
+                <div className="relative flex items-center justify-between gap-3"><span className="rounded-full border border-white/80 bg-white/70 px-3 py-1 text-[9px] font-black uppercase tracking-[0.16em] text-slate-500">Concept card {String(activeFlashcard+1).padStart(2,'0')}</span><span className="text-3xl" aria-hidden="true">{card.symbol || (activeFlashcard % 2 ? '🌱' : '✨')}</span></div>
+                <div className="relative mt-8">
+                  <p className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-slate-500">{isRevealed ? 'The idea behind it' : 'Meet this concept'}</p>
+                  <h3 className="mt-2 max-w-2xl text-2xl font-black leading-tight tracking-tight text-slate-900 sm:text-3xl">{card.title || card.front}</h3>
+                  {!isRevealed && <p className="mt-4 max-w-xl text-sm leading-6 text-slate-600">Take a moment to picture this concept and recall what you know about it. Then open the card to reveal its story.</p>}
+                  {isRevealed && <div className="mt-5 space-y-3">
+                    <p className="whitespace-pre-wrap text-sm font-semibold leading-7 text-slate-800">{card.coreIdea || card.back}</p>
+                    {card.memoryHook && <div className="rounded-2xl border border-white/80 bg-white/75 p-3"><p className="text-[9px] font-black uppercase tracking-wider text-sky-700">Memory hook</p><p className="mt-1 text-sm font-bold leading-6 text-slate-700">{card.memoryHook}</p></div>}
+                    {card.example && <div className="rounded-2xl border border-white/80 bg-white/75 p-3"><p className="text-[9px] font-black uppercase tracking-wider text-slate-500">Example / detail</p><p className="mt-1 text-sm leading-6 text-slate-700">{card.example}</p></div>}
+                  </div>}
+                </div>
+                <button type="button" onClick={() => setRevealedCards(prev => ({...prev,[activeFlashcard]:!prev[activeFlashcard]}))} className="relative mt-7 min-h-11 w-full rounded-2xl bg-slate-900 px-4 text-sm font-extrabold text-white shadow-lg transition hover:bg-slate-800">{isRevealed ? 'Close card' : '✨ Open the card'}</button>
+                {isRevealed && <div className="relative mt-3 flex gap-2"><button type="button" onClick={() => {setRevealedCards(prev=>({...prev,[activeFlashcard]:false}));setActiveFlashcard(i=>Math.min(list(opened.flashcards).length-1,i+1));}} className="min-h-10 flex-1 rounded-xl border border-white bg-white/80 text-xs font-extrabold text-slate-700">Got it ✓</button><button type="button" onClick={() => {setRevealedCards(prev=>({...prev,[activeFlashcard]:false}));setActiveFlashcard(i=>Math.min(list(opened.flashcards).length-1,i+1));}} className="min-h-10 flex-1 rounded-xl border border-white bg-white/60 text-xs font-bold text-slate-600">Revisit later</button></div>}
+              </div>;
+            })()}
+            <div className="mt-4 flex items-center justify-between gap-3"><button type="button" disabled={activeFlashcard===0} onClick={() => setActiveFlashcard(i=>Math.max(0,i-1))} className="min-h-10 rounded-xl border border-slate-200 px-4 text-xs font-bold text-slate-600 disabled:opacity-40">Previous</button><div className="flex flex-wrap justify-center gap-1.5">{list(opened.flashcards).map((_,i)=><button key={i} type="button" onClick={()=>setActiveFlashcard(i)} aria-label={`Go to card ${i+1}`} className={`h-2.5 rounded-full transition-all ${activeFlashcard===i?'w-6 bg-sky-600':'w-2.5 bg-slate-200'}`}/>)}</div><button type="button" disabled={activeFlashcard>=list(opened.flashcards).length-1} onClick={() => setActiveFlashcard(i=>Math.min(list(opened.flashcards).length-1,i+1))} className="min-h-10 rounded-xl border border-sky-100 bg-sky-50 px-4 text-xs font-bold text-sky-700 disabled:opacity-40">Next</button></div>
           </section>}
-          {opened.noteFormat === 'diagram' && list(opened.conceptMap?.nodes).length > 0 && <section className="rounded-3xl border border-sky-100 bg-white p-5 shadow-sm sm:p-7">
+          {opened.noteFormat !== 'flashcards' && opened.noteFormat === 'diagram' && list(opened.conceptMap?.nodes).length > 0 && <section className="rounded-3xl border border-sky-100 bg-white p-5 shadow-sm sm:p-7">
             <div className="flex items-center gap-2 text-sky-700"><Network size={17}/><p className="text-[10px] font-extrabold uppercase tracking-wider">Visual learning</p></div>
             <h2 className="mt-1 text-lg font-black text-slate-900">Concept map · {opened.title}</h2>
             <p className="mt-2 text-sm leading-6 text-slate-500">Each card is a real concept from your topic. The relationship line explains how it connects to the others.</p>
@@ -119,18 +141,18 @@ export default function NotesLibrary({ notes, materials, onDelete, onToggleFavor
               </article>)}
             </div>
           </section>}
-                    {opened.noteFormat === 'quick' && <section className="overflow-hidden rounded-3xl border border-sky-100 bg-white shadow-sm">
+                    {false && opened.noteFormat === 'quick' && <section className="overflow-hidden rounded-3xl border border-sky-100 bg-white shadow-sm">
             <div className="bg-gradient-to-br from-sky-50 via-white to-cyan-50 p-5 sm:p-7"><p className="text-[10px] font-extrabold uppercase tracking-wider text-sky-700">One-page memory sheet</p><h2 className="mt-2 text-2xl font-black tracking-tight text-slate-900">{opened.title}</h2><p className="mt-3 text-sm font-semibold leading-7 text-slate-700">{opened.centralIdea || opened.summary}</p></div>
             {list(opened.examPoints).length > 0 && <div className="border-t border-slate-100 p-5"><h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-500">Remember these</h3><ul className="mt-3 space-y-2">{list(opened.examPoints).map((item,i)=><li key={i} className="flex gap-2 text-sm leading-6 text-slate-700"><span className="font-black text-sky-600">•</span>{item}</li>)}</ul></div>}
             {list(opened.definitions).length > 0 && <div className="border-t border-slate-100 p-5"><h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-500">Key terms</h3><div className="mt-3 grid gap-2 sm:grid-cols-2">{list(opened.definitions).map((item,i)=><div key={i} className="rounded-xl bg-slate-50 p-3"><p className="text-sm font-bold text-slate-800">{item.term}</p><p className="mt-1 text-xs leading-5 text-slate-600">{item.definition}</p></div>)}</div></div>}
             {list(opened.memoryCues).length > 0 && <div className="border-t border-amber-100 bg-amber-50/50 p-5"><h3 className="text-xs font-extrabold uppercase tracking-wider text-amber-700">Memory triggers</h3>{list(opened.memoryCues).map((item,i)=><p key={i} className="mt-2 text-sm font-semibold leading-6 text-slate-700">{item}</p>)}</div>}
             {list(opened.vivaQuestions).length > 0 && <div className="border-t border-slate-100 p-5"><h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-500">Test yourself</h3>{list(opened.vivaQuestions).map((item,i)=><p key={i} className="mt-2 text-sm leading-6 text-slate-700">{i+1}. {item}</p>)}</div>}
           </section>}
-          {(opened.noteFormat === 'exam' || !opened.noteFormat) && <>
+          {opened.noteFormat !== 'flashcards' && <>
           <section id="note-overview" className="scroll-mt-5 overflow-hidden rounded-3xl border border-sky-100 bg-white shadow-sm">
             <div className="bg-gradient-to-br from-sky-50 via-white to-cyan-50 px-5 py-5 sm:px-7 sm:py-7">
               <div className="mb-4 flex flex-wrap items-center gap-2">
-                <span className="rounded-full border border-sky-100 bg-white/90 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-sky-700">{opened.noteFormat === "flashcards" ? "Flashcards" : opened.noteFormat === "exam" ? "Exam notes" : opened.noteFormat === "diagram" ? "Diagram notes" : opened.noteFormat === "quick" ? "Quick revision" : "Learning guide"}</span>
+                <span className="rounded-full border border-sky-100 bg-white/90 px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-sky-700">{opened.noteFormat === "flashcards" ? "Memory deck" : "Exam notes"}</span>
                 <span className="text-[11px] text-slate-500">{dateText(opened.createdAt)}</span>
               </div>
               <h2 className="max-w-3xl break-words text-2xl font-black leading-tight tracking-tight text-slate-900 sm:text-3xl">{opened.title}</h2>

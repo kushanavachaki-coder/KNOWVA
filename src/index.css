@@ -1375,3 +1375,24 @@ body {
     touch-action: pan-y;
   }
 }
+
+
+/* Pico panel: compositor-friendly entrance, avoiding JS-driven animation on phones. */
+@keyframes pico-panel-enter {
+  from { opacity: 0; transform: translate3d(0, 10px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+.pico-panel-enter {
+  animation: pico-panel-enter 130ms ease-out both;
+  contain: layout paint;
+  transform: translateZ(0);
+}
+@media (max-width: 639px) {
+  .pico-panel-enter {
+    box-shadow: 0 8px 24px rgba(24, 92, 150, 0.16);
+    border-radius: 22px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pico-panel-enter { animation: none; }
+}

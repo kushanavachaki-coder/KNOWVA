@@ -1029,7 +1029,7 @@ CONVERSATION STYLE:
         "- Avoid filler, generic study advice and repeated facts.",
         "",
         "Do not use a global word budget. Keep all educational explanations complete and useful.",
-        "SCOPE: " + (requestedMode === "focused" ? "Only the student's question and directly relevant PDF evidence." : requestedMode === "topic" ? "The related PDF topic and its important connected subtopics." : "A concise but representative overview of the whole PDF."),
+        "SCOPE: " + (requestedMode === "focused" ? "Only the student's question and directly relevant PDF evidence." : requestedMode === "topic" ? "The related PDF topic and its important connected subtopics." : "Detailed, organised notes covering all important sections of the whole PDF."),
         "",
         "STUDENT QUESTION: " + safeQuestion,
         "ASK ANSWER (important context for the exact doubt): " + safeAnswer,

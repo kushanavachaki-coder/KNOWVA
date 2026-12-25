@@ -532,7 +532,6 @@ body {
   .knowva-app {
     width: 100%;
     min-height: 100dvh;
-    min-height: 100svh;
     padding-bottom: 0 !important;
     overflow-x: clip;
   }

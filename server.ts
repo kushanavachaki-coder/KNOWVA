@@ -910,6 +910,66 @@ CONVERSATION STYLE:
     }
   });
 
+  // Navi is the authenticated, context-aware companion that connects existing Knowva tools.
+  app.post("/api/navi/guide", requireAuth, async (req, res) => {
+    try {
+      const message = String(req.body?.message || "").trim().slice(0, 1200);
+      const context = req.body?.context && typeof req.body.context === "object" ? req.body.context : {};
+      const history = Array.isArray(req.body?.history) ? req.body.history.slice(-6) : [];
+      if (!message) return res.status(400).json({ success: false, message: "Tell Navi what you need help with." });
+      const safeContext = JSON.stringify({
+        currentSection: String(context.currentSection || "home").slice(0, 30),
+        studentName: String(context.studentName || "Student").slice(0, 80),
+        studyLevel: String(context.studyLevel || "Student").slice(0, 60),
+        subjects: Array.isArray(context.subjects) ? context.subjects.slice(0, 8).map((v: any) => String(v).slice(0, 60)) : [],
+        uploadedMaterials: Array.isArray(context.uploadedMaterials) ? context.uploadedMaterials.slice(0, 12).map((v: any) => String(v).slice(0, 100)) : [],
+        savedNotes: Array.isArray(context.savedNotes) ? context.savedNotes.slice(0, 16).map((v: any) => ({ title: String(v?.title || "").slice(0, 100), format: String(v?.format || "exam"), favorite: !!v?.favorite })) : [],
+        activityCounts: context.activityCounts || {},
+        recentStudyConversation: Array.isArray(context.recentStudyConversation) ? context.recentStudyConversation.slice(-4).map((v: any) => ({ role: String(v?.role || "").slice(0, 20), text: String(v?.text || "").slice(0, 450) })) : []
+      });
+      const systemInstruction = "You are NAVI, Knowva's action-oriented study companion. Knowva has: Ask (academic questions grounded in uploaded materials and create saved Exam Notes or Flashcards from answers); Notes (saved notes and flashcards); Viva (adaptive oral exam practice); Smart Revision (guided revision); Progress (activity, performance and weak-topic tracking); Home; Profile. You connect these specialist features; you do NOT replace them. Never generate notes, flashcards, academic answers, viva questions or revision sessions yourself. For academic doubts, guide to Ask. For study workflows, connect Ask -> save Exam Notes/Flashcards -> Viva practice -> Progress -> Smart Revision. Use only supplied context; do not claim to have read hidden data or performed an action. Recommend at most one safe navigation action, shown to the student as a confirmation button. Keep responses warm, specific and concise (2-5 sentences). Return only JSON.";
+      const schema = {
+        type: Type.OBJECT,
+        properties: {
+          message: { type: Type.STRING },
+          action: {
+            type: Type.OBJECT,
+            properties: {
+              type: { type: Type.STRING, enum: ["navigate", "none"] },
+              tab: { type: Type.STRING, enum: ["home", "ask", "viva", "progress", "notes", "profile", "revision"] },
+              label: { type: Type.STRING }
+            },
+            required: ["type"]
+          }
+        },
+        required: ["message", "action"]
+      };
+      const historyText = history.map((item: any) => (item.role === "user" ? "Student: " : "Navi: ") + String(item.text || "").slice(0, 450)).join("\n");
+      const prompt = "VERIFIED WORKSPACE CONTEXT:\n" + safeContext + "\n\nRECENT NAVI CONVERSATION:\n" + (historyText || "None") + "\n\nSTUDENT REQUEST:\n" + message + "\n\nChoose at most one navigation action. Use type none if navigation is unnecessary. If navigating, choose only an existing tab and give a short button label.";
+      let result: any = null;
+      let lastError: any = null;
+      for (const model of ["gemini-3.5-flash-lite", "gemini-3.5-flash"]) {
+        try {
+          const generated = await generateContentWithRetry({ model, contents: prompt, config: { systemInstruction, responseMimeType: "application/json", responseSchema: schema, temperature: 0.35 } }, 1, 900);
+          if (generated?.text) { result = robustParseJSON(generated.text); break; }
+        } catch (error: any) { lastError = error; }
+      }
+      if (!result || typeof result.message !== "string") {
+        console.warn("[NAVI] Guide response unavailable:", lastError?.message || "No response");
+        return res.status(503).json({ success: false, message: "Navi is briefly unavailable. You can still use the tabs to reach every Knowva feature." });
+      }
+      const allowedTabs = ["home", "ask", "viva", "progress", "notes", "profile", "revision"];
+      const tab = String(result.action?.tab || "");
+      const action = result.action?.type === "navigate" && allowedTabs.includes(tab)
+        ? { type: "navigate", tab, label: String(result.action?.label || "Open section").slice(0, 40) }
+        : { type: "none" };
+      return res.json({ success: true, message: String(result.message).slice(0, 1400), action });
+    } catch (error: any) {
+      console.error("[NAVI GUIDE ERROR]", error?.message || error);
+      return res.status(500).json({ success: false, message: "Something interrupted Navi. Please try again." });
+    }
+  });
+
   // 3. Generate Personalized Study Note (based on question + answer + context)
   app.post("/api/notes/generate", requireAuth, async (req, res) => {
     try {

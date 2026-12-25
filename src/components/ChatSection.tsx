@@ -153,6 +153,7 @@ export default function ChatSection({
         setSelectedNoteFormat(note.noteFormat || selectedNoteFormat);
         setGeneratedFlashcards(Array.isArray(note.flashcards) ? note.flashcards : []);
         setNoteSummary(note.summary || "");
+        setNoteSections(Array.isArray(note.sections) ? note.sections : []);
         setNoteCentralIdea(note.centralIdea || note.summary || "");
         setNoteLearningFlow(Array.isArray(note.learningFlow) ? note.learningFlow : []);
         setNoteConceptMap(note.conceptMap && Array.isArray(note.conceptMap.nodes) ? note.conceptMap : { nodes: [] });
@@ -189,6 +190,7 @@ export default function ChatSection({
   // Note creator state
   const [noteTitle, setNoteTitle] = useState<string>('');
   const [noteSummary, setNoteSummary] = useState<string>('');
+  const [noteSections, setNoteSections] = useState<{heading:string;content:string;keyPoints:string[]}[]>([]);
   const [noteCentralIdea, setNoteCentralIdea] = useState<string>('');
   const [noteLearningFlow, setNoteLearningFlow] = useState<string[]>([]);
   const [noteConceptMap, setNoteConceptMap] = useState<{ nodes: { name: string; role: string; explanation: string; connection: string }[] }>({ nodes: [] });
@@ -270,6 +272,7 @@ export default function ChatSection({
       userId: userId,
       title: noteTitle.trim(),
       summary: noteSummary.trim() || "No summary provided.",
+      sections: noteSections,
       centralIdea: noteCentralIdea.trim() || noteSummary.trim(),
       learningFlow: noteLearningFlow,
       conceptMap: noteConceptMap,
@@ -321,6 +324,7 @@ export default function ChatSection({
             <label className="block space-y-1"><span className="text-xs font-semibold text-slate-600">Note title</span><input value={noteTitle} onChange={e=>setNoteTitle(e.target.value)} className="w-full rounded-xl border border-slate-200 p-3 text-sm" /></label>
             <label className="block space-y-1"><span className="text-xs font-semibold text-slate-600">Central idea</span><textarea value={noteCentralIdea} onChange={e=>setNoteCentralIdea(e.target.value)} rows={2} className="w-full rounded-xl border border-slate-200 p-3 text-sm leading-relaxed" /></label>
             <label className="block space-y-1"><span className="text-xs font-semibold text-slate-600">Summary</span><textarea value={noteSummary} onChange={e=>setNoteSummary(e.target.value)} rows={4} className="w-full rounded-xl border border-slate-200 p-3 text-sm leading-relaxed" /></label>
+            {selectedNoteFormat === 'exam' && noteSections.length > 0 && <section className="space-y-3 rounded-2xl border border-sky-100 bg-sky-50/50 p-3"><p className="text-xs font-bold text-sky-700">Exam notes preview · {noteSections.length} sections</p>{noteSections.slice(0,3).map((section,index)=><div key={index} className="rounded-xl border border-sky-100 bg-white p-3"><p className="text-sm font-extrabold text-slate-800">{section.heading}</p><p className="mt-2 whitespace-pre-wrap text-xs leading-5 text-slate-600">{section.content}</p></div>)}</section>}
             {selectedNoteFormat === 'flashcards' && generatedFlashcards.length > 0 && <section className="rounded-2xl border border-sky-100 bg-sky-50/60 p-3"><p className="text-xs font-bold text-sky-700">Memory deck preview · {generatedFlashcards.length} concept cards</p><div className="mt-2 grid gap-2 sm:grid-cols-2">{generatedFlashcards.slice(0,4).map((card,index)=><div key={index} className="rounded-2xl border border-white bg-white p-3"><div className="flex items-center gap-2"><span className="text-2xl">{card.symbol || '✨'}</span><p className="text-sm font-extrabold text-slate-800">{card.title}</p></div><p className="mt-2 text-xs leading-5 text-slate-600">{card.coreIdea}</p>{card.memoryHook && <p className="mt-2 text-[11px] font-bold text-sky-700">💡 {card.memoryHook}</p>}</div>)}</div></section>}
             {noteConceptMap.nodes.length > 0 && <section className="space-y-3 rounded-2xl border border-sky-100 bg-sky-50/60 p-3"><div><p className="text-xs font-bold text-sky-700">Concept map · {noteConceptMap.nodes.length} connected concepts</p><p className="mt-1 text-[11px] text-slate-500">Generated from the uploaded document. Review the learning order and concept relationships.</p></div>
               {noteLearningFlow.length > 0 && <ol className="list-decimal space-y-1 pl-5 text-xs leading-5 text-slate-700">{noteLearningFlow.map((step,index)=><li key={index}>{step}</li>)}</ol>}

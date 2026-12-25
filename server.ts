@@ -913,7 +913,8 @@ CONVERSATION STYLE:
   // 3. Generate Personalized Study Note (based on question + answer + context)
   app.post("/api/notes/generate", requireAuth, async (req, res) => {
     try {
-      const { question, answer, sources = [] } = req.body;
+      const { question, answer, sources = [], noteMode = "focused" } = req.body;
+      const requestedMode = noteMode === "topic" ? "topic" : "focused";
       const userId = (req as any).user.uid;
 
       if (!question || !answer) {
@@ -956,6 +957,19 @@ CONVERSATION STYLE:
       }
 
       const totalDocumentChunks = documentChunks.length;
+
+      // Focused notes use only the most relevant chunks from the source document.
+      // Topic notes retain the existing broad, document-wide coverage.
+      if (requestedMode === "focused") {
+        const stopWords = new Set(["about", "after", "again", "also", "among", "based", "being", "between", "could", "describe", "different", "explain", "from", "have", "into", "itself", "make", "more", "most", "other", "please", "should", "some", "than", "that", "their", "there", "these", "they", "this", "those", "through", "under", "what", "when", "where", "which", "while", "with", "would", "your"]);
+        const queryTerms = Array.from(new Set((safeQuestion + " " + safeAnswer)
+          .toLowerCase()
+          .match(/[a-z0-9-]{3,}/g) || [])
+          .filter(term => !stopWords.has(term)));
+        const rankedChunks = documentChunks.map((chunk, index) => {
+          const text = String(chunk.text || "").toLowerCase();
+          const score = queryTerms.reduce((total, term) => {
+            const matches = text.match(new RegExp(term.replace(/[.*+?^${}()|[\]\\]/g, "\\      const totalDocumentChunks = documentChunks.length;
       // Retain full coverage for normal documents. For very large documents,
       // take evenly spaced sections so the model sees the whole chapter flow.
       const maxChunksForMap = 65;
@@ -964,6 +978,31 @@ CONVERSATION STYLE:
         documentChunks = Array.from({ length: maxChunksForMap }, (_, i) =>
           documentChunks[Math.round(i * stride)]
         );
+      }"), "g"));
+            return total + Math.min(matches?.length || 0, 3);
+          }, 0);
+          const sourcePageBoost = sourceList.some((source: any) =>
+            source?.documentId === chunk.documentId && Number(source?.page) === Number(chunk.pageNumber)
+          ) ? 2 : 0;
+          return { chunk, score: score + sourcePageBoost, index };
+        }).sort((a, b) => b.score - a.score || a.index - b.index);
+
+        const relevant = rankedChunks.filter(item => item.score > 0).slice(0, 7);
+        const fallbackPages = documentChunks.filter(chunk => sourceList.some((source: any) =>
+          source?.documentId === chunk.documentId && Number(source?.page) === Number(chunk.pageNumber)
+        ));
+        documentChunks = relevant.length > 0
+          ? relevant.map(item => item.chunk).sort((a, b) => Number(a.indexOrder || 0) - Number(b.indexOrder || 0))
+          : (fallbackPages.length > 0 ? fallbackPages.slice(0, 5) : documentChunks.slice(0, 5));
+      } else {
+        // For very large documents, sample evenly while preserving broad topic coverage.
+        const maxChunksForMap = 65;
+        if (documentChunks.length > maxChunksForMap) {
+          const stride = (documentChunks.length - 1) / (maxChunksForMap - 1);
+          documentChunks = Array.from({ length: maxChunksForMap }, (_, i) =>
+            documentChunks[Math.round(i * stride)]
+          );
+        }
       }
       const fullDocumentContext = documentChunks.map((chunk, index) =>
         "[DOCUMENT SECTION " + (index + 1) + " | Page " + String(chunk.pageNumber || "?") + "]\n" + chunk.text
@@ -971,36 +1010,37 @@ CONVERSATION STYLE:
       const sourceTitle = sourceTitles[0] || documentChunks[0]?.documentTitle || "Uploaded study material";
 
       const prompt = [
-        "You are the lead teacher designing a complete, concept-first learning guide from a student's uploaded academic document.",
-        "Do not write a generic summary. Teach the actual subject in the document so a student can understand the whole conceptual structure.",
-        "",
-        "FIRST: inspect all supplied sections and privately build a hierarchy: central subject -> major themes -> supporting concepts -> processes/outcomes. Identify prerequisites and cause-effect relationships. Only then write the guide.",
+        "You are Knowva, creating compact, high-retention undergraduate study notes. Preserve the existing note structure, but never turn notes into a long chapter.",
+        requestedMode === "focused"
+          ? "NOTE SCOPE: Create focused notes ONLY for the student's specific question. Use the supplied relevant PDF excerpts to complete and correct the answer. Include closely related details only when needed to understand or remember this exact concept. Do not expand into the entire chapter or unrelated PDF topics."
+          : "NOTE SCOPE: Create a concise, connected set of notes for the broader topic represented by the uploaded PDF. Cover its important related subtopics, but remain selective and revision-friendly; do not reproduce the chapter.",
         "",
         "SOURCE RULES:",
-        "- The supplied document sections are the only authority for claims about this PDF. The student question and answer are context only.",
-        "- Sections are arranged in document order and sampled across the full document if it is long. Use headings, repeated terms and transitions to identify its real structure.",
-        "- Do not invent content, chapters, definitions, mechanisms, examples, or relationships. Do not add generic textbook knowledge just to fill a section.",
-        "- Explain difficult source ideas in plain undergraduate language without changing their meaning.",
+        "- Use the supplied PDF sections as the authority for what the document covers. Do not invent document-specific claims.",
+        "- Explain necessary academic concepts accurately in simple undergraduate language.",
+        "- Remove repetition, introductions, filler, lengthy background and decorative wording.",
         "",
-        "OUTPUT DESIGN:",
-        "- centralIdea: one clear sentence expressing what the whole topic is fundamentally about.",
-        "- learningFlow: 4-8 stages in a sensible teaching order, from foundations to how the system/process works and its significance.",
-        "- conceptMap.nodes: 5-12 distinct major concepts, or fewer for a short document. Order them logically. Every node must be a teachable unit, not a keyword. The explanation must normally be 3-5 useful sentences: define the idea in context, explain how/why it works, and include a source-supported detail. The connection must explicitly explain what earlier concept it depends on, what it influences, or how it fits into the overall topic. Avoid repeating the same idea in multiple nodes.",
-        "- summary: a coherent overview linking the main themes, not a reworded list.",
-        "- keyConcepts: short names matching the conceptMap nodes in the same order.",
-        "- definitions: only important terms that are defined or clearly explained in the document.",
-        "- mechanisms: processes as ordered steps with cause -> action -> result. Do not invent stages.",
-        "- examPoints: important facts, contrasts, functions and relationships that can be tested.",
-        "- memoryCues: include only genuinely accurate, useful memory aids; otherwise return an empty array.",
-        "- vivaQuestions: 3-5 questions that test understanding, application and relationships between concepts.",
+        "MEMORY-FIRST OUTPUT LIMITS (follow strictly):",
+        "- centralIdea: exactly one memorable sentence.",
+        "- learningFlow: 3-5 short stages; each one compact phrase or sentence.",
+        requestedMode === "focused"
+          ? "- conceptMap.nodes: 2-5 essential concepts directly related to the question. Each explanation should be 1-2 short sentences; connection should be a brief phrase."
+          : "- conceptMap.nodes: 4-7 essential concepts across the broader PDF topic. Each explanation should be 1-2 short sentences; connection should be a brief phrase.",
+        "- summary: maximum 3 short sentences; no repetition of the other sections.",
+        "- keyConcepts: concise labels matching the concept map.",
+        "- definitions: only essential terms; each definition should normally be one sentence.",
+        "- mechanisms: only if relevant; use 3-6 short numbered steps, not paragraphs.",
+        "- examPoints: 4-7 high-yield facts, distinctions or relationships; one concise point per item.",
+        "- memoryCues: 1-3 genuinely useful, accurate recall hooks. Do not force mnemonics.",
+        "- vivaQuestions: 3-4 short active-recall questions directly about this note.",
+        "- Omit irrelevant sections with empty arrays. Never repeat the same fact across multiple sections unless a tiny recap is essential.",
         "",
-        "QUALITY GATE: If a student reads only centralIdea, learningFlow, conceptMap and summary, they must gain a meaningful mental model of the topic. A list of headings, vague one-line explanations, repeated concepts, or unrelated filler is unacceptable.",
-        "Use clear, specific, student-friendly explanations. Prefer teaching over compression. Keep each section concise but substantial.",
+        "QUALITY GATE: A student should be able to revise this note in about 3-5 minutes. Prioritise accurate keywords, contrasts, compact explanations and recall. Do not sacrifice essential meaning, but choose the shortest complete explanation.",
         "",
         "STUDENT QUESTION: " + safeQuestion,
-        "ASK ANSWER (context only; do not let it narrow document coverage): " + safeAnswer,
+        "ASK ANSWER (important context for the exact doubt): " + safeAnswer,
         "",
-        "FULL UPLOADED DOCUMENT (" + totalDocumentChunks + " stored chunks; " + documentChunks.length + " sections supplied):",
+        (requestedMode === "focused" ? "RELEVANT PDF EXCERPTS" : "BROADER PDF TOPIC CONTENT") + " (" + totalDocumentChunks + " source chunks available; " + documentChunks.length + " selected):",
         fullDocumentContext,
         "",
         "Return only valid JSON matching the response schema."
@@ -1029,7 +1069,7 @@ CONVERSATION STYLE:
                   learningFlow: {
                     type: Type.ARRAY,
                     items: { type: Type.STRING },
-                    description: "Four to eight ordered learning stages, from foundations to the overall outcome"
+                    description: "Three to five short ordered learning stages"
                   },
                   conceptMap: {
                     type: Type.OBJECT,
@@ -1046,12 +1086,12 @@ CONVERSATION STYLE:
                           },
                           required: ["name", "role", "explanation", "connection"]
                         },
-                        description: "Five to twelve distinct document-grounded concept units; explanations should teach the concept in 3-5 useful sentences and explain its relationship to the whole topic"
+                        description: "A small set of essential concepts; each explanation is one or two concise sentences and each connection is a short phrase"
                       }
                     },
                     required: ["nodes"]
                   },
-                  summary: { type: Type.STRING, description: "A connected overview of the whole topic covered by the document" },
+                  summary: { type: Type.STRING, description: "A concise overview of no more than three short sentences" },
                   keyConcepts: {
                     type: Type.ARRAY,
                     items: { type: Type.STRING },
@@ -1077,17 +1117,17 @@ CONVERSATION STYLE:
                   examPoints: {
                     type: Type.ARRAY,
                     items: { type: Type.STRING },
-                    description: "High-yield facts, distinctions, relationships and common confusions supported by the uploaded document"
+                    description: "Four to seven compact, high-yield revision points"
                   },
                   memoryCues: {
                     type: Type.ARRAY,
                     items: { type: Type.STRING },
-                    description: "Accurate, useful recall hooks grounded in the supplied content; empty array if no reliable mnemonic fits"
+                    description: "One to three short, accurate memory cues; empty if none genuinely helps"
                   },
                   vivaQuestions: {
                     type: Type.ARRAY,
                     items: { type: Type.STRING },
-                    description: "3-5 short active-recall questions answerable from this note, no unrelated questions"
+                    description: "Three or four short active-recall questions answerable from this note"
                   }
                 },
                 required: [

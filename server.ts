@@ -969,17 +969,8 @@ CONVERSATION STYLE:
         const rankedChunks = documentChunks.map((chunk, index) => {
           const text = String(chunk.text || "").toLowerCase();
           const score = queryTerms.reduce((total, term) => {
-            const matches = text.match(new RegExp(term.replace(/[.*+?^${}()|[\]\\]/g, "\\      const totalDocumentChunks = documentChunks.length;
-      // Retain full coverage for normal documents. For very large documents,
-      // take evenly spaced sections so the model sees the whole chapter flow.
-      const maxChunksForMap = 65;
-      if (documentChunks.length > maxChunksForMap) {
-        const stride = (documentChunks.length - 1) / (maxChunksForMap - 1);
-        documentChunks = Array.from({ length: maxChunksForMap }, (_, i) =>
-          documentChunks[Math.round(i * stride)]
-        );
-      }"), "g"));
-            return total + Math.min(matches?.length || 0, 3);
+            const occurrences = text.split(term).length - 1;
+            return total + Math.min(occurrences, 3);
           }, 0);
           const sourcePageBoost = sourceList.some((source: any) =>
             source?.documentId === chunk.documentId && Number(source?.page) === Number(chunk.pageNumber)

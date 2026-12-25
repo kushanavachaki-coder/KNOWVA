@@ -182,12 +182,12 @@ export default function NotesLibrary({ notes, materials, onDelete, onToggleFavor
             <div className="flex flex-wrap gap-2">{sections.slice(1).map(section => <button key={section.id} type="button" onClick={() => jumpTo(section.id)} className="inline-flex min-h-9 items-center gap-1.5 rounded-xl bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-600 transition hover:bg-sky-50 hover:text-sky-700"><ChevronRight size={13}/>{section.label}</button>)}</div>
           </nav>}
 
-          {list(opened.learningFlow).length > 0 && <section id="note-flow" className="scroll-mt-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+          {list(opened.learningFlow).length > 0 && list(opened.sections).length === 0 && <section id="note-flow" className="scroll-mt-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
             <SectionHeading eyebrow="The big picture" title="How the topic fits together" number="01"/>
             <ol className="mt-4 space-y-3">{list(opened.learningFlow).map((step, index) => <li key={index} className="flex gap-3 rounded-xl border border-slate-100 bg-slate-50/70 p-3.5"><span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-sky-100 text-xs font-extrabold text-sky-700">{index + 1}</span><span className="whitespace-pre-wrap break-words pt-0.5 text-sm leading-7 text-slate-700">{step}</span></li>)}</ol>
           </section>}
 
-          {(hasConcepts || list(opened.keyConcepts).length > 0) && <section id="note-concepts" className="scroll-mt-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+          {(hasConcepts || list(opened.keyConcepts).length > 0) && list(opened.sections).length === 0 && <section id="note-concepts" className="scroll-mt-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <SectionHeading eyebrow="Build understanding" title="Connected concepts" number="02"/>
               {hasConcepts && <button type="button" onClick={() => { setBigPictureOpen(value => !value); setSelectedConceptIndex(0); }} className={`inline-flex min-h-10 items-center gap-2 rounded-xl border px-3 py-2 text-xs font-extrabold transition ${bigPictureOpen ? 'border-sky-200 bg-sky-50 text-sky-700' : 'border-slate-200 bg-white text-slate-600 hover:border-sky-200 hover:bg-sky-50 hover:text-sky-700'}`}>
@@ -202,27 +202,27 @@ export default function NotesLibrary({ notes, materials, onDelete, onToggleFavor
             </div>)}</div> : (!hasConcepts && list(opened.keyConcepts).length > 0) ? <div className="mt-4 flex flex-wrap gap-2">{list(opened.keyConcepts).map((item, index) => <span key={index} className="max-w-full break-words rounded-xl border border-sky-100 bg-sky-50 px-3 py-2 text-xs font-semibold text-sky-700">{item}</span>)}</div> : null}
           </section>}
 
-          {list(opened.definitions).length > 0 && <section id="note-definitions" className="scroll-mt-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+          {list(opened.definitions).length > 0 && list(opened.sections).length === 0 && <section id="note-definitions" className="scroll-mt-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
             <SectionHeading eyebrow="Essential vocabulary" title="Important definitions" number="03"/>
             <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">{list(opened.definitions).map((item, index) => <div key={index} className="rounded-xl border border-slate-100 bg-slate-50/70 p-4"><p className="break-words text-sm font-extrabold text-slate-900">{item.term}</p><p className="mt-2 whitespace-pre-wrap break-words text-sm leading-7 text-slate-600">{item.definition}</p></div>)}</div>
           </section>}
 
-          {list(opened.mechanisms).some(Boolean) && <section id="note-mechanisms" className="scroll-mt-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+          {list(opened.mechanisms).some(Boolean) && list(opened.sections).length === 0 && <section id="note-mechanisms" className="scroll-mt-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
             <SectionHeading eyebrow="Understand the process" title="Processes and mechanisms" number="04"/>
             <div className="mt-4 space-y-3">{list(opened.mechanisms).filter(Boolean).map((item, index) => <p key={index} className="whitespace-pre-wrap break-words rounded-xl border border-slate-100 bg-slate-50/70 p-4 text-sm leading-7 text-slate-700">{item}</p>)}</div>
           </section>}
 
-          {list(opened.examPoints).some(Boolean) && <section id="note-exam" className="scroll-mt-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+          {list(opened.examPoints).some(Boolean) && list(opened.sections).length === 0 && <section id="note-exam" className="scroll-mt-5 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
             <SectionHeading eyebrow="For revision" title="Exam-focused points" number="05"/>
             <ul className="mt-4 space-y-3">{list(opened.examPoints).filter(Boolean).map((item, index) => <li key={index} className="flex gap-3 text-sm leading-7 text-slate-700"><span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-sky-500"/><span className="break-words">{item}</span></li>)}</ul>
           </section>}
 
-          {list(opened.memoryCues).some(Boolean) && <section id="note-memory" className="scroll-mt-5 rounded-2xl border border-amber-100 bg-amber-50/40 p-5 shadow-sm sm:p-6">
+          {list(opened.memoryCues).some(Boolean) && list(opened.sections).length === 0 && <section id="note-memory" className="scroll-mt-5 rounded-2xl border border-amber-100 bg-amber-50/40 p-5 shadow-sm sm:p-6">
             <SectionHeading eyebrow="Remember this" title="Memory cues" number="06"/>
             <div className="mt-4 space-y-3">{list(opened.memoryCues).filter(Boolean).map((item, index) => <p key={index} className="whitespace-pre-wrap break-words rounded-xl border border-amber-100 bg-white/80 p-4 text-sm leading-7 text-slate-700">{item}</p>)}</div>
           </section>}
 
-          {list(opened.vivaQuestions).some(Boolean) && <section id="note-viva" className="scroll-mt-5 rounded-2xl border border-sky-100 bg-sky-50/40 p-5 shadow-sm sm:p-6">
+          {list(opened.vivaQuestions).some(Boolean) && list(opened.sections).length === 0 && <section id="note-viva" className="scroll-mt-5 rounded-2xl border border-sky-100 bg-sky-50/40 p-5 shadow-sm sm:p-6">
             <SectionHeading eyebrow="Check your understanding" title="Viva questions" number="07"/>
             <div className="mt-4 space-y-3">{list(opened.vivaQuestions).filter(Boolean).map((item, index) => <div key={index} className="flex gap-3 rounded-xl border border-sky-100 bg-white p-4"><span className="text-xs font-black text-sky-600">Q{index + 1}</span><p className="whitespace-pre-wrap break-words text-sm leading-7 text-slate-700">{item}</p></div>)}</div>
           </section>}

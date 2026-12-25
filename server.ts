@@ -1005,7 +1005,7 @@ CONVERSATION STYLE:
       const sourceTitle = sourceTitles[0] || documentChunks[0]?.documentTitle || "Uploaded study material";
 
       const prompt = [
-        "You are Knowva, creating compact, high-retention undergraduate study notes. Preserve the existing note structure, but never turn notes into a long chapter.",
+        "You are Knowva, creating accurate, useful undergraduate learning material in the exact format selected by the student. Preserve source meaning and avoid repetition or filler.",
         requestedMode === "focused"
           ? "NOTE SCOPE: Stay focused on the exact question and relevant PDF passages."
           : requestedMode === "topic"
@@ -1043,7 +1043,7 @@ CONVERSATION STYLE:
         "- If a section adds no new learning value, return an empty array. Never repeat facts between sections.",
         "- Use keywords, short phrases, contrasts and tables-in-words; avoid long paragraphs, introductions, conclusions and generic advice.",
         "",
-        "FINAL LENGTH TARGET: focused note 100-160 words; broader topic note 170-230 words. Prefer the lower end. This is a quick-recall sheet, not a chapter.",
+        "FINAL LENGTH TARGET: " + (requestedDetail === "short" ? "Keep it brief and high-yield." : requestedDetail === "detailed" ? "Cover the selected scope thoroughly but selectively." : "Keep it concise and complete.") + (requestedFormat === "exam" ? " Exam notes should read like a structured answer, not a flashcard list." : requestedFormat === "flashcards" ? " Prioritize distinct front/back cards over prose." : requestedFormat === "diagram" ? " Prioritize a clear visual sequence and concept relationships." : " This is a quick-recall sheet, not a chapter."),
         "",
         "STUDENT QUESTION: " + safeQuestion,
         "ASK ANSWER (important context for the exact doubt): " + safeAnswer,
@@ -1068,7 +1068,7 @@ CONVERSATION STYLE:
             contents: prompt,
             config: {
               temperature: 0.3,
-              maxOutputTokens: 1200,
+              maxOutputTokens: requestedFormat === "flashcards" || requestedDetail === "detailed" ? 1800 : 1200,
               responseMimeType: "application/json",
               responseSchema: {
                 type: Type.OBJECT,
@@ -1223,7 +1223,7 @@ CONVERSATION STYLE:
 
       // A single shared word budget is the final guardrail: no section can grow independently.
       // Preserve every existing field, but reserve space for recall, key facts and self-testing.
-      const wordBudget = { remaining: requestedMode === "focused" ? 150 : 215 };
+      const wordBudget = { remaining: requestedDetail === "short" ? (requestedMode === "focused" ? 120 : 170) : requestedDetail === "detailed" ? (requestedMode === "focused" ? 260 : 340) : (requestedMode === "focused" ? 150 : 215) };
       const compactWords = (value: any, maxWords: number): string => {
         const words = String(value ?? "").replace(/\s+/g, " ").trim().split(" ").filter(Boolean);
         if (!words.length || wordBudget.remaining <= 0) return "";

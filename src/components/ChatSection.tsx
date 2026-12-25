@@ -64,11 +64,12 @@ export default function ChatSection({
 }: ChatSectionProps) {
   const [inputText, setInputText] = useState<string>('');
   const [activeCreatorMessage, setActiveCreatorMessage] = useState<Message | null>(null);
+  const [noteModePickerId, setNoteModePickerId] = useState<string | null>(null);
   const [compilingNoteId, setCompilingNoteId] = useState<string | null>(null);
   const [savingStudyNote, setSavingStudyNote] = useState(false);
   const [saveNoteError, setSaveNoteError] = useState<string | null>(null);
 
-  const handleCreateStudyNoteDirect = async (msg: Message) => {
+  const handleCreateStudyNoteDirect = async (msg: Message, noteMode: "focused" | "topic" = "focused") => {
     if (import.meta.env.DEV) {
       console.log("[DIAGNOSTIC] Create Study Notes clicked ✓");
     }
@@ -112,6 +113,7 @@ export default function ChatSection({
           question: questionText,
           answer: msg.text,
           sources: msg.sources || [],
+          noteMode,
           userId: userId
         })
       }, 60000);
@@ -157,6 +159,7 @@ export default function ChatSection({
         setNoteVivaQuestions(Array.isArray(note.vivaQuestions) ? note.vivaQuestions.join("\n") : "");
         
         // Open the Save to Study Notes popup!
+        setNoteModePickerId(null);
         setActiveCreatorMessage(msg);
         if (import.meta.env.DEV) {
           console.log("[DIAGNOSTIC] Save dialog opened ✓ (Active creator state is set to show UI modal)");
@@ -438,23 +441,45 @@ export default function ChatSection({
                       )}
                       {/* Create Note Card */}
                       <div className="flex justify-end pt-1">
-                        <button
-                          onClick={() => handleCreateStudyNoteDirect(msg)}
-                          disabled={compilingNoteId !== null}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-sky-50 hover:bg-sky-100 border border-sky-100/50 rounded-xl text-[10px] font-bold text-sky-600 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-                        >
-                          {compilingNoteId === msg.id ? (
-                            <>
-                              <Loader2 className="h-3 w-3 animate-spin text-sky-500" />
-                              <span>Compiling note...</span>
-                            </>
-                          ) : (
-                            <>
-                              <FileEdit className="h-3 w-3" />
-                              <span>Create Study Note</span>
-                            </>
+                        <div className="flex flex-col items-end gap-2">
+                          <button
+                            onClick={() => setNoteModePickerId(noteModePickerId === msg.id ? null : msg.id)}
+                            disabled={compilingNoteId !== null}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-sky-50 hover:bg-sky-100 border border-sky-100/50 rounded-xl text-[10px] font-bold text-sky-600 transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                          >
+                            {compilingNoteId === msg.id ? (
+                              <>
+                                <Loader2 className="h-3 w-3 animate-spin text-sky-500" />
+                                <span>Creating concise notes...</span>
+                              </>
+                            ) : (
+                              <>
+                                <FileEdit className="h-3 w-3" />
+                                <span>Create Study Notes</span>
+                              </>
+                            )}
+                          </button>
+                          {noteModePickerId === msg.id && compilingNoteId === null && (
+                            <div className="w-full max-w-[260px] rounded-xl border border-sky-100 bg-white p-2 shadow-lg space-y-1">
+                              <button
+                                type="button"
+                                onClick={() => handleCreateStudyNoteDirect(msg, "focused")}
+                                className="w-full rounded-lg p-2.5 text-left hover:bg-sky-50 transition-colors"
+                              >
+                                <span className="block text-xs font-bold text-slate-800">Notes from this question</span>
+                                <span className="mt-0.5 block text-[10px] leading-4 text-slate-500">Short, focused notes for this exact doubt.</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleCreateStudyNoteDirect(msg, "topic")}
+                                className="w-full rounded-lg p-2.5 text-left hover:bg-sky-50 transition-colors"
+                              >
+                                <span className="block text-xs font-bold text-slate-800">Notes from the PDF topic</span>
+                                <span className="mt-0.5 block text-[10px] leading-4 text-slate-500">Concise revision notes covering the wider related topic.</span>
+                              </button>
+                            </div>
                           )}
-                        </button>
+                        </div>
                       </div>
 
                     </div>

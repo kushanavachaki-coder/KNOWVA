@@ -1062,7 +1062,7 @@ CONVERSATION STYLE:
             contents: prompt,
             config: {
               temperature: 0.3,
-              maxOutputTokens: requestedFormat === "flashcards" || requestedDetail === "detailed" ? 1800 : 1200,
+              maxOutputTokens: requestedFormat === "exam" ? (requestedDetail === "detailed" ? 5000 : requestedDetail === "balanced" ? 3600 : 2400) : requestedFormat === "diagram" ? 2800 : requestedFormat === "flashcards" ? 2400 : 1600,
               responseMimeType: "application/json",
               responseSchema: {
                 type: Type.OBJECT,
@@ -1218,7 +1218,7 @@ CONVERSATION STYLE:
       // Clean each section independently. A shared word budget used to cut later sections
       // mid-sentence, which made even short revision notes incomplete.
       const cleanText = (value: any, maxChars: number): string => {
-        const text = String(value ?? "").replace(/\\s+/g, " ").trim();
+        const text = String(value ?? "").replace(/\s+/g, " ").trim();
         if (text.length <= maxChars) return text;
         const candidate = text.slice(0, maxChars);
         const sentenceEnd = Math.max(candidate.lastIndexOf(". "), candidate.lastIndexOf("? "), candidate.lastIndexOf("! "));

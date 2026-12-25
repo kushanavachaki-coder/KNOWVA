@@ -311,16 +311,16 @@ export default function ChatSection({
 
   if (activeCreatorMessage) {
     return (
-      <section className="w-full h-full min-h-0 flex flex-col bg-white text-left">
-        <header className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-sky-100 bg-white px-4 py-4">
+      <section className="kv-note-creator w-full h-full min-h-0 flex flex-col text-left">
+        <header className="kv-note-creator-header sticky top-0 z-10 flex items-center justify-between gap-3 px-4 py-4">
           <div className="min-w-0">
-            <p className="text-xs font-bold uppercase tracking-wider text-sky-600">New study note</p>
-            <p className="mt-1 text-[11px] text-slate-500">Review and save your generated study material.</p>
+            <p className="kv-note-creator-kicker">✦ KNOWVA NOTE STUDIO</p>
+            <p className="mt-1 text-[11px] text-slate-500">Your study material is ready. Give it a final look before saving.</p>
           </div>
-          <button type="button" onClick={() => setActiveCreatorMessage(null)} className="shrink-0 rounded-xl border border-slate-200 px-3 py-2 text-xs font-semibold text-slate-600">Cancel</button>
+          <button type="button" onClick={() => setActiveCreatorMessage(null)} className="kv-note-creator-cancel shrink-0 rounded-xl px-3 py-2 text-xs font-semibold">Cancel</button>
         </header>
-        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-6">
-          <div className="mx-auto max-w-2xl space-y-4">{saveNoteError && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">{saveNoteError}</div>}
+        <div className="kv-note-creator-scroll flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-6">
+          <div className="kv-note-creator-fields mx-auto max-w-2xl space-y-4">{saveNoteError && <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">{saveNoteError}</div>}
             <label className="block space-y-1"><span className="text-xs font-semibold text-slate-600">Note title</span><input value={noteTitle} onChange={e=>setNoteTitle(e.target.value)} className="w-full rounded-xl border border-slate-200 p-3 text-sm" /></label>
             <label className="block space-y-1"><span className="text-xs font-semibold text-slate-600">Central idea</span><textarea value={noteCentralIdea} onChange={e=>setNoteCentralIdea(e.target.value)} rows={2} className="w-full rounded-xl border border-slate-200 p-3 text-sm leading-relaxed" /></label>
             <label className="block space-y-1"><span className="text-xs font-semibold text-slate-600">Summary</span><textarea value={noteSummary} onChange={e=>setNoteSummary(e.target.value)} rows={4} className="w-full rounded-xl border border-slate-200 p-3 text-sm leading-relaxed" /></label>
@@ -339,10 +339,10 @@ export default function ChatSection({
             <label className="block space-y-1"><span className="text-xs font-semibold text-slate-600">Possible viva questions</span><textarea value={noteVivaQuestions} onChange={e=>setNoteVivaQuestions(e.target.value)} rows={3} className="w-full rounded-xl border border-slate-200 p-3 text-sm" /></label>
           </div>
         </div>
-        <footer className="border-t border-slate-100 bg-white p-4" style={{paddingBottom:"max(1rem, env(safe-area-inset-bottom))"}}>
+        <footer className="kv-note-creator-footer border-t p-4" style={{paddingBottom:"max(1rem, env(safe-area-inset-bottom))"}}>
           <div className="mx-auto flex max-w-2xl gap-3">
-            <button type="button" onClick={()=>setActiveCreatorMessage(null)} className="flex-1 rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-600">Discard</button>
-            <button type="button" onClick={handleSaveNoteToLibrary} disabled={!noteTitle.trim() || savingStudyNote} className="flex-1 rounded-xl bg-sky-600 px-4 py-3 text-sm font-bold text-white disabled:opacity-40">{savingStudyNote ? 'Saving…' : 'Save to Notes'}</button>
+            <button type="button" onClick={()=>setActiveCreatorMessage(null)} className="kv-note-creator-discard flex-1 rounded-xl px-4 py-3 text-sm font-semibold">Discard</button>
+            <button type="button" onClick={handleSaveNoteToLibrary} disabled={!noteTitle.trim() || savingStudyNote} className="kv-note-creator-save flex-1 rounded-xl px-4 py-3 text-sm font-bold text-white disabled:opacity-40">{savingStudyNote ? 'Saving…' : 'Save to Notes'}</button>
           </div>
         </footer>
       </section>
@@ -474,9 +474,9 @@ export default function ChatSection({
                             )}
                           </button>
                           {noteModePickerId === msg.id && compilingNoteId === null && (
-                            <div className="w-full max-w-[280px] rounded-xl border border-sky-100 bg-white p-3 shadow-lg space-y-3">
+                            <div className="kv-note-format-picker space-y-3">
                                <div><p className="mb-1.5 text-[10px] font-extrabold uppercase tracking-wider text-slate-500">Choose study format</p>
-                                 <select aria-label="Study format" value={selectedNoteFormat} onChange={e => setSelectedNoteFormat(e.target.value as 'flashcards' | 'exam')} className="w-full rounded-lg border border-slate-200 bg-slate-50 p-2 text-xs font-semibold text-slate-700">
+                                 <select aria-label="Study format" value={selectedNoteFormat} onChange={e => setSelectedNoteFormat(e.target.value as 'flashcards' | 'exam')} className="kv-note-format-select w-full rounded-lg p-2 text-xs font-semibold">
                                    <option value="flashcards">Playful Memory Deck</option><option value="exam">Detailed Exam Notes</option>
                                  </select>
                                  <p className="mt-1.5 px-1 text-[10px] leading-4 text-slate-500">{selectedNoteFormat === 'flashcards' ? 'Visual concept cards with memory hooks — not quiz questions.' : 'Complete, structured notes with explanations and examples.'}</p>
@@ -485,7 +485,7 @@ export default function ChatSection({
                               <button
                                 type="button"
                                 onClick={() => handleCreateStudyNoteDirect(msg, "focused")}
-                                className="w-full rounded-lg p-2.5 text-left hover:bg-sky-50 transition-colors"
+                                className="kv-note-scope-option w-full rounded-lg p-2.5 text-left"
                               >
                                 <span className="block text-xs font-bold text-slate-800">Notes from this question</span>
                                 <span className="mt-0.5 block text-[10px] leading-4 text-slate-500">Create this format from the exact question and its relevant PDF evidence.</span>

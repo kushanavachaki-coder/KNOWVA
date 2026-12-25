@@ -962,10 +962,12 @@ CONVERSATION STYLE:
       // Topic notes retain the existing broad, document-wide coverage.
       if (requestedMode === "focused") {
         const stopWords = new Set(["about", "after", "again", "also", "among", "based", "being", "between", "could", "describe", "different", "explain", "from", "have", "into", "itself", "make", "more", "most", "other", "please", "should", "some", "than", "that", "their", "there", "these", "they", "this", "those", "through", "under", "what", "when", "where", "which", "while", "with", "would", "your"]);
-        const queryTerms = Array.from(new Set((safeQuestion + " " + safeAnswer)
-          .toLowerCase()
-          .match(/[a-z0-9-]{3,}/g) || [])
-          .filter(term => !stopWords.has(term)));
+        const queryTerms = Array.from(new Set(
+          ((safeQuestion + " " + safeAnswer)
+            .toLowerCase()
+            .match(/[a-z0-9-]{3,}/g) || [])
+            .filter((term: string) => !stopWords.has(term))
+        ));
         const rankedChunks = documentChunks.map((chunk, index) => {
           const text = String(chunk.text || "").toLowerCase();
           const score = queryTerms.reduce((total, term) => {

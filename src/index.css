@@ -1101,3 +1101,85 @@ body {
 @keyframes kv-note-section-arrive{0%{opacity:0;transform:translateY(18px)}100%{opacity:1;transform:translateY(0)}}
 @media(max-width:640px){.kv-library-card{min-height:230px!important;padding:16px!important;border-radius:20px!important}.kv-library-open{font-size:11px!important}.kv-library-icon-action{width:42px!important;height:42px!important}.kv-exam-paper{padding:10px!important;gap:15px!important}.kv-exam-paper #note-overview>div:first-child>div:last-child p:last-child,.kv-exam-paper #note-overview>div:last-child>p:last-child{font-size:14px!important}.kv-exam-paper>section[id^="note-section-"]>p{font-size:14px!important;line-height:1.85!important}}
 @media(prefers-reduced-motion:reduce){.kv-library-inner,.kv-library-card,.kv-note-reader,.kv-note-reader-content,.kv-exam-paper>section,.kv-exam-paper>nav,.kv-exam-paper>footer{animation:none!important;filter:none!important;transition:none!important}}
+
+
+/* Final Notes polish: retain Knowva's original cool-blue workspace palette. */
+.kv-notes-library{
+  background:transparent!important;
+  color:inherit;
+}
+.kv-library-hero{
+  border-color:#d9eafa!important;
+  background:linear-gradient(115deg,#eaf6ff 0%,#ffffff 58%,#eff8ff 100%)!important;
+  box-shadow:0 10px 28px rgba(40,104,160,.08)!important;
+}
+.kv-library-hero:after{color:#a9cce9!important}
+.kv-library-hero>div{
+  background:linear-gradient(110deg,#eaf6ff 0%,#ffffff 56%,#eef8ff 100%)!important;
+}
+.kv-library-card{
+  border-color:#dce9f5!important;
+  background:linear-gradient(150deg,#ffffff 0%,#fbfdff 100%)!important;
+  box-shadow:0 8px 22px rgba(42,102,153,.075)!important;
+}
+.kv-library-card:before{background:linear-gradient(90deg,#36b9ed,#4389f5,#8b75ed)!important}
+.kv-library-card.is-flashcards:before{background:linear-gradient(90deg,#38c4d8,#4f9cf4,#8c83ed)!important}
+.kv-library-card.is-exam:before{background:linear-gradient(90deg,#49b9e8,#548de9,#8a80e8)!important}
+.kv-library-card:hover{border-color:#b9dcf4!important;box-shadow:0 15px 30px rgba(42,102,153,.13)!important}
+.kv-library-card-icon{background:linear-gradient(145deg,#e4f5ff,#edf2ff)!important;color:#247eaf!important}
+.kv-library-open{
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+  background:linear-gradient(105deg,#08b9f0 0%,#1685f5 35%,#4167f5 68%,#8754ed 100%)!important;
+  border:1px solid rgba(255,255,255,.65)!important;
+  box-shadow:0 7px 18px rgba(31,132,232,.27),inset 0 1px 0 rgba(255,255,255,.35)!important;
+  text-shadow:0 1px 1px rgba(20,65,130,.18)!important;
+  transition:transform .24s cubic-bezier(.2,.8,.2,1),box-shadow .24s ease,filter .24s ease!important;
+}
+.kv-library-open:hover{
+  color:#fff!important;-webkit-text-fill-color:#fff!important;
+  filter:saturate(1.18) brightness(1.06)!important;
+  transform:translateY(-2px)!important;
+  box-shadow:0 11px 23px rgba(31,132,232,.34),inset 0 1px 0 rgba(255,255,255,.4)!important;
+}
+.kv-library-open:active{transform:translateY(0) scale(.985)!important}
+.kv-library-icon-action{
+  border-color:#dce8f3!important;background:#fff!important;color:#63809a!important;
+  box-shadow:0 3px 9px rgba(42,102,153,.055)!important;
+}
+.kv-library-icon-action:hover{border-color:#9fd8f5!important;background:#eff9ff!important;color:#1685c1!important}
+.kv-library-icon-action.is-favorite{border-color:#f0d58e!important;background:#fff8df!important;color:#c58a20!important}
+.kv-library-icon-action.is-delete:hover{border-color:#f5b8c0!important;background:#fff1f2!important;color:#d84d61!important}
+
+/* Reader transitions should feel like changing app sections, not a popup. */
+.kv-note-reader{
+  animation:kv-notes-route-enter .34s cubic-bezier(.22,.68,.25,1) both!important;
+  transform-origin:center top;
+}
+.kv-note-reader-content{
+  animation:kv-notes-route-content .38s .04s cubic-bezier(.22,.68,.25,1) both!important;
+}
+.kv-note-reader-content>.kv-exam-paper,
+.kv-note-reader-content>.kv-playstudio{
+  animation:none!important;
+}
+.kv-exam-paper>section,.kv-exam-paper>nav,.kv-exam-paper>footer{
+  animation:kv-notes-section-enter .36s cubic-bezier(.22,.68,.25,1) both!important;
+  animation-delay:calc(var(--note-section-index,0)*35ms)!important;
+}
+@keyframes kv-notes-route-enter{
+  from{opacity:0;transform:translateY(12px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@keyframes kv-notes-route-content{
+  from{opacity:0;transform:translateY(9px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@keyframes kv-notes-section-enter{
+  from{opacity:0;transform:translateY(10px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@media(prefers-reduced-motion:reduce){
+  .kv-note-reader,.kv-note-reader-content,.kv-exam-paper>section,.kv-exam-paper>nav,.kv-exam-paper>footer{animation:none!important}
+  .kv-library-open,.kv-library-icon-action{transition:none!important}
+}

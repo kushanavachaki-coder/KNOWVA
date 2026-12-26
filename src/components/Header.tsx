@@ -174,7 +174,7 @@ export default function Header({ activeTab, onTabChange, materialsCount }: Heade
                 id={`mobile-nav-tab-${item.id}`}
                 onClick={() => onTabChange(item.id)}
                 whileHover={isMobilePerformanceMode ? undefined : { y: -2, scale: 1.04 }}
-                whileTap={isMobilePerformanceMode ? { scale: 0.98 } : { scale: 0.94 }}
+                whileTap={{ scale: 0.95 }}
                 transition={{ type: "spring", stiffness: 420, damping: 20 }}
                 className="relative flex flex-col items-center justify-center flex-1 max-w-28 h-12 gap-0.5 text-center cursor-pointer focus:outline-none"
                 style={{ minWidth: '44px', minHeight: '44px' }}
@@ -184,7 +184,7 @@ export default function Header({ activeTab, onTabChange, materialsCount }: Heade
                     layoutId="activeTabIndicatorMobile"
                     initial={isMobilePerformanceMode ? { opacity: 0.95, scale: 1 } : { opacity: 0, scale: 0.82, rotateX: -8 }}
                     animate={{ opacity: 1, scale: 1, rotateX: 0 }}
-                    transition={isMobilePerformanceMode ? { duration: 0.18 } : { type: "spring", stiffness: 380, damping: 24 }}
+                    transition={{ type: "spring", stiffness: 340, damping: 26, mass: 0.85 }}
                     className="absolute w-12 h-11 rounded-xl bg-gradient-to-br from-sky-500 via-blue-600 to-cyan-500 border border-sky-300/80 shadow-[0_7px_18px_rgba(14,165,233,0.28)] -z-10"
                     style={{ transformPerspective: 700 }}
                   >
@@ -197,7 +197,7 @@ export default function Header({ activeTab, onTabChange, materialsCount }: Heade
                 )}
                 <motion.div
                   animate={{ y: 0, rotateX: 0 }}
-                  transition={{ duration: 0.18 }}
+                  transition={{ type: "spring", stiffness: 360, damping: 25, mass: 0.8 }}
                   style={{ transformPerspective: 700 }}
                   className={`relative z-10 transition-colors duration-200 ${
                     isActive ? 'text-white drop-shadow-[0_2px_3px_rgba(255,255,255,0.30)]' : 'text-slate-400 group-hover:text-sky-500'

@@ -1397,7 +1397,6 @@ body {
     margin: 0 !important;
     border-radius: 22px !important;
     box-shadow: 0 8px 22px rgba(24, 92, 150, .14) !important;
-    animation: pico-mobile-enter 240ms cubic-bezier(.22, .75, .25, 1) both !important;
     transform-origin: center bottom;
     contain: none !important;
     will-change: auto !important;
@@ -1427,7 +1426,6 @@ body {
   .pico-panel {
     border-color:#dcecf9 !important;
     box-shadow:0 24px 80px rgba(24,92,150,.20) !important;
-    animation:pico-desktop-arrive 300ms cubic-bezier(.22,.75,.25,1) both;
     transform-origin:bottom right;
   }
   @keyframes pico-desktop-arrive {

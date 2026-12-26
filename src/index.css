@@ -1648,23 +1648,31 @@ body {
 }
 
 
-/* Home welcome streak card: restore crisp contrast and its gentle motion on phones.
-   Keep this touch-only so the laptop design remains exactly as it is. */
-@keyframes kv-home-streak-float {
-  0%, 100% { transform: translate3d(0, 0, 0); }
-  50% { transform: translate3d(0, -3px, 0); }
+/* Home Day Streak: keep text and icons crisp on mobile.
+   Avoid transform-based floating, which can rasterize small text softly on phones.
+   Desktop keeps its original glass styling and hover behaviour. */
+@keyframes kv-home-streak-glow {
+  0%, 100% {
+    box-shadow: 0 6px 18px rgba(7, 55, 112, .18), inset 0 1px 0 rgba(255,255,255,.28);
+    border-color: rgba(255,255,255,.46);
+  }
+  50% {
+    box-shadow: 0 8px 23px rgba(7, 55, 112, .24), inset 0 1px 0 rgba(255,255,255,.38);
+    border-color: rgba(255,255,255,.68);
+  }
 }
-@media (max-width: 767px) and (hover: none) {
+@media (max-width: 767px) {
   .knowva-workspace .home-streak-card {
     opacity: 1 !important;
     filter: none !important;
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
     background: rgba(255, 255, 255, .27) !important;
-    border: 1px solid rgba(255, 255, 255, .48) !important;
-    box-shadow: 0 7px 20px rgba(7, 55, 112, .20), inset 0 1px 0 rgba(255,255,255,.28) !important;
-    animation: kv-home-streak-float 3.4s ease-in-out infinite !important;
-    will-change: transform;
+    border: 1px solid rgba(255, 255, 255, .46) !important;
+    transform: none !important;
+    transition: none !important;
+    animation: kv-home-streak-glow 3.4s ease-in-out infinite !important;
+    will-change: auto !important;
   }
   .knowva-workspace .home-streak-card > * {
     opacity: 1 !important;
@@ -1673,16 +1681,15 @@ body {
   .knowva-workspace .home-streak-card svg {
     color: #fff4d6 !important;
     fill: #fcd34d !important;
-    filter: drop-shadow(0 1px 3px rgba(120, 64, 0, .24));
+    filter: drop-shadow(0 1px 2px rgba(120, 64, 0, .20));
   }
   .knowva-workspace .home-streak-card span {
     color: #ffffff !important;
-    text-shadow: 0 1px 3px rgba(9, 61, 116, .24);
+    text-shadow: 0 1px 3px rgba(9, 61, 116, .28);
   }
 }
-@media (max-width: 767px) and (hover: none) and (prefers-reduced-motion: reduce) {
+@media (max-width: 767px) and (prefers-reduced-motion: reduce) {
   .knowva-workspace .home-streak-card {
     animation: none !important;
-    will-change: auto;
   }
 }

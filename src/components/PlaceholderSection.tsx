@@ -52,11 +52,12 @@ export default function PlaceholderSection({
   const [searchQuery, setSearchQuery] = useState('');
   const [showOnlyFavorites, setShowOnlyFavorites] = useState(false);
 
-  // Animation configuration
+  // Keep the progress and notes page entrance lightweight on phones.
+  const isMobileViewport = typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches;
   const pageVariants = {
-    hidden: { opacity: 0, y: 12 },
-    visible: { opacity: 1, y: 0, transition: { duration: 0.3, ease: "easeOut" as const } },
-    exit: { opacity: 0, y: -12, transition: { duration: 0.2 } }
+    hidden: { opacity: 0, y: isMobileViewport ? 5 : 12 },
+    visible: { opacity: 1, y: 0, transition: { duration: isMobileViewport ? 0.22 : 0.3, ease: "easeOut" as const } },
+    exit: { opacity: 0, y: isMobileViewport ? -4 : -12, transition: { duration: isMobileViewport ? 0.14 : 0.2 } }
   };
 
   const cardHover = {
@@ -270,7 +271,7 @@ export default function PlaceholderSection({
               key={stat.label}
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: index * 0.05, duration: 0.25 }}
+              transition={{ delay: isMobileViewport ? index * 0.025 : index * 0.05, duration: isMobileViewport ? 0.18 : 0.25 }}
               whileHover={{ y: -3, scale: 1.01 }}
               className="p-4 bg-gradient-to-r from-sky-50 via-white to-cyan-50 hover:from-sky-100 hover:to-cyan-50 border border-sky-100 hover:border-sky-300 rounded-xl text-center shadow-[0_4px_12px_rgba(14,165,233,0.08)] transition-colors"
             >
@@ -307,7 +308,7 @@ export default function PlaceholderSection({
             <motion.div
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.28 }}
+              transition={{ duration: isMobileViewport ? 0.2 : 0.28 }}
               whileHover={{ y: -3 }}
               className="p-5 bg-gradient-to-br from-sky-50 via-white to-cyan-50 hover:from-sky-100 hover:to-cyan-50 border border-sky-100 hover:border-sky-300 rounded-2xl space-y-4 shadow-[0_8px_20px_rgba(14,165,233,0.09)] transition-colors"
             >
@@ -362,7 +363,7 @@ export default function PlaceholderSection({
             <motion.div
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.32, delay: 0.08 }}
+              transition={{ duration: isMobileViewport ? 0.2 : 0.32, delay: isMobileViewport ? 0.04 : 0.08 }}
               whileHover={{ y: -3 }}
               className="p-5 bg-gradient-to-br from-sky-50 via-white to-cyan-50 hover:from-sky-100 hover:to-cyan-50 border border-sky-100 hover:border-sky-300 rounded-2xl text-left space-y-3 shadow-[0_8px_20px_rgba(14,165,233,0.09)] transition-colors"
             >

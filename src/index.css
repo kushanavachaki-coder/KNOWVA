@@ -1377,7 +1377,12 @@ body {
 }
 
 
-/* Pico panel: stable viewport-anchored layout on touch devices. */
+/* Pico panel: stable viewport layout with a lightweight, smooth entrance. */
+@keyframes pico-mobile-enter {
+  0% { opacity: 0; transform: translate3d(0, 14px, 0) scale(.985); }
+  65% { opacity: 1; }
+  100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
 .pico-panel { position: relative; }
 @media (max-width: 767px) and (hover: none) {
   .pico-panel {
@@ -1391,8 +1396,8 @@ body {
     margin: 0 !important;
     border-radius: 22px !important;
     box-shadow: 0 8px 22px rgba(24, 92, 150, .14) !important;
-    animation: none !important;
-    transform: none !important;
+    animation: pico-mobile-enter 240ms cubic-bezier(.22, .75, .25, 1) both !important;
+    transform-origin: center bottom;
     contain: none !important;
     will-change: auto !important;
   }

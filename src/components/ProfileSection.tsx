@@ -206,8 +206,8 @@ export default function ProfileSection({
                 Cancel
               </motion.button>
               <motion.button
-                whileHover={{ y: -1.5, scale: 1.02 }}
-                whileTap={{ scale: 0.96 }}
+                whileHover={{ y: -2, scale: 1.015 }}
+                whileTap={{ scale: 0.985 }}
                 onClick={handleSaveProfile}
                 className="flex-1 py-2.5 bg-gradient-to-r from-sky-500 via-blue-600 to-cyan-500 hover:from-sky-600 hover:via-blue-700 hover:to-cyan-600 text-white rounded-xl font-bold transition-all duration-200 shadow-[0_5px_14px_rgba(14,165,233,0.20)] border border-sky-500 cursor-pointer text-center flex items-center justify-center gap-1.5"
               >

@@ -4,7 +4,7 @@
  */
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { motion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
 import { 
   Home,
   MessageSquare, 
@@ -38,7 +38,7 @@ interface HeaderProps {
 
 export default function Header({ activeTab, onTabChange, materialsCount, userId, materials, savedStudyNotes, messages }: HeaderProps) {
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
-  const [notificationFilter, setNotificationFilter] = useState<'all' | 'study' | 'insights'>('all');
+  const [notificationFilter, setNotificationFilter] = useState<'all' | 'study' | 'insights' | 'for-you'>('all');
   const [readNotificationIds, setReadNotificationIds] = useState<string[]>(() => {
     try {
       const stored = JSON.parse(localStorage.getItem(`knowva-read-notifications-${userId}`) || '[]');
@@ -48,7 +48,7 @@ export default function Header({ activeTab, onTabChange, materialsCount, userId,
     }
   });
   const notificationItems = useMemo(() => {
-    const items: { id: string; category: 'study' | 'insights'; title: string; body: string; date: Date; icon: 'file' | 'note' | 'question' | 'sparkle' }[] = [];
+    const items: { id: string; category: 'study' | 'insights' | 'for-you'; title: string; body: string; date: Date; icon: 'file' | 'note' | 'question' | 'sparkle' }[] = [];
     materials.forEach((material) => items.push({
       id: `upload-${material.id}`, category: 'study', title: 'Study material added',
       body: `${material.name} is now part of your Knowva library.`,
@@ -60,11 +60,6 @@ export default function Header({ activeTab, onTabChange, materialsCount, userId,
       date: new Date(note.createdAt), icon: 'note'
     }));
     const userMessages = messages.filter((message) => message.sender === 'user');
-    userMessages.slice(-8).forEach((message) => items.push({
-      id: `ask-${message.id}`, category: 'study', title: 'Study question explored',
-      body: message.text.length > 110 ? `${message.text.slice(0, 107)}…` : message.text,
-      date: new Date(message.timestamp), icon: 'question'
-    }));
     const thisWeek = items.filter((item) => Number.isFinite(item.date.getTime()) && Date.now() - item.date.getTime() <= 7 * 24 * 60 * 60 * 1000 && item.date.getTime() <= Date.now()).length;
     if (materials.length || savedStudyNotes.length || userMessages.length) {
       items.push({
@@ -83,13 +78,13 @@ export default function Header({ activeTab, onTabChange, materialsCount, userId,
     }
     if (materials.length && !savedStudyNotes.length) {
       items.push({
-        id: 'gentle-nudge-notes', category: 'insights', title: 'A gentle study nudge',
+        id: 'gentle-nudge-notes', category: 'for-you', title: 'A suggestion for your next study session',
         body: 'You have study material in your library. Turning key ideas into short notes or flashcards can make later revision easier.',
         date: new Date(), icon: 'sparkle'
       });
     } else if (savedStudyNotes.length && !userMessages.length) {
       items.push({
-        id: 'gentle-nudge-ask', category: 'insights', title: 'A gentle study nudge',
+        id: 'gentle-nudge-ask', category: 'for-you', title: 'A suggestion for your next study session',
         body: 'Your saved study items are ready. Asking a few questions about a difficult concept can help check your understanding.',
         date: new Date(), icon: 'sparkle'
       });
@@ -213,10 +208,18 @@ export default function Header({ activeTab, onTabChange, materialsCount, userId,
               <Bell className="h-3.5 w-3.5 drop-shadow-[0_2px_2px_rgba(0,0,0,0.18)]" />
               {unreadNotificationCount > 0 && <span className="absolute -right-1.5 -top-1.5 min-w-4 h-4 px-1 rounded-full bg-rose-500 border-2 border-white text-white text-[9px] font-black flex items-center justify-center">{unreadNotificationCount > 9 ? '9+' : unreadNotificationCount}</span>}
             </motion.button>
-            {isNotificationsOpen && (
+            <AnimatePresence>
+              {isNotificationsOpen && (
               <>
-                <button aria-label="Close notifications" className="fixed inset-0 z-40 cursor-default" onClick={() => setIsNotificationsOpen(false)} />
-                <section className="absolute right-0 top-12 z-50 w-[min(360px,calc(100vw-24px))] max-h-[min(640px,calc(100dvh-112px))] overflow-hidden rounded-2xl border border-sky-100 bg-white shadow-[0_18px_60px_rgba(15,55,100,0.20)] flex flex-col">
+                <motion.button aria-label="Close notifications" className="fixed inset-0 z-40 cursor-default bg-slate-900/10 backdrop-blur-[2px]" onClick={() => setIsNotificationsOpen(false)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.16 }} />
+                <motion.section
+                  initial={{ opacity: 0, y: -10, scale: 0.97 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -8, scale: 0.98 }}
+                  transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                  style={{ transformOrigin: 'top right' }}
+                  className="absolute right-0 top-12 z-50 w-[min(360px,calc(100vw-24px))] max-h-[min(640px,calc(100dvh-112px))] overflow-hidden rounded-2xl border border-sky-100/90 bg-white/95 backdrop-blur-xl shadow-[0_22px_70px_rgba(15,55,100,0.24)] flex flex-col"
+                >
                   <div className="p-4 border-b border-sky-50 bg-gradient-to-br from-sky-50 to-white">
                     <div className="flex items-start justify-between gap-3">
                       <div><h2 className="text-base font-black text-slate-900">Notifications</h2><p className="text-[11px] text-slate-500 mt-0.5">Your learning activity and helpful updates</p></div>
@@ -224,7 +227,7 @@ export default function Header({ activeTab, onTabChange, materialsCount, userId,
                     </div>
                     <div className="flex items-center justify-between mt-3">
                       <div className="flex gap-1.5">
-                        {(['all', 'study', 'insights'] as const).map((filter) => <button key={filter} onClick={() => setNotificationFilter(filter)} className={`px-2.5 py-1 rounded-full text-[10px] font-bold capitalize ${notificationFilter === filter ? 'bg-sky-600 text-white' : 'bg-white text-slate-500 border border-slate-100'}`}>{filter === 'all' ? 'All' : filter === 'study' ? 'Study' : 'Insights'}</button>)}
+                        {(['all', 'study', 'insights', 'for-you'] as const).map((filter) => <button key={filter} onClick={() => setNotificationFilter(filter)} className={`px-2.5 py-1 rounded-full text-[10px] font-bold capitalize ${notificationFilter === filter ? 'bg-sky-600 text-white' : 'bg-white text-slate-500 border border-slate-100'}`}>{filter === 'all' ? 'All' : filter === 'study' ? 'Study' : filter === 'insights' ? 'Insights' : 'For you'}</button>)}
                       </div>
                       <button onClick={() => setReadNotificationIds(notificationItems.map((item) => item.id))} className="text-[10px] font-bold text-sky-700 whitespace-nowrap">Mark all read</button>
                     </div>
@@ -233,18 +236,19 @@ export default function Header({ activeTab, onTabChange, materialsCount, userId,
                     {notificationItems.filter((item) => notificationFilter === 'all' || item.category === notificationFilter).length ? notificationItems.filter((item) => notificationFilter === 'all' || item.category === notificationFilter).map((item) => {
                       const isRead = readNotificationIds.includes(item.id);
                       const Icon = item.icon === 'file' ? FileText : item.icon === 'note' ? Layers : item.icon === 'question' ? MessageCircle : Sparkles;
-                      return <article key={item.id} className={`rounded-xl border p-3 ${isRead ? 'border-slate-100 bg-white' : 'border-sky-100 bg-sky-50/70'}`}>
+                      return <motion.article key={item.id} layout initial={{ opacity: 0, y: 9 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -5 }} transition={{ duration: 0.2, ease: 'easeOut' }} className={`rounded-xl border p-3 ${isRead ? 'border-slate-100 bg-white' : 'border-sky-100 bg-sky-50/70'}`}>
                         <div className="flex gap-2.5">
                           <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${item.icon === 'file' ? 'bg-sky-100 text-sky-700' : item.icon === 'note' ? 'bg-emerald-100 text-emerald-700' : item.icon === 'question' ? 'bg-amber-100 text-amber-700' : 'bg-indigo-100 text-indigo-700'}`}><Icon className="w-4 h-4" /></div>
                           <div className="min-w-0 flex-1"><div className="flex items-start justify-between gap-2"><h3 className="text-xs font-extrabold text-slate-800">{item.title}</h3>{!isRead && <span className="w-2 h-2 rounded-full bg-sky-500 mt-1 shrink-0" />}</div><p className="text-[11px] leading-relaxed text-slate-600 mt-1 break-words">{item.body}</p><p className="text-[9px] text-slate-400 mt-1.5">{item.date.toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}</p></div>
                         </div>
-                      </article>;
+                      </motion.article>;
                     }) : <div className="py-10 px-4 text-center"><div className="mx-auto w-10 h-10 rounded-full bg-sky-50 flex items-center justify-center text-sky-500"><Bell className="w-5 h-5" /></div><p className="text-sm font-bold text-slate-700 mt-3">You're all caught up</p><p className="text-xs text-slate-400 mt-1">Your study activity and useful updates will appear here.</p></div>}
                   </div>
                   <div className="px-4 py-2.5 border-t border-slate-100 flex items-center justify-between"><span className="text-[9px] text-slate-400">Only activity from your Knowva account</span><button onClick={() => setReadNotificationIds(notificationItems.map((item) => item.id))} className="text-[10px] font-bold text-sky-700">Done</button></div>
-                </section>
+                </motion.section>
               </>
-            )}
+              )}
+        </AnimatePresence>
           </div>
 
 

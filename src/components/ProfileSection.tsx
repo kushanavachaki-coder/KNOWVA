@@ -127,7 +127,7 @@ export default function ProfileSection({
           </div>
           <div className="min-w-0 flex-1">
             <span className="block text-[9px] font-bold tracking-[0.16em] text-sky-100 uppercase">Your Knowva space</span>
-            <h1 className="mt-0.5 truncate text-lg font-extrabold tracking-tight">Account & preferences</h1>
+            <h1 className="mt-0.5 truncate text-[22px] leading-tight sm:text-2xl font-extrabold tracking-tight">Account & preferences</h1>
             <p className="mt-0.5 truncate text-[10px] text-sky-50/90">Manage your learning profile and study experience.</p>
           </div>
           <Sparkles className="relative h-5 w-5 shrink-0 text-sky-100" />

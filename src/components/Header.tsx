@@ -207,14 +207,14 @@ export default function Header({ activeTab, onTabChange, materialsCount, userId,
             <AnimatePresence>
               {isNotificationsOpen && (
               <>
-                <motion.button aria-label="Close notifications" className="fixed inset-0 z-40 cursor-default bg-slate-900/10 backdrop-blur-[2px]" onClick={() => setIsNotificationsOpen(false)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.16 }} />
+                <motion.button aria-label="Close notifications" className="kv-notification-backdrop fixed inset-0 z-40 cursor-default bg-slate-900/10 backdrop-blur-[2px]" onClick={() => setIsNotificationsOpen(false)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: isMobilePerformanceMode ? 0.12 : 0.16 }} />
                 <motion.section
-                  initial={{ opacity: 0, y: -10, scale: 0.97 }}
-                  animate={{ opacity: 1, y: 0, scale: 1 }}
-                  exit={{ opacity: 0, y: -8, scale: 0.98 }}
-                  transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                  initial={isMobilePerformanceMode ? { opacity: 0, y: 5 } : { opacity: 0, y: -10, scale: 0.97 }}
+                  animate={isMobilePerformanceMode ? { opacity: 1, y: 0 } : { opacity: 1, y: 0, scale: 1 }}
+                  exit={isMobilePerformanceMode ? { opacity: 0, y: 3 } : { opacity: 0, y: -8, scale: 0.98 }}
+                  transition={{ duration: isMobilePerformanceMode ? 0.14 : 0.22, ease: [0.22, 1, 0.36, 1] }}
                   style={{ transformOrigin: 'top right' }}
-                  className="absolute right-0 top-12 z-50 w-[min(360px,calc(100vw-24px))] max-h-[min(640px,calc(100dvh-112px))] overflow-hidden rounded-2xl border border-sky-100/90 bg-white/95 backdrop-blur-xl shadow-[0_22px_70px_rgba(15,55,100,0.24)] flex flex-col"
+                  className="kv-notification-panel absolute right-0 top-12 z-50 w-[min(360px,calc(100vw-24px))] max-h-[min(640px,calc(100dvh-112px))] overflow-hidden rounded-2xl border border-sky-100/90 bg-white/95 backdrop-blur-xl shadow-[0_22px_70px_rgba(15,55,100,0.24)] flex flex-col"
                 >
                   <div className="p-4 border-b border-sky-50 bg-gradient-to-br from-sky-50 to-white">
                     <div className="flex items-start justify-between gap-3">
@@ -232,7 +232,7 @@ export default function Header({ activeTab, onTabChange, materialsCount, userId,
                     {notificationItems.filter((item) => notificationFilter === 'all' || item.category === notificationFilter).length ? notificationItems.filter((item) => notificationFilter === 'all' || item.category === notificationFilter).map((item, index) => {
                       const isRead = readNotificationIds.includes(item.id);
                       const Icon = item.icon === 'file' ? FileText : item.icon === 'note' ? Layers : item.icon === 'question' ? MessageCircle : Sparkles;
-                      return <motion.article key={item.id} layout initial={{ opacity: 0, y: 10, scale: 0.99 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: -5, scale: 0.99 }} whileHover={{ y: -2, scale: 1.005 }} transition={{ duration: 0.22, delay: Math.min(index * 0.035, 0.21), ease: [0.22, 1, 0.36, 1] }} className={`rounded-xl border p-3 shadow-[0_2px_10px_rgba(14,165,233,0.035)] ${isRead ? 'border-slate-100 bg-white hover:border-sky-100 hover:shadow-[0_6px_18px_rgba(14,165,233,0.08)]' : 'border-sky-100 bg-gradient-to-br from-sky-50/90 to-white hover:border-sky-200'}`}>
+                      return <motion.article key={item.id} layout={!isMobilePerformanceMode} initial={isMobilePerformanceMode ? { opacity: 0, y: 3 } : { opacity: 0, y: 10, scale: 0.99 }} animate={isMobilePerformanceMode ? { opacity: 1, y: 0 } : { opacity: 1, y: 0, scale: 1 }} exit={isMobilePerformanceMode ? { opacity: 0 } : { opacity: 0, y: -5, scale: 0.99 }} whileHover={isMobilePerformanceMode ? undefined : { y: -2, scale: 1.005 }} transition={{ duration: isMobilePerformanceMode ? 0.12 : 0.22, delay: isMobilePerformanceMode ? 0 : Math.min(index * 0.035, 0.21), ease: [0.22, 1, 0.36, 1] }} className={`kv-notification-card rounded-xl border p-3 shadow-[0_2px_10px_rgba(14,165,233,0.035)] ${isRead ? 'border-slate-100 bg-white hover:border-sky-100 hover:shadow-[0_6px_18px_rgba(14,165,233,0.08)]' : 'border-sky-100 bg-gradient-to-br from-sky-50/90 to-white hover:border-sky-200'}`}>
                         <div className="flex gap-2.5">
                           <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${item.icon === 'file' ? 'bg-sky-100 text-sky-700' : item.icon === 'note' ? 'bg-emerald-100 text-emerald-700' : item.icon === 'question' ? 'bg-amber-100 text-amber-700' : 'bg-indigo-100 text-indigo-700'}`}><Icon className="w-4 h-4" /></div>
                           <div className="min-w-0 flex-1"><div className="flex items-start justify-between gap-2"><h3 className="text-xs font-extrabold text-slate-800">{item.title}</h3>{!isRead && <span className="w-2 h-2 rounded-full bg-sky-500 mt-1 shrink-0" />}</div><p className="text-[11px] leading-relaxed text-slate-600 mt-1 break-words">{item.body}</p><p className="text-[9px] text-slate-400 mt-1.5">{item.date.toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}</p></div>

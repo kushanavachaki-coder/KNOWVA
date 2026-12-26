@@ -97,11 +97,11 @@ export default function HomeSection({
               <img src="/knowva-mark.svg" alt="" className="h-4 w-4 rounded-md bg-white/90 object-cover" />
               LEARN. PRACTICE. EXCEL.
             </div>
-            <h1 className="text-[23px] leading-[1.15] font-extrabold tracking-[-0.035em]">
+            <h1 className="text-[25px] leading-[1.15] sm:text-[27px] font-extrabold tracking-[-0.035em]">
               {getGreeting()},<br />
               <span className="text-white">{userName || 'Scholar'}.</span>
             </h1>
-            <p className="mt-2 max-w-[225px] text-[11px] leading-relaxed text-sky-50/90">
+            <p className="mt-2 max-w-[240px] text-[12px] leading-relaxed text-sky-50/90">
               A little progress today adds up to big results.
             </p>
           </div>
@@ -112,22 +112,22 @@ export default function HomeSection({
             className="home-streak-card relative mt-1 flex shrink-0 flex-col items-center rounded-2xl border border-white/25 bg-white/20 px-3 py-2.5 backdrop-blur-sm shadow-[0_5px_18px_rgba(255,255,255,0.18)]"
           >
             <Flame className="mb-1 h-5 w-5 fill-amber-300 text-amber-100" />
-            <span className="text-lg leading-none font-extrabold tabular-nums">{studyStreak}</span>
-            <span className="mt-1 text-[9px] font-semibold text-sky-50">DAY STREAK</span>
+            <span className="text-xl leading-none font-extrabold tabular-nums">{studyStreak}</span>
+            <span className="mt-1 text-[10px] font-semibold text-sky-50">DAY STREAK</span>
           </motion.div>
         </div>
         <div className="relative mt-5 grid grid-cols-3 gap-2 border-t border-white/20 pt-3.5">
           <div>
-            <span className="block text-[19px] leading-none font-extrabold tabular-nums">{materialsUploadedCount}</span>
-            <span className="mt-1 block text-[9px] font-medium text-sky-100">Materials</span>
+            <span className="block text-[20px] leading-none font-extrabold tabular-nums">{materialsUploadedCount}</span>
+            <span className="mt-1 block text-[10px] font-medium text-sky-100">Materials</span>
           </div>
           <div className="border-l border-white/20 pl-3">
-            <span className="block text-[19px] leading-none font-extrabold tabular-nums">{questionsAskedCount}</span>
-            <span className="mt-1 block text-[9px] font-medium text-sky-100">Questions</span>
+            <span className="block text-[20px] leading-none font-extrabold tabular-nums">{questionsAskedCount}</span>
+            <span className="mt-1 block text-[10px] font-medium text-sky-100">Questions</span>
           </div>
           <div className="border-l border-white/20 pl-3">
-            <span className="block text-[19px] leading-none font-extrabold tabular-nums">{notesCreatedCount}</span>
-            <span className="mt-1 block text-[9px] font-medium text-sky-100">Study notes</span>
+            <span className="block text-[20px] leading-none font-extrabold tabular-nums">{notesCreatedCount}</span>
+            <span className="mt-1 block text-[10px] font-medium text-sky-100">Study notes</span>
           </div>
         </div>
       </motion.section>
@@ -136,10 +136,10 @@ export default function HomeSection({
       <motion.section variants={itemVariants} className="space-y-2.5">
         <div className="flex items-end justify-between px-1">
           <div>
-            <span className="text-[9px] font-bold tracking-[0.16em] text-sky-700 uppercase">Pick up where you left off</span>
-            <h2 className="mt-0.5 text-[16px] font-extrabold tracking-tight text-slate-900">Continue learning</h2>
+            <span className="text-[10px] font-bold tracking-[0.14em] text-sky-700 uppercase">Pick up where you left off</span>
+            <h2 className="mt-0.5 text-[18px] font-extrabold tracking-tight text-slate-900">Continue learning</h2>
           </div>
-          <button onClick={() => onNavigate('ask')} className="mb-0.5 flex items-center gap-0.5 text-[10px] font-bold text-sky-700">
+          <button onClick={() => onNavigate('ask')} className="mb-0.5 flex items-center gap-0.5 text-[11px] font-bold text-sky-700">
             Library <ChevronRight className="h-3.5 w-3.5" />
           </button>
         </div>
@@ -156,11 +156,11 @@ export default function HomeSection({
               <BookOpen className="h-5 w-5" />
             </div>
             <div className="min-w-0 flex-1">
-              <span className="block text-[9px] font-bold tracking-[0.13em] text-sky-700 uppercase">Your latest material</span>
-              <span className="mt-1 block truncate text-[13px] font-extrabold text-slate-900">
+              <span className="block text-[10px] font-bold tracking-[0.12em] text-sky-700 uppercase">Your latest material</span>
+              <span className="mt-1 block truncate text-[15px] font-extrabold text-slate-900">
                 {latestMaterial ? latestMaterial.name : 'Start with your first material'}
               </span>
-              <span className="mt-1 block truncate text-[10px] text-slate-500">
+              <span className="mt-1 block truncate text-[11px] text-slate-500">
                 {latestMaterial
                   ? `Added ${new Date(latestMaterial.uploadedAt).toLocaleDateString()} · ${latestMaterial.fileSize || 'Pasted text'}`
                   : 'Bring your notes into Knowva and start learning.'}
@@ -177,10 +177,10 @@ export default function HomeSection({
       <motion.section variants={itemVariants} className="space-y-3">
         <div className="flex items-end justify-between px-1">
           <div>
-            <span className="text-[9px] font-bold tracking-[0.16em] text-sky-700 uppercase">Make your next move</span>
-            <h2 className="mt-0.5 text-[16px] font-extrabold tracking-tight text-slate-900">Your study toolkit</h2>
+            <span className="text-[10px] font-bold tracking-[0.14em] text-sky-700 uppercase">Make your next move</span>
+            <h2 className="mt-0.5 text-[18px] font-extrabold tracking-tight text-slate-900">Your study toolkit</h2>
           </div>
-          <span className="text-[10px] font-medium text-slate-400">04 tools</span>
+          <span className="text-[11px] font-medium text-slate-400">04 tools</span>
         </div>
         <div className="grid grid-cols-2 gap-2.5">
           <motion.button
@@ -195,9 +195,9 @@ export default function HomeSection({
               <MessageSquare className="h-5 w-5" />
             </div>
             <div className="relative ml-3 min-w-0 flex-1">
-              <span className="block text-[9px] font-bold tracking-[0.14em] text-sky-700 uppercase">Your AI study partner</span>
-              <span className="mt-1 block text-[14px] font-extrabold text-slate-900">Ask Knowva</span>
-              <span className="mt-1 block text-[10px] text-slate-500">Understand topics using your own material.</span>
+              <span className="block text-[10px] font-bold tracking-[0.12em] text-sky-700 uppercase">Your AI study partner</span>
+              <span className="mt-1 block text-[15px] font-extrabold text-slate-900">Ask Knowva</span>
+              <span className="mt-1 block text-[11px] text-slate-500">Understand topics using your own material.</span>
             </div>
             <ArrowUpRight className="relative h-4 w-4 shrink-0 text-sky-700 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
           </motion.button>
@@ -211,8 +211,8 @@ export default function HomeSection({
             <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-[14px] bg-cyan-500 text-white shadow-md shadow-cyan-100">
               <Upload className="h-[18px] w-[18px]" />
             </div>
-            <span className="block text-[12px] font-extrabold text-slate-900">Add material</span>
-            <span className="mt-1 block text-[10px] leading-relaxed text-slate-500">Upload notes and PDFs</span>
+            <span className="block text-[13px] font-extrabold text-slate-900">Add material</span>
+            <span className="mt-1 block text-[11px] leading-relaxed text-slate-500">Upload notes and PDFs</span>
             <ArrowUpRight className="mt-2 h-3.5 w-3.5 text-cyan-700 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
           </motion.button>
 
@@ -225,8 +225,8 @@ export default function HomeSection({
             <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-[14px] bg-blue-600 text-white shadow-md shadow-blue-100">
               <FileEdit className="h-[18px] w-[18px]" />
             </div>
-            <span className="block text-[12px] font-extrabold text-slate-900">Create notes</span>
-            <span className="mt-1 block text-[10px] leading-relaxed text-slate-500">Turn concepts into clear notes</span>
+            <span className="block text-[13px] font-extrabold text-slate-900">Create notes</span>
+            <span className="mt-1 block text-[11px] leading-relaxed text-slate-500">Turn concepts into clear notes</span>
             <ArrowUpRight className="mt-2 h-3.5 w-3.5 text-blue-700 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
           </motion.button>
 
@@ -240,8 +240,8 @@ export default function HomeSection({
               <Mic className="h-[18px] w-[18px]" />
             </div>
             <div className="min-w-0 flex-1">
-              <span className="block text-[12px] font-extrabold text-slate-900">Practice Viva</span>
-              <span className="mt-0.5 block text-[10px] text-slate-500">Challenge your understanding with an AI examiner.</span>
+              <span className="block text-[13px] font-extrabold text-slate-900">Practice Viva</span>
+              <span className="mt-0.5 block text-[11px] text-slate-500">Challenge your understanding with an AI examiner.</span>
             </div>
             <ArrowUpRight className="h-4 w-4 shrink-0 text-indigo-700 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
           </motion.button>
@@ -262,9 +262,9 @@ export default function HomeSection({
             <Brain className="h-5 w-5" />
           </div>
           <div className="min-w-0 flex-1">
-            <span className="block text-[9px] font-bold tracking-[0.14em] text-blue-100 uppercase">Keep knowledge fresh</span>
-            <span className="mt-0.5 block text-[14px] font-extrabold">Smart Revision</span>
-            <span className="mt-0.5 block text-[10px] text-blue-100">Revisit key concepts and strengthen recall.</span>
+            <span className="block text-[10px] font-bold tracking-[0.12em] text-blue-100 uppercase">Keep knowledge fresh</span>
+            <span className="mt-0.5 block text-[15px] font-extrabold">Smart Revision</span>
+            <span className="mt-0.5 block text-[11px] text-blue-100">Revisit key concepts and strengthen recall.</span>
           </div>
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-blue-700 transition-transform group-hover:translate-x-0.5">
             <ChevronRight className="h-4 w-4" />

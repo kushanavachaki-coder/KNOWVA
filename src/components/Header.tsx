@@ -41,7 +41,8 @@ export default function Header({ activeTab, onTabChange, materialsCount, userId,
   const [notificationFilter, setNotificationFilter] = useState<'all' | 'study' | 'insights'>('all');
   const [readNotificationIds, setReadNotificationIds] = useState<string[]>(() => {
     try {
-      return JSON.parse(localStorage.getItem(`knowva-read-notifications-${userId}`) || '[]');
+      const stored = JSON.parse(localStorage.getItem(`knowva-read-notifications-${userId}`) || '[]');
+      return Array.isArray(stored) ? stored : [];
     } catch {
       return [];
     }
@@ -67,7 +68,7 @@ export default function Header({ activeTab, onTabChange, materialsCount, userId,
     const thisWeek = items.filter((item) => Number.isFinite(item.date.getTime()) && Date.now() - item.date.getTime() <= 7 * 24 * 60 * 60 * 1000 && item.date.getTime() <= Date.now()).length;
     if (materials.length || savedStudyNotes.length || userMessages.length) {
       items.push({
-        id: 'learning-snapshot', category: 'insights', title: 'Your learning snapshot',
+        id: `learning-snapshot-${materials.length}-${savedStudyNotes.length}-${userMessages.length}-${thisWeek}`, category: 'insights', title: 'Your learning snapshot',
         body: `You have ${materials.length} study material${materials.length === 1 ? '' : 's'}, ${savedStudyNotes.length} saved study item${savedStudyNotes.length === 1 ? '' : 's'} and ${userMessages.length} questions explored. ${thisWeek ? `${thisWeek} recorded activities appear in the last seven days.` : 'Your activity history is ready whenever you return to studying.'}`,
         date: new Date(), icon: 'sparkle'
       });

@@ -372,18 +372,37 @@ function chunkText(text: string, maxChunkSize = 800, overlap = 150): string[] {
 
 const app = express();
 
-// Set limits higher to support large paste payloads and documents
+// Preserve the existing document-size allowance while rejecting malformed request bodies safely.
 app.use(express.json({ limit: "50mb" }));
 app.use(express.urlencoded({ limit: "50mb", extended: true }));
 
-// Authentication middleware to verify Firebase ID tokens securely
+// Reject malformed or non-object API payloads before route handlers destructure request fields.
+app.use("/api", (req: express.Request, res: express.Response, next: express.NextFunction) => {
+  if (req.body !== undefined && (!req.body || typeof req.body !== "object" || Array.isArray(req.body))) {
+    return res.status(400).json({ error: "Invalid request body. Expected a JSON object." });
+  }
+  next();
+});
+
+// Normalize body-parser errors without exposing parser internals or stack details.
+app.use((err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {
+  if (err?.type === "entity.too.large") {
+    return res.status(413).json({ error: "Request payload is too large." });
+  }
+  if (err instanceof SyntaxError && err.status === 400 && "body" in err) {
+    return res.status(400).json({ error: "Malformed request body." });
+  }
+  return next(err);
+});
+
+// Authentication middleware to verify Firebase ID tokens securely.
 const requireAuth = async (req: express.Request, res: express.Response, next: express.NextFunction) => {
     const authHeader = req.headers.authorization;
-    if (!authHeader || !authHeader.startsWith("Bearer ")) {
-      return res.status(401).json({ error: "Unauthorized: Missing Authorization header" });
+    if (!authHeader || !authHeader.startsWith("Bearer ") || !authHeader.substring(7).trim()) {
+      return res.status(401).json({ error: "Authentication required." });
     }
 
-    const token = authHeader.substring(7);
+    const token = authHeader.substring(7).trim();
     try {
       const decodedToken = await authAdmin.verifyIdToken(token);
       const userId = decodedToken.uid;
@@ -395,8 +414,9 @@ const requireAuth = async (req: express.Request, res: express.Response, next: ex
         next();
       });
     } catch (err: any) {
-      console.error("Firebase ID token verification failed:", err);
-      return res.status(401).json({ error: `Unauthorized: Invalid token: ${err.message}` });
+      // Keep detailed diagnostics on the server; never return token-verification internals to clients.
+      console.error("Firebase ID token verification failed:", err?.code || "unknown_error");
+      return res.status(401).json({ error: "Authentication required. Please sign in again." });
     }
   };
 

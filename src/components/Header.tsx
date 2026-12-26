@@ -109,11 +109,14 @@ export default function Header({ activeTab, onTabChange, materialsCount, userId,
                   <>
                     <motion.button aria-label="Close notifications" className="kv-notification-backdrop fixed inset-0 z-40 cursor-default bg-slate-900/10 backdrop-blur-[2px]" onClick={() => setIsNotificationsOpen(false)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: isMobilePerformanceMode ? 0.12 : 0.16 }} />
                     <motion.section
-                      initial={isMobilePerformanceMode ? { opacity: 0, y: 5 } : { opacity: 0, y: -10, scale: 0.97 }}
-                      animate={isMobilePerformanceMode ? { opacity: 1, y: 0 } : { opacity: 1, y: 0, scale: 1 }}
-                      exit={isMobilePerformanceMode ? { opacity: 0, y: 3 } : { opacity: 0, y: -8, scale: 0.98 }}
-                      transition={{ duration: isMobilePerformanceMode ? 0.14 : 0.22, ease: [0.22, 1, 0.36, 1] }}
-                      style={{ transformOrigin: 'top right' }}
+                    initial={isMobilePerformanceMode ? { opacity: 0, y: 12 } : { opacity: 0, y: -10, scale: 0.97 }}
+                    animate={{ opacity: 1, y: 0, ...(isMobilePerformanceMode ? {} : { scale: 1 }) }}
+                    exit={isMobilePerformanceMode ? { opacity: 0, y: 3 } : { opacity: 0, y: -8, scale: 0.98 }}
+                    transition={isMobilePerformanceMode ? {
+                      opacity: { duration: 0.18, ease: "linear" },
+                      y: { duration: 0.18, ease: [0.4, 0, 1, 1] }
+                    } : { duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                    style={{ transformOrigin: 'top right', willChange: isMobilePerformanceMode ? 'opacity, transform' : undefined }}
                       className="kv-notification-panel absolute right-0 top-12 z-50 w-[min(360px,calc(100vw-24px))] max-h-[min(640px,calc(100dvh-112px))] overflow-hidden rounded-2xl border border-sky-100/90 bg-white/95 backdrop-blur-xl shadow-[0_22px_70px_rgba(15,55,100,0.24)] flex flex-col"
                     >
                       <div className="p-4 border-b border-sky-50 bg-gradient-to-br from-sky-50 to-white">

@@ -105,18 +105,11 @@ export default function ProfileSection({
   );
 
   // Stagger configurations
-  const pageVariants = {
-    hidden: { opacity: 0, y: 12 },
-    visible: { opacity: 1, y: 0, transition: { duration: 0.25, ease: "easeOut" as const } },
-    exit: { opacity: 0, y: -12, transition: { duration: 0.15 } }
-  };
-
   return (
-    <motion.div 
-      variants={pageVariants}
-      initial="hidden"
-      animate="visible"
-      exit="exit"
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.2, ease: "easeOut" }}
       id="profile-section-container" className="knowva-profile-page w-full max-w-2xl mx-auto space-y-5 pb-24 text-left"
     >
       <div className="knowva-profile-hero relative isolate overflow-hidden rounded-[26px] bg-gradient-to-br from-[#1677D2] via-[#258DE5] to-[#55B6F2] px-5 py-5 text-white shadow-[0_14px_32px_rgba(28,117,190,0.18)]">
@@ -137,10 +130,10 @@ export default function ProfileSection({
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
           key={currentSubView}
-          initial={{ opacity: 0, y: 10, scale: 0.99 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          exit={{ opacity: 0, y: -6, scale: 0.995 }}
-          transition={{ duration: 0.22, ease: "easeOut" }}
+          initial={{ opacity: 0, y: 4 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -2 }}
+          transition={{ duration: 0.17, ease: [0.22, 1, 0.36, 1] }}
           className="space-y-4"
         >
       {/* 1. EDIT PROFILE VIEW */}

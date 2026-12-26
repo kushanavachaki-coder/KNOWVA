@@ -264,7 +264,7 @@ export default function NotesLibrary({ notes, materials, onDelete, onToggleFavor
     <div className="kv-library-inner mx-auto max-w-5xl space-y-5">
       <header className="kv-library-hero overflow-hidden rounded-3xl">
         <div className="bg-gradient-to-r from-sky-50 via-white to-cyan-50 p-5 sm:p-6">
-          <div className="flex items-center gap-3"><div className="rounded-2xl bg-sky-100 p-3 text-sky-700"><BookOpen size={23}/></div><div><p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-sky-700">Your learning space</p><h1 className="text-xl font-black tracking-tight text-slate-900 sm:text-2xl">Study Library</h1></div></div>
+          <div className="flex items-center gap-3"><div className="rounded-2xl bg-sky-100 p-3 text-sky-700"><BookOpen size={23}/></div><div><p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-sky-700">Your learning space</p><h1 className="text-[22px] leading-tight font-black tracking-tight text-slate-900 sm:text-2xl">Study Library</h1></div></div>
           <p className="mt-3 max-w-xl text-sm leading-6 text-slate-600">Your saved learning guides, organised and ready whenever you need them.</p>
           <div className="mt-4 flex flex-wrap gap-2"><span className="rounded-full border border-white bg-white/90 px-3 py-1.5 text-xs font-bold text-slate-700">{uniqueNotes.length} saved {uniqueNotes.length === 1 ? 'note' : 'notes'}</span><span className="rounded-full border border-white bg-white/90 px-3 py-1.5 text-xs font-semibold text-slate-500">{uniqueNotes.filter(note => note.isFavorite).length} favorites</span></div>
         </div>

@@ -445,7 +445,7 @@ export default function SmartRevisionSection({ userId, materials, onBack }: { us
 
         <button 
           onClick={handleContinueToSession} 
-          className="w-full py-3.5 bg-sky-600 text-white font-bold text-xs rounded-xl hover:bg-sky-500 transition-colors flex items-center justify-center gap-2 shadow-sm"
+          className="w-full py-3.5 bg-sky-600 text-white font-bold text-xs rounded-xl hover:bg-sky-500 hover:-translate-y-0.5 active:scale-[0.985] transition-all duration-200 flex items-center justify-center gap-2 shadow-sm"
         >
           Start Smart Revision <Sparkles className="h-4 w-4" />
         </button>

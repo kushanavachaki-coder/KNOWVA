@@ -107,8 +107,6 @@ export default function HomeSection({
           </div>
           <motion.div
             whileHover={{ rotate: [-4, 5, 0], scale: 1.05 }}
-            animate={isMobile ? { y: [0, -3, 0], rotate: [0, 1, -1, 0] } : undefined}
-            transition={isMobile ? { duration: 3.2, repeat: Infinity, ease: 'easeInOut' } : undefined}
             className="home-streak-card relative mt-1 flex shrink-0 flex-col items-center rounded-2xl border border-white/25 bg-white/20 px-3 py-2.5 backdrop-blur-sm shadow-[0_5px_18px_rgba(255,255,255,0.18)]"
           >
             <Flame className="mb-1 h-5 w-5 fill-amber-300 text-amber-100" />

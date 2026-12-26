@@ -419,7 +419,7 @@ export default function SmartRevisionSection({ userId, materials, onBack }: { us
         </button>
 
         <div className="space-y-1">
-          <h1 className="text-2xl font-bold text-slate-800">Today's Revision Focus</h1>
+          <h1 className="text-[22px] leading-tight sm:text-2xl font-extrabold tracking-tight text-slate-800">Today's Revision Focus</h1>
           <p className="text-xs text-slate-500 font-medium">Here's what Knowva thinks is worth revising right now for <span className="text-slate-800 font-bold">{session?.materialTitle}</span>.</p>
         </div>
 

@@ -1377,22 +1377,41 @@ body {
 }
 
 
-/* Pico panel: compositor-friendly entrance, avoiding JS-driven animation on phones. */
-@keyframes pico-panel-enter {
-  from { opacity: 0; transform: translate3d(0, 10px, 0); }
-  to { opacity: 1; transform: translate3d(0, 0, 0); }
-}
-.pico-panel-enter {
-  animation: pico-panel-enter 130ms ease-out both;
-  contain: layout paint;
-  transform: translateZ(0);
-}
-@media (max-width: 639px) {
-  .pico-panel-enter {
-    box-shadow: 0 8px 24px rgba(24, 92, 150, 0.16);
-    border-radius: 22px;
+/* Pico panel: stable viewport-anchored layout on touch devices. */
+.pico-panel { position: relative; }
+@media (max-width: 767px) and (hover: none) {
+  .pico-panel {
+    position: fixed !important;
+    left: 10px !important;
+    right: 10px !important;
+    bottom: calc(82px + env(safe-area-inset-bottom)) !important;
+    width: auto !important;
+    height: min(590px, calc(100dvh - 108px - env(safe-area-inset-top))) !important;
+    max-height: calc(100dvh - 108px - env(safe-area-inset-top)) !important;
+    margin: 0 !important;
+    border-radius: 22px !important;
+    box-shadow: 0 8px 22px rgba(24, 92, 150, .14) !important;
+    animation: none !important;
+    transform: none !important;
+    contain: none !important;
+    will-change: auto !important;
+  }
+  .pico-panel > div:first-child {
+    background: #2188d5 !important;
+  }
+  .pico-panel [class*="shadow"] {
+    box-shadow: none !important;
+  }
+  .pico-panel button {
+    transition: none !important;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .pico-panel .overflow-y-auto {
+    overscroll-behavior-y: contain !important;
+    -webkit-overflow-scrolling: touch !important;
+    touch-action: pan-y !important;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .pico-panel-enter { animation: none; }
+  .pico-panel { animation: none !important; }
 }

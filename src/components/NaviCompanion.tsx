@@ -102,7 +102,7 @@ export default function NaviCompanion({user,activeTab,materials,notes,recentMess
   const apply=(action?:Action)=>{if(action?.type==='navigate'&&action.tab&&tabs.some(item=>item.tab===action.tab)){onNavigate(action.tab);setOpen(false);}};
 
   return <div className="fixed bottom-[86px] right-4 z-[80] sm:bottom-6 sm:right-6" aria-live="polite">
-    {open&&<section className="pico-panel-enter mb-3 flex h-[min(590px,calc(100dvh-130px))] w-[min(390px,calc(100vw-28px))] flex-col overflow-hidden rounded-[28px] border border-sky-100 bg-white shadow-[0_24px_80px_rgba(24,92,150,0.24)]" role="dialog" aria-label="Pico study companion">
+    {open&&<section className="pico-panel mb-3 flex h-[min(590px,calc(100dvh-130px))] w-[min(390px,calc(100vw-28px))] flex-col overflow-hidden rounded-[28px] border border-sky-100 bg-white shadow-[0_24px_80px_rgba(24,92,150,0.24)]" role="dialog" aria-label="Pico study companion">
         <div className="relative shrink-0 overflow-hidden bg-gradient-to-br from-[#126FCB] via-[#248FE4] to-[#5ABCF4] px-4 pb-4 pt-4 text-white">
           <div className="pointer-events-none absolute -right-7 -top-10 h-32 w-32 rounded-full border border-white/20"/><div className="pointer-events-none absolute right-8 top-7 h-16 w-16 rounded-full border border-white/20"/>
           <div className="relative flex items-center gap-3">
@@ -113,7 +113,7 @@ export default function NaviCompanion({user,activeTab,materials,notes,recentMess
           </div>
           <div className="relative mt-3 flex items-center gap-2 rounded-2xl border border-white/20 bg-white/10 px-3 py-2 text-[10px] font-semibold"><Zap size={13}/> Knows your current section and saved study workspace</div>
         </div>
-        <div ref={scrollRef} className="min-h-0 flex-1 space-y-3 overflow-y-auto bg-[#F5FAFF] px-3.5 py-4" style={{WebkitOverflowScrolling:'touch'}}>
+        <div ref={scrollRef} className="min-h-0 flex-1 space-y-3 overflow-y-auto bg-[#F5FAFF] px-3.5 py-4" style={{WebkitOverflowScrolling:'touch',overscrollBehaviorY:'contain',touchAction:'pan-y'}}>
           {messages.length===0?<div className="space-y-4">
             <div className="rounded-[22px] border border-sky-100 bg-white p-4 shadow-sm"><div className="mb-2 flex items-center gap-2 text-sky-700"><Sparkles size={16}/><span className="text-[10px] font-black uppercase tracking-[0.14em]">A little direction goes a long way</span></div><p className="text-[13px] font-semibold leading-relaxed text-slate-700">Hi{user.name&&user.name!=='Student'?', '+user.name.split(' ')[0]:''}! I'm Pico. I connect Knowva's tools, help you find things and suggest a useful next step.</p><p className="mt-2 text-[11px] leading-relaxed text-slate-500">I won't replace Ask, Viva or Revision. I'll help you use them together.</p></div>
             <div className="grid grid-cols-2 gap-2">{(suggestions[activeTab]||suggestions.home).map((item,index)=><button key={item} onClick={()=>void send(item)} className="group flex min-h-[66px] items-center gap-2 rounded-2xl border border-sky-100 bg-white px-3 py-2.5 text-left text-[11px] font-bold leading-snug text-slate-700 shadow-sm transition hover:-translate-y-0.5 hover:border-sky-300 active:scale-[0.98]"><span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-sky-600">{index===0?<Brain size={14}/>:index===1?<BookOpen size={14}/>:<GraduationCap size={14}/>}</span><span>{item}</span><ArrowUpRight size={12} className="ml-auto shrink-0 text-sky-500"/></button>)}</div>

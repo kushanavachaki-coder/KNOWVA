@@ -185,8 +185,8 @@ export default function HomeSection({
         </div>
         <div className="grid grid-cols-2 gap-2.5">
           <motion.button
-            whileHover={{ y: -3 }}
-            whileTap={{ scale: 0.98 }}
+            whileHover={{ y: -2 }}
+            whileTap={{ scale: 0.985 }}
             onClick={() => onNavigate('ask')}
             className="group relative col-span-2 flex min-h-[112px] items-center overflow-hidden rounded-[22px] border border-sky-200 bg-gradient-to-r from-sky-50 via-white to-blue-50 p-4 text-left shadow-sm transition-shadow hover:shadow-md"
           >
@@ -204,8 +204,8 @@ export default function HomeSection({
           </motion.button>
 
           <motion.button
-            whileHover={{ y: -3 }}
-            whileTap={{ scale: 0.98 }}
+            whileHover={{ y: -2 }}
+            whileTap={{ scale: 0.985 }}
             onClick={onOpenQuickUpload}
             className="group min-h-[126px] rounded-[22px] border border-cyan-100 bg-gradient-to-br from-cyan-50 to-white p-3.5 text-left shadow-sm transition-shadow hover:shadow-md"
           >
@@ -218,8 +218,8 @@ export default function HomeSection({
           </motion.button>
 
           <motion.button
-            whileHover={{ y: -3 }}
-            whileTap={{ scale: 0.98 }}
+            whileHover={{ y: -2 }}
+            whileTap={{ scale: 0.985 }}
             onClick={onOpenQuickNote}
             className="group min-h-[126px] rounded-[22px] border border-blue-100 bg-gradient-to-br from-blue-50 to-white p-3.5 text-left shadow-sm transition-shadow hover:shadow-md"
           >
@@ -232,8 +232,8 @@ export default function HomeSection({
           </motion.button>
 
           <motion.button
-            whileHover={{ y: -3 }}
-            whileTap={{ scale: 0.98 }}
+            whileHover={{ y: -2 }}
+            whileTap={{ scale: 0.985 }}
             onClick={() => onNavigate('viva')}
             className="group col-span-2 flex min-h-[78px] items-center gap-3 rounded-[22px] border border-indigo-100 bg-gradient-to-r from-indigo-50 to-white px-4 py-3 text-left shadow-sm transition-shadow hover:shadow-md"
           >

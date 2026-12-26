@@ -742,7 +742,11 @@ export default function App() {
       <Header 
         activeTab={activeTab} 
         onTabChange={setActiveTab} 
-        materialsCount={materials.length} 
+        materialsCount={materials.length}
+        userId={user.id}
+        materials={materials}
+        savedStudyNotes={savedStudyNotes}
+        messages={messages}
       />
 
       {/* Main Study Workspace Area */}

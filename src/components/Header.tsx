@@ -4,6 +4,7 @@
  */
 
 import React, { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'motion/react';
 import { 
   Home,
@@ -102,6 +103,50 @@ export default function Header({ activeTab, onTabChange, materialsCount, userId,
   }, []);
 
   
+  const notificationPanel = (
+    <AnimatePresence>
+                  {isNotificationsOpen && (
+                  <>
+                    <motion.button aria-label="Close notifications" className="kv-notification-backdrop fixed inset-0 z-40 cursor-default bg-slate-900/10 backdrop-blur-[2px]" onClick={() => setIsNotificationsOpen(false)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: isMobilePerformanceMode ? 0.12 : 0.16 }} />
+                    <motion.section
+                      initial={isMobilePerformanceMode ? { opacity: 0, y: 5 } : { opacity: 0, y: -10, scale: 0.97 }}
+                      animate={isMobilePerformanceMode ? { opacity: 1, y: 0 } : { opacity: 1, y: 0, scale: 1 }}
+                      exit={isMobilePerformanceMode ? { opacity: 0, y: 3 } : { opacity: 0, y: -8, scale: 0.98 }}
+                      transition={{ duration: isMobilePerformanceMode ? 0.14 : 0.22, ease: [0.22, 1, 0.36, 1] }}
+                      style={{ transformOrigin: 'top right' }}
+                      className="kv-notification-panel absolute right-0 top-12 z-50 w-[min(360px,calc(100vw-24px))] max-h-[min(640px,calc(100dvh-112px))] overflow-hidden rounded-2xl border border-sky-100/90 bg-white/95 backdrop-blur-xl shadow-[0_22px_70px_rgba(15,55,100,0.24)] flex flex-col"
+                    >
+                      <div className="p-4 border-b border-sky-50 bg-gradient-to-br from-sky-50 to-white">
+                        <div className="flex items-start justify-between gap-3">
+                          <div><h2 className="text-base font-black text-slate-900">Notifications</h2><p className="text-[11px] text-slate-500 mt-0.5">Your learning activity and helpful updates</p></div>
+                          <button onClick={() => setIsNotificationsOpen(false)} className="p-1.5 rounded-lg text-slate-400 hover:bg-sky-100" aria-label="Close"><X className="w-4 h-4" /></button>
+                        </div>
+                        <div className="flex items-center justify-between mt-3">
+                          <div className="flex gap-1.5">
+                            {(['all', 'study', 'insights', 'for-you'] as const).map((filter) => <button key={filter} onClick={() => setNotificationFilter(filter)} className={`px-2.5 py-1 rounded-full text-[10px] font-bold capitalize ${notificationFilter === filter ? 'bg-sky-600 text-white' : 'bg-white text-slate-500 border border-slate-100'}`}>{filter === 'all' ? 'All' : filter === 'study' ? 'Study' : filter === 'insights' ? 'Insights' : 'For you'}</button>)}
+                          </div>
+                          <button onClick={() => setReadNotificationIds(notificationItems.map((item) => item.id))} className="text-[10px] font-bold text-sky-700 whitespace-nowrap">Mark all read</button>
+                        </div>
+                      </div>
+                      <div className="overflow-y-auto overscroll-contain p-3 space-y-2">
+                        {notificationItems.filter((item) => notificationFilter === 'all' || item.category === notificationFilter).length ? notificationItems.filter((item) => notificationFilter === 'all' || item.category === notificationFilter).map((item, index) => {
+                          const isRead = readNotificationIds.includes(item.id);
+                          const Icon = item.icon === 'file' ? FileText : item.icon === 'note' ? Layers : item.icon === 'question' ? MessageCircle : Sparkles;
+                          return <motion.article key={item.id} layout={!isMobilePerformanceMode} initial={isMobilePerformanceMode ? { opacity: 0, y: 3 } : { opacity: 0, y: 10, scale: 0.99 }} animate={isMobilePerformanceMode ? { opacity: 1, y: 0 } : { opacity: 1, y: 0, scale: 1 }} exit={isMobilePerformanceMode ? { opacity: 0 } : { opacity: 0, y: -5, scale: 0.99 }} whileHover={isMobilePerformanceMode ? undefined : { y: -2, scale: 1.005 }} transition={{ duration: isMobilePerformanceMode ? 0.12 : 0.22, delay: isMobilePerformanceMode ? 0 : Math.min(index * 0.035, 0.21), ease: [0.22, 1, 0.36, 1] }} className={`kv-notification-card rounded-xl border p-3 shadow-[0_2px_10px_rgba(14,165,233,0.035)] ${isRead ? 'border-slate-100 bg-white hover:border-sky-100 hover:shadow-[0_6px_18px_rgba(14,165,233,0.08)]' : 'border-sky-100 bg-gradient-to-br from-sky-50/90 to-white hover:border-sky-200'}`}>
+                            <div className="flex gap-2.5">
+                              <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${item.icon === 'file' ? 'bg-sky-100 text-sky-700' : item.icon === 'note' ? 'bg-emerald-100 text-emerald-700' : item.icon === 'question' ? 'bg-amber-100 text-amber-700' : 'bg-indigo-100 text-indigo-700'}`}><Icon className="w-4 h-4" /></div>
+                              <div className="min-w-0 flex-1"><div className="flex items-start justify-between gap-2"><h3 className="text-xs font-extrabold text-slate-800">{item.title}</h3>{!isRead && <span className="w-2 h-2 rounded-full bg-sky-500 mt-1 shrink-0" />}</div><p className="text-[11px] leading-relaxed text-slate-600 mt-1 break-words">{item.body}</p><p className="text-[9px] text-slate-400 mt-1.5">{item.date.toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}</p></div>
+                            </div>
+                          </motion.article>;
+                        }) : <div className="py-10 px-4 text-center"><div className="mx-auto w-10 h-10 rounded-full bg-sky-50 flex items-center justify-center text-sky-500"><Bell className="w-5 h-5" /></div><p className="text-sm font-bold text-slate-700 mt-3">You're all caught up</p><p className="text-xs text-slate-400 mt-1">Your study activity and useful updates will appear here.</p></div>}
+                      </div>
+                      <div className="px-4 py-2.5 border-t border-slate-100 flex items-center justify-between"><span className="text-[9px] text-slate-400">Only activity from your Knowva account</span><button onClick={() => setReadNotificationIds(notificationItems.map((item) => item.id))} className="text-[10px] font-bold text-sky-700">Done</button></div>
+                    </motion.section>
+                  </>
+                  )}
+            </AnimatePresence>
+  );
+
   // The primary areas including Revision
   const navItems = [
     { id: 'home' as TabType, label: 'Home', icon: Home },
@@ -204,47 +249,8 @@ export default function Header({ activeTab, onTabChange, materialsCount, userId,
               <Bell className="h-3.5 w-3.5 drop-shadow-[0_2px_2px_rgba(0,0,0,0.18)]" />
               {unreadNotificationCount > 0 && <span className="absolute -right-1.5 -top-1.5 min-w-4 h-4 px-1 rounded-full bg-rose-500 border-2 border-white text-white text-[9px] font-black flex items-center justify-center">{unreadNotificationCount > 9 ? '9+' : unreadNotificationCount}</span>}
             </motion.button>
-            <AnimatePresence>
-              {isNotificationsOpen && (
-              <>
-                <motion.button aria-label="Close notifications" className="kv-notification-backdrop fixed inset-0 z-40 cursor-default bg-slate-900/10 backdrop-blur-[2px]" onClick={() => setIsNotificationsOpen(false)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: isMobilePerformanceMode ? 0.12 : 0.16 }} />
-                <motion.section
-                  initial={isMobilePerformanceMode ? { opacity: 0, y: 5 } : { opacity: 0, y: -10, scale: 0.97 }}
-                  animate={isMobilePerformanceMode ? { opacity: 1, y: 0 } : { opacity: 1, y: 0, scale: 1 }}
-                  exit={isMobilePerformanceMode ? { opacity: 0, y: 3 } : { opacity: 0, y: -8, scale: 0.98 }}
-                  transition={{ duration: isMobilePerformanceMode ? 0.14 : 0.22, ease: [0.22, 1, 0.36, 1] }}
-                  style={{ transformOrigin: 'top right' }}
-                  className="kv-notification-panel absolute right-0 top-12 z-50 w-[min(360px,calc(100vw-24px))] max-h-[min(640px,calc(100dvh-112px))] overflow-hidden rounded-2xl border border-sky-100/90 bg-white/95 backdrop-blur-xl shadow-[0_22px_70px_rgba(15,55,100,0.24)] flex flex-col"
-                >
-                  <div className="p-4 border-b border-sky-50 bg-gradient-to-br from-sky-50 to-white">
-                    <div className="flex items-start justify-between gap-3">
-                      <div><h2 className="text-base font-black text-slate-900">Notifications</h2><p className="text-[11px] text-slate-500 mt-0.5">Your learning activity and helpful updates</p></div>
-                      <button onClick={() => setIsNotificationsOpen(false)} className="p-1.5 rounded-lg text-slate-400 hover:bg-sky-100" aria-label="Close"><X className="w-4 h-4" /></button>
-                    </div>
-                    <div className="flex items-center justify-between mt-3">
-                      <div className="flex gap-1.5">
-                        {(['all', 'study', 'insights', 'for-you'] as const).map((filter) => <button key={filter} onClick={() => setNotificationFilter(filter)} className={`px-2.5 py-1 rounded-full text-[10px] font-bold capitalize ${notificationFilter === filter ? 'bg-sky-600 text-white' : 'bg-white text-slate-500 border border-slate-100'}`}>{filter === 'all' ? 'All' : filter === 'study' ? 'Study' : filter === 'insights' ? 'Insights' : 'For you'}</button>)}
-                      </div>
-                      <button onClick={() => setReadNotificationIds(notificationItems.map((item) => item.id))} className="text-[10px] font-bold text-sky-700 whitespace-nowrap">Mark all read</button>
-                    </div>
-                  </div>
-                  <div className="overflow-y-auto overscroll-contain p-3 space-y-2">
-                    {notificationItems.filter((item) => notificationFilter === 'all' || item.category === notificationFilter).length ? notificationItems.filter((item) => notificationFilter === 'all' || item.category === notificationFilter).map((item, index) => {
-                      const isRead = readNotificationIds.includes(item.id);
-                      const Icon = item.icon === 'file' ? FileText : item.icon === 'note' ? Layers : item.icon === 'question' ? MessageCircle : Sparkles;
-                      return <motion.article key={item.id} layout={!isMobilePerformanceMode} initial={isMobilePerformanceMode ? { opacity: 0, y: 3 } : { opacity: 0, y: 10, scale: 0.99 }} animate={isMobilePerformanceMode ? { opacity: 1, y: 0 } : { opacity: 1, y: 0, scale: 1 }} exit={isMobilePerformanceMode ? { opacity: 0 } : { opacity: 0, y: -5, scale: 0.99 }} whileHover={isMobilePerformanceMode ? undefined : { y: -2, scale: 1.005 }} transition={{ duration: isMobilePerformanceMode ? 0.12 : 0.22, delay: isMobilePerformanceMode ? 0 : Math.min(index * 0.035, 0.21), ease: [0.22, 1, 0.36, 1] }} className={`kv-notification-card rounded-xl border p-3 shadow-[0_2px_10px_rgba(14,165,233,0.035)] ${isRead ? 'border-slate-100 bg-white hover:border-sky-100 hover:shadow-[0_6px_18px_rgba(14,165,233,0.08)]' : 'border-sky-100 bg-gradient-to-br from-sky-50/90 to-white hover:border-sky-200'}`}>
-                        <div className="flex gap-2.5">
-                          <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${item.icon === 'file' ? 'bg-sky-100 text-sky-700' : item.icon === 'note' ? 'bg-emerald-100 text-emerald-700' : item.icon === 'question' ? 'bg-amber-100 text-amber-700' : 'bg-indigo-100 text-indigo-700'}`}><Icon className="w-4 h-4" /></div>
-                          <div className="min-w-0 flex-1"><div className="flex items-start justify-between gap-2"><h3 className="text-xs font-extrabold text-slate-800">{item.title}</h3>{!isRead && <span className="w-2 h-2 rounded-full bg-sky-500 mt-1 shrink-0" />}</div><p className="text-[11px] leading-relaxed text-slate-600 mt-1 break-words">{item.body}</p><p className="text-[9px] text-slate-400 mt-1.5">{item.date.toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}</p></div>
-                        </div>
-                      </motion.article>;
-                    }) : <div className="py-10 px-4 text-center"><div className="mx-auto w-10 h-10 rounded-full bg-sky-50 flex items-center justify-center text-sky-500"><Bell className="w-5 h-5" /></div><p className="text-sm font-bold text-slate-700 mt-3">You're all caught up</p><p className="text-xs text-slate-400 mt-1">Your study activity and useful updates will appear here.</p></div>}
-                  </div>
-                  <div className="px-4 py-2.5 border-t border-slate-100 flex items-center justify-between"><span className="text-[9px] text-slate-400">Only activity from your Knowva account</span><button onClick={() => setReadNotificationIds(notificationItems.map((item) => item.id))} className="text-[10px] font-bold text-sky-700">Done</button></div>
-                </motion.section>
-              </>
-              )}
-        </AnimatePresence>
+            {!isMobilePerformanceMode && notificationPanel}
+
           </div>
 
 
@@ -265,6 +271,8 @@ export default function Header({ activeTab, onTabChange, materialsCount, userId,
           </motion.button>
         </div>
       </header>
+
+      {isMobilePerformanceMode && typeof document !== 'undefined' && createPortal(notificationPanel, document.body)}
 
       {/* MOBILE FIXED BOTTOM NAVIGATION BAR */}
       <nav id="mobile-bottom-nav" className="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t border-slate-100 shadow-[0_-8px_30px_rgba(14,165,233,0.06)] px-2 z-40">

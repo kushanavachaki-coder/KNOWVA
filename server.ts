@@ -434,6 +434,7 @@ function createUserRateLimiter(bucketName: string, maxRequests: number, windowMs
 }
 
 const generalApiRateLimit = createUserRateLimiter("api", 120, 60_000);
+const documentProcessRateLimit = createUserRateLimiter("document-processing", 5, 60_000);
 const askRateLimit = createUserRateLimiter("ask", 20, 60_000);
 const picoRateLimit = createUserRateLimiter("pico", 20, 60_000);
 const noteGenerationRateLimit = createUserRateLimiter("note-generation", 10, 60_000);
@@ -476,7 +477,7 @@ const requireAuth = async (req: express.Request, res: express.Response, next: ex
   // --- API ENDPOINTS ---
 
   // 1. Process Uploaded/Pasted Document
-  app.post("/api/documents/process", requireAuth, async (req, res) => {
+  app.post("/api/documents/process", requireAuth, documentProcessRateLimit, async (req, res) => {
     try {
       const { title, type, content, pages } = req.body;
       const userId = (req as any).user.uid;

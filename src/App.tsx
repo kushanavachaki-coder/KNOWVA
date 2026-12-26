@@ -343,7 +343,7 @@ export default function App() {
       await deleteDoc(doc(db, "documents", id));
 
       // Delete associated vector chunks
-      const qChunks = query(collection(db, "chunks"), where("documentId", "==", id));
+      const qChunks = query(collection(db, "chunks"), where("documentId", "==", id), where("userId", "==", user.id));
       const chunksSnap = await getDocs(qChunks);
       const deletePromises: Promise<any>[] = [];
       chunksSnap.forEach((cSnap) => {

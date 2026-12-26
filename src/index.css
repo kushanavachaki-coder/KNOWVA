@@ -1477,3 +1477,89 @@ body {
     box-shadow: 0 6px 20px rgba(255,255,255,.20) !important;
   }
 }
+
+/* Mobile refinement pass — restore the desktop-quality finish without reintroducing heavy page transforms. */
+@media (max-width: 767px) {
+  .knowva-app {
+    background:
+      radial-gradient(ellipse at 8% 0%, rgba(125, 211, 252, .12), transparent 24rem),
+      radial-gradient(ellipse at 96% 34%, rgba(191, 219, 254, .13), transparent 22rem),
+      #f3f8ff;
+  }
+
+  #app-header,
+  #mobile-bottom-nav {
+    -webkit-backdrop-filter: saturate(150%) blur(16px);
+    backdrop-filter: saturate(150%) blur(16px);
+    background: rgba(255, 255, 255, .88);
+    box-shadow: 0 5px 18px rgba(30, 116, 184, .075);
+    transition: background-color 220ms ease, box-shadow 220ms ease, border-color 220ms ease;
+  }
+
+  #mobile-bottom-nav {
+    box-shadow: 0 -7px 22px rgba(30, 116, 184, .085);
+    border-top-color: rgba(216, 234, 250, .9);
+  }
+
+  .knowva-workspace {
+    padding-top: 15px;
+  }
+
+  /* Keep page changes elegant and light on mobile; avoid transform on the
+     workspace so fixed dialogs remain correctly positioned on Android. */
+  .knowva-workspace > * {
+    animation-duration: 240ms !important;
+    animation-timing-function: cubic-bezier(.22, .72, .24, 1) !important;
+  }
+
+  .knowva-workspace [class*="bg-white"][class*="rounded-2xl"],
+  .knowva-workspace [class*="bg-white"][class*="rounded-xl"],
+  .knowva-workspace [class*="bg-gradient-to-br"][class*="rounded-2xl"],
+  .knowva-workspace [class*="bg-gradient-to-r"][class*="rounded-2xl"],
+  .knowva-workspace [class*="bg-gradient-to-br"][class*="rounded-xl"],
+  .knowva-workspace [class*="bg-gradient-to-r"][class*="rounded-xl"] {
+    box-shadow: 0 7px 19px rgba(27, 112, 181, .075);
+    transition: box-shadow 220ms ease, border-color 220ms ease, background-color 220ms ease;
+  }
+
+  .knowva-workspace button {
+    transition-property: color, background-color, border-color, box-shadow, opacity, transform;
+    transition-duration: 220ms;
+    transition-timing-function: cubic-bezier(.22, .72, .24, 1);
+  }
+
+  .knowva-workspace button:active {
+    transform: scale(.985);
+  }
+
+  .knowva-workspace input,
+  .knowva-workspace textarea,
+  .knowva-workspace select {
+    transition-duration: 200ms;
+  }
+
+  .knowva-chat-messages {
+    scroll-behavior: smooth;
+  }
+
+  #mobile-bottom-nav button {
+    transition: color 220ms ease, background-color 220ms ease, opacity 220ms ease;
+  }
+
+  #mobile-bottom-nav button > div[class*="absolute"] {
+    box-shadow: 0 5px 14px rgba(14, 165, 233, .2);
+  }
+}
+
+@media (max-width: 767px) and (prefers-reduced-motion: reduce) {
+  .knowva-workspace > * {
+    animation: none !important;
+  }
+
+  .knowva-workspace button,
+  #app-header,
+  #mobile-bottom-nav {
+    transition: none !important;
+  }
+}
+

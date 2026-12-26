@@ -144,10 +144,10 @@ export default function HomeSection({
           </button>
         </div>
         <motion.button
-          whileHover={{ y: -3, scale: 1.005 }}
+          whileHover={{ y: -2 }}
           whileTap={{ scale: 0.985 }}
           onClick={() => onNavigate('ask')}
-          className="group relative w-full overflow-hidden rounded-[23px] border border-sky-200/80 bg-white p-4 text-left shadow-[0_8px_24px_rgba(28,117,190,0.08)] transition-shadow hover:shadow-[0_12px_30px_rgba(28,117,190,0.14)]"
+          className="group relative w-full overflow-hidden rounded-[22px] border border-sky-200/80 bg-white p-4 text-left shadow-[0_8px_24px_rgba(28,117,190,0.08)] transition-shadow hover:shadow-[0_12px_30px_rgba(28,117,190,0.14)]"
         >
           <div className="absolute inset-y-0 right-0 w-[38%] bg-gradient-to-l from-sky-100/80 to-transparent" />
           <div className="absolute -right-5 -top-7 h-28 w-28 rounded-full border-[12px] border-sky-100/60" />
@@ -206,7 +206,7 @@ export default function HomeSection({
             whileHover={{ y: -3 }}
             whileTap={{ scale: 0.98 }}
             onClick={onOpenQuickUpload}
-            className="group min-h-[126px] rounded-[21px] border border-cyan-100 bg-gradient-to-br from-cyan-50 to-white p-3.5 text-left shadow-sm transition-shadow hover:shadow-md"
+            className="group min-h-[126px] rounded-[22px] border border-cyan-100 bg-gradient-to-br from-cyan-50 to-white p-3.5 text-left shadow-sm transition-shadow hover:shadow-md"
           >
             <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-[14px] bg-cyan-500 text-white shadow-md shadow-cyan-100">
               <Upload className="h-[18px] w-[18px]" />
@@ -220,7 +220,7 @@ export default function HomeSection({
             whileHover={{ y: -3 }}
             whileTap={{ scale: 0.98 }}
             onClick={onOpenQuickNote}
-            className="group min-h-[126px] rounded-[21px] border border-blue-100 bg-gradient-to-br from-blue-50 to-white p-3.5 text-left shadow-sm transition-shadow hover:shadow-md"
+            className="group min-h-[126px] rounded-[22px] border border-blue-100 bg-gradient-to-br from-blue-50 to-white p-3.5 text-left shadow-sm transition-shadow hover:shadow-md"
           >
             <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-[14px] bg-blue-600 text-white shadow-md shadow-blue-100">
               <FileEdit className="h-[18px] w-[18px]" />
@@ -234,7 +234,7 @@ export default function HomeSection({
             whileHover={{ y: -3 }}
             whileTap={{ scale: 0.98 }}
             onClick={() => onNavigate('viva')}
-            className="group col-span-2 flex min-h-[78px] items-center gap-3 rounded-[21px] border border-indigo-100 bg-gradient-to-r from-indigo-50 to-white px-4 py-3 text-left shadow-sm transition-shadow hover:shadow-md"
+            className="group col-span-2 flex min-h-[78px] items-center gap-3 rounded-[22px] border border-indigo-100 bg-gradient-to-r from-indigo-50 to-white px-4 py-3 text-left shadow-sm transition-shadow hover:shadow-md"
           >
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[14px] bg-indigo-600 text-white shadow-md shadow-indigo-100">
               <Mic className="h-[18px] w-[18px]" />

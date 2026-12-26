@@ -6,7 +6,7 @@ service cloud.firestore {
       return request.auth != null;
     }
 
-    // Helper to check user ID ownership (requires authentication)
+    // Helper to check user ID ownership (requires authentication).
     function isValidOwner(docData) {
       return isAuthenticated() && docData.userId == request.auth.uid;
     }
@@ -15,12 +15,55 @@ service cloud.firestore {
       return isAuthenticated() && incomingData.userId == request.auth.uid;
     }
 
+    function isValidProfile(profile) {
+      return profile is map
+        && profile.keys().hasOnly([
+          'name', 'email', 'studyLevel', 'subjects', 'bio', 'avatarUrl', 'createdAt'
+        ])
+        && profile.name is string
+        && profile.email is string
+        && profile.studyLevel is string
+        && profile.subjects is list
+        && profile.subjects.size() <= 30
+        && profile.bio is string
+        && profile.createdAt is timestamp
+        && (!('avatarUrl' in profile) || profile.avatarUrl is string);
+    }
+
+    function isValidSettings(settings) {
+      return settings is map
+        && settings.keys().hasOnly([
+          'userId', 'answerStyle', 'examOriented', 'responseType',
+          'allowExtraInfo', 'sourceVisibility', 'theme',
+          'studyReminders', 'revisionReminders', 'vivaReminders'
+        ])
+        && settings.userId == request.auth.uid
+        && settings.answerStyle in ['academic', 'simple', 'conversational']
+        && settings.examOriented is bool
+        && settings.responseType in ['detailed', 'concise']
+        && settings.allowExtraInfo is bool
+        && settings.sourceVisibility in ['always', 'collapsed', 'hidden']
+        && settings.theme in ['dark', 'light']
+        && settings.studyReminders is bool
+        && settings.revisionReminders is bool
+        && settings.vivaReminders is bool;
+    }
+
+    function isValidUserDocument(data) {
+      return data.keys().hasOnly(['userId', 'profile', 'settings', 'updatedAt'])
+        && data.userId == request.auth.uid
+        && (!('profile' in data) || isValidProfile(data.profile))
+        && (!('settings' in data) || isValidSettings(data.settings))
+        && (!('updatedAt' in data) || data.updatedAt is timestamp);
+    }
+
     // User-owned profile and preferences document (users/{auth uid}).
+    // Only known profile/settings fields can be written; arbitrary fields are rejected.
     match /users/{userId} {
       allow read: if isAuthenticated() && request.auth.uid == userId;
       allow create, update: if isAuthenticated()
         && request.auth.uid == userId
-        && request.resource.data.userId == request.auth.uid;
+        && isValidUserDocument(request.resource.data);
       allow delete: if false;
     }
 

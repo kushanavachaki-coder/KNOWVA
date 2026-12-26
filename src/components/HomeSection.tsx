@@ -81,7 +81,7 @@ export default function HomeSection({
       variants={listVariants}
       initial="hidden"
       animate="show"
-      className="w-full max-w-md mx-auto space-y-5 pb-24 text-left font-sans"
+      className="w-full max-w-md lg:max-w-2xl mx-auto space-y-5 pb-24 text-left font-sans"
     >
       {/* Branded welcome panel */}
       <motion.section

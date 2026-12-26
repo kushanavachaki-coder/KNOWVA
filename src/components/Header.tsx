@@ -122,17 +122,6 @@ export default function Header({ activeTab, onTabChange, materialsCount }: Heade
 
         {/* Action icons / Doc count */}
         <div className="flex items-center gap-2">
-          {/* Document count pill */}
-          {materialsCount > 0 && (
-            <motion.div 
-              initial={{ opacity: 0, scale: 0.8 }}
-              animate={{ opacity: 1, scale: 1 }}
-              className="px-2 py-1 bg-sky-50 border border-sky-100 rounded-full flex items-center gap-1 text-[10px] font-bold text-sky-700 shadow-sm"
-            >
-              <span>{materialsCount}</span>
-            </motion.div>
-          )}
-
           {/* Quick Notification Bell */}
           <motion.button
             onClick={() => onTabChange('settings')}

@@ -106,11 +106,16 @@ export default function NaviCompanion({user,activeTab,materials,notes,recentMess
     <AnimatePresence initial={false}>
     {open&&<motion.section
         key="pico-panel"
-        initial={{ opacity: 0, y: 18, scale: 0.96 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        exit={{ opacity: 0, y: 12, scale: 0.97 }}
-        transition={{ type: "spring", stiffness: 320, damping: 28, mass: 0.85 }}
-        style={{ transformOrigin: "bottom right" }}
+        initial={{ opacity: 0, y: 10, scale: 0.985, filter: "blur(2px)" }}
+        animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
+        exit={{ opacity: 0, y: 8, scale: 0.99, filter: "blur(1px)" }}
+        transition={{
+          opacity: { duration: 0.28, ease: [0.22, 1, 0.36, 1] },
+          y: { duration: 0.34, ease: [0.22, 1, 0.36, 1] },
+          scale: { duration: 0.34, ease: [0.22, 1, 0.36, 1] },
+          filter: { duration: 0.28, ease: "easeOut" }
+        }}
+        style={{ transformOrigin: "bottom right", willChange: "transform, opacity, filter" }}
         className="pico-panel mb-3 flex h-[min(590px,calc(100dvh-130px))] w-[min(390px,calc(100vw-28px))] flex-col overflow-hidden rounded-[28px] border border-sky-100 bg-white shadow-[0_24px_80px_rgba(24,92,150,0.24)]"
         role="dialog" aria-label="Pico study companion"
       >
@@ -141,6 +146,10 @@ export default function NaviCompanion({user,activeTab,materials,notes,recentMess
         </div>
       </motion.section>}
     </AnimatePresence>
-    <motion.button type="button" onClick={()=>setOpen(value=>!value)} whileTap={{ scale: 0.92 }} animate={{ rotate: open ? 90 : 0 }} transition={{ type: "spring", stiffness: 340, damping: 22 }} className="group relative ml-auto flex h-[58px] w-[58px] items-center justify-center rounded-[21px] border border-white/70 bg-gradient-to-br from-[#116FCB] via-[#2696E8] to-[#63C6F6] text-white shadow-[0_10px_28px_rgba(24,126,205,0.34)] ring-4 ring-sky-100/70" aria-label={open?'Close Pico assistant':'Open Pico assistant'} title="Meet Pico"><span className="pico-trigger-halo absolute -inset-1 rounded-[24px] border border-sky-200/80"/><span className="absolute inset-0 rounded-[21px] border border-white/50"/><PicoFace/><span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-white bg-[#FFCB63] px-1 text-[8px] font-black text-[#714600]">P</span></motion.button>
+    <motion.button type="button" onClick={()=>setOpen(value=>!value)} whileTap={{ scale: 0.92 }} animate={{ rotate: open ? 8 : 0 }} transition={{ duration: 0.62, ease: [0.22, 1, 0.36, 1] }} className="group relative ml-auto flex h-[58px] w-[58px] items-center justify-center rounded-[21px] border border-white/70 bg-gradient-to-br from-[#116FCB] via-[#2696E8] to-[#63C6F6] text-white shadow-[0_10px_28px_rgba(24,126,205,0.34)] ring-4 ring-sky-100/70" aria-label={open?'Close Pico assistant':'Open Pico assistant'} title="Meet Pico"><span className="pico-trigger-halo absolute -inset-1 rounded-[24px] border border-sky-200/80"/><span className="absolute inset-0 rounded-[21px] border border-white/50"/><motion.span
+      animate={{ rotate: open ? 180 : 0 }}
+      transition={{ duration: 0.62, ease: [0.22, 1, 0.36, 1] }}
+      className="relative flex items-center justify-center"
+    ><PicoFace/></motion.span><span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-white bg-[#FFCB63] px-1 text-[8px] font-black text-[#714600]">P</span></motion.button>
   </div>;
 }

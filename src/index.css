@@ -1421,33 +1421,18 @@ body {
   .pico-panel { animation: none !important; }
 }
 
-/* Pico desktop companion: animated personality and a dedicated study hub.
-   The existing touch/mobile panel layout and entrance remain unchanged. */
+/* Pico desktop: compact chat window with the same smooth entrance and gentle mascot motion. */
 @media (min-width: 768px) and (hover: hover) {
-  .pico-panel { border-color:#cfe7f8 !important; box-shadow:0 28px 90px rgba(24,92,150,.25),0 5px 18px rgba(24,92,150,.08) !important; animation:pico-desktop-arrive 360ms cubic-bezier(.2,.8,.2,1) both; transform-origin:bottom right; }
-  @keyframes pico-desktop-arrive { from {opacity:0;transform:translate3d(0,14px,0) scale(.975)} to {opacity:1;transform:translate3d(0,0,0) scale(1)} }
-  .pico-panel > div:first-child { min-height:104px; padding:20px 24px 18px !important; background:linear-gradient(112deg,#126fc9 0%,#238fe2 52%,#65c5f3 100%) !important; }
-  .pico-panel > div:first-child h2 { font-size:21px !important; letter-spacing:-.02em; }
-  .pico-desktop-layout { display:grid; grid-template-columns:228px minmax(0,1fr); min-height:0; background:#f5faff; }
-  .pico-desktop-sidebar { display:flex !important; flex-direction:column; gap:13px; padding:22px 14px 16px; border-right:1px solid #e1eef8; background:linear-gradient(180deg,#f8fcff,#eef7ff); }
-  .pico-sidebar-intro { padding:15px 14px; border:1px solid #d9ebf8; border-radius:19px; background:linear-gradient(145deg,#fff,#eff8ff); box-shadow:0 5px 16px rgba(42,112,166,.06); }
-  .pico-sidebar-kicker,.pico-sidebar-label { display:block; color:#3987bd; font-size:9px; font-weight:900; letter-spacing:.13em; }
-  .pico-sidebar-intro strong { display:block; margin-top:7px; color:#193b5c; font-size:17px; line-height:1.25; letter-spacing:-.03em; }
-  .pico-sidebar-intro p { margin-top:7px; color:#668097; font-size:10px; line-height:1.6; }
-  .pico-sidebar-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; }
-  .pico-sidebar-stats > div { display:flex; flex-direction:column; align-items:center; gap:3px; padding:10px 3px; border:1px solid #e0edf7; border-radius:13px; background:#fff; }
-  .pico-sidebar-stats strong { color:#1979bd; font-size:17px; line-height:1; }
-  .pico-sidebar-stats span { color:#7b91a4; font-size:8px; font-weight:700; }
-  .pico-sidebar-label { margin:5px 4px 0; }
-  .pico-sidebar-link { display:flex; align-items:center; gap:9px; width:100%; padding:10px 11px; border:1px solid transparent; border-radius:12px; color:#55738c; font-size:11px; font-weight:750; text-align:left; transition:background .18s ease,border-color .18s ease,transform .18s ease,color .18s ease; }
-  .pico-sidebar-link > svg { margin-left:auto; opacity:.45; }
-  .pico-sidebar-link-icon { display:grid; width:25px; height:25px; place-items:center; border-radius:9px; background:#e5f3ff; color:#287fb8; font-size:15px; }
-  .pico-sidebar-link:hover { transform:translateX(2px); border-color:#d4e9f8; background:#fff; color:#176eaa; }
-  .pico-sidebar-link.is-active { border-color:#c9e5f8; background:#fff; color:#126fba; box-shadow:0 3px 10px rgba(39,119,174,.07); }
-  .pico-sidebar-tip { display:flex; align-items:flex-start; gap:8px; margin-top:auto; padding:11px; border:1px solid #dcecf8; border-radius:14px; background:#eaf6ff; color:#55758e; font-size:9px; font-weight:600; line-height:1.55; }
-  .pico-sidebar-tip svg { flex:0 0 auto; color:#2589c9; }
-  .pico-chat-column { display:flex; min-width:0; min-height:0; flex-direction:column; }
-  .pico-chat-column > .overflow-y-auto { scrollbar-width:thin; scrollbar-color:#c6dff0 transparent; }
+  .pico-panel {
+    border-color:#dcecf9 !important;
+    box-shadow:0 24px 80px rgba(24,92,150,.20) !important;
+    animation:pico-desktop-arrive 300ms cubic-bezier(.22,.75,.25,1) both;
+    transform-origin:bottom right;
+  }
+  @keyframes pico-desktop-arrive {
+    from {opacity:0;transform:translate3d(0,12px,0) scale(.985)}
+    to {opacity:1;transform:translate3d(0,0,0) scale(1)}
+  }
   .pico-face { animation:pico-idle-float 3.2s ease-in-out infinite; }
   .pico-eye { transform-origin:center; animation:pico-eye-blink 5.2s infinite; }
   .pico-eye:nth-child(2) { animation-delay:.08s; }
@@ -1460,8 +1445,6 @@ body {
   .pico-panel button:focus-visible { outline:3px solid #8bc8ed; outline-offset:2px; }
 }
 @media (max-width: 767px) {
-  .pico-desktop-layout,.pico-chat-column { display:contents; }
-  .pico-desktop-sidebar { display:none !important; }
   .pico-face,.pico-eye,.pico-trigger-halo { animation:none !important; }
 }
 @media (prefers-reduced-motion: reduce) {

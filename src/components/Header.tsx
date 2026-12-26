@@ -140,11 +140,11 @@ export default function Header({ activeTab, onTabChange, materialsCount }: Heade
             whileTap={{ scale: 0.92, rotate: 2 }}
             transition={{ type: "spring", stiffness: 420, damping: 18 }}
             style={{ transformPerspective: 600 }}
-            className="p-2 bg-gradient-to-br from-sky-500 via-blue-600 to-cyan-500 text-white rounded-xl flex items-center justify-center cursor-pointer shrink-0 shadow-[0_6px_14px_rgba(14,165,233,0.28)] border border-sky-400/60"
+            className="p-1.5 bg-gradient-to-br from-sky-500 via-blue-600 to-cyan-500 text-white rounded-xl flex items-center justify-center cursor-pointer shrink-0 shadow-[0_6px_14px_rgba(14,165,233,0.28)] border border-sky-400/60"
             title="Notification Hub"
             aria-label="Open notifications"
           >
-            <Bell className="h-4 w-4 drop-shadow-[0_2px_2px_rgba(0,0,0,0.18)]" />
+            <Bell className="h-3.5 w-3.5 drop-shadow-[0_2px_2px_rgba(0,0,0,0.18)]" />
           </motion.button>
 
 
@@ -161,7 +161,7 @@ export default function Header({ activeTab, onTabChange, materialsCount }: Heade
             title="My Profile"
             aria-label="Open my profile"
           >
-            <UserIcon className="h-4 w-4 drop-shadow-[0_2px_2px_rgba(0,0,0,0.18)]" />
+            <UserIcon className="h-3.5 w-3.5 drop-shadow-[0_2px_2px_rgba(0,0,0,0.18)]" />
           </motion.button>
         </div>
       </header>

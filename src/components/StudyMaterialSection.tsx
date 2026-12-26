@@ -351,8 +351,8 @@ export default function StudyMaterialSection({
                 <motion.button
                   type="submit"
                   disabled={isProcessing}
-                  whileHover={{ y: -1.5, scale: 1.02 }}
-                  whileTap={{ scale: 0.96 }}
+                  whileHover={{ y: -2, scale: 1.015 }}
+                  whileTap={{ scale: 0.985 }}
                   className="px-4 py-1.5 bg-gradient-to-r from-sky-500 via-blue-600 to-cyan-500 hover:from-sky-600 hover:via-blue-700 hover:to-cyan-600 text-white text-[10px] font-bold rounded-xl transition-all duration-200 shadow-[0_5px_14px_rgba(14,165,233,0.20)] cursor-pointer border border-sky-500 flex items-center gap-1 disabled:opacity-50"
                 >
                   {isProcessing ? (

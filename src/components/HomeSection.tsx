@@ -64,11 +64,11 @@ export default function HomeSection({
 
   const listVariants = {
     hidden: { opacity: 0 },
-    show: { opacity: 1, transition: { staggerChildren: isMobile ? 0.025 : 0.055 } }
+    show: { opacity: 1, transition: { staggerChildren: isMobile ? 0.045 : 0.055, delayChildren: isMobile ? 0.025 : 0 } }
   };
   const itemVariants = {
     hidden: { opacity: 0, y: 16 },
-    show: { opacity: 1, y: 0, transition: isMobile ? { duration: 0.14, ease: 'easeOut' as const } : { type: 'spring' as const, stiffness: 280, damping: 24 } }
+    show: { opacity: 1, y: 0, transition: { type: 'spring' as const, stiffness: isMobile ? 245 : 280, damping: isMobile ? 23 : 24, mass: 0.85 } }
   };
   const welcomeVariants = {
     hidden: { opacity: 0, y: 16 },

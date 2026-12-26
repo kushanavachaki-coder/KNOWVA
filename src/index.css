@@ -396,15 +396,6 @@ body {
 
 
 /* Mobile performance pass: keep the same design with lighter paint and motion. */
-/* Keep the Home day-streak tile crisp on mobile GPUs; preserve its translucent look. */
-@media (max-width: 767px) {
-  .home-streak-card {
-    -webkit-backdrop-filter: none !important;
-    backdrop-filter: none !important;
-    background-color: rgba(255,255,255,.18) !important;
-    transform: translateZ(0);
-  }
-}
 
 @media (max-width: 767px) {
   .knowva-app {
@@ -1468,4 +1459,21 @@ body {
 }
 @media (prefers-reduced-motion: reduce) {
   .pico-panel,.pico-face,.pico-eye,.pico-trigger-halo { animation:none !important; }
+}
+
+/* Restore the full branded glow on the Home welcome banner on touch screens. */
+@media (max-width: 767px) and (hover: none) {
+  .knowva-workspace .home-welcome-glow {
+    opacity: 1 !important;
+    filter: blur(1px) !important;
+    background: radial-gradient(circle, rgba(255,255,255,.38) 0%, rgba(255,255,255,.12) 52%, transparent 75%) !important;
+  }
+  .knowva-workspace .home-welcome-banner {
+    box-shadow: 0 14px 34px rgba(28,117,190,.24), inset 0 1px 0 rgba(255,255,255,.16) !important;
+  }
+  .knowva-workspace .home-streak-card {
+    background: rgba(255,255,255,.20) !important;
+    border-color: rgba(255,255,255,.32) !important;
+    box-shadow: 0 6px 20px rgba(255,255,255,.20) !important;
+  }
 }

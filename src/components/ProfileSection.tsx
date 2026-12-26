@@ -4,7 +4,7 @@
  */
 
 import React, { useState } from 'react';
-import { motion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
 import { 
   User as UserIcon, 
   Settings as SettingsIcon, 
@@ -134,6 +134,15 @@ export default function ProfileSection({
         </div>
       </div>
 
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div
+          key={currentSubView}
+          initial={{ opacity: 0, y: 10, scale: 0.99 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: -6, scale: 0.995 }}
+          transition={{ duration: 0.22, ease: "easeOut" }}
+          className="space-y-4"
+        >
       {/* 1. EDIT PROFILE VIEW */}
       {currentSubView === 'edit_profile' && (
         <div className="bg-white border border-slate-100 rounded-2xl p-5 space-y-4 shadow-sm">
@@ -590,7 +599,8 @@ export default function ProfileSection({
 
         </div>
       )}
-
+        </motion.div>
+      </AnimatePresence>
     </motion.div>
   );
 }

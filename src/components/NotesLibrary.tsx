@@ -107,7 +107,7 @@ export default function NotesLibrary({ notes, materials, onDelete, onToggleFavor
         <div className="kv-note-reader-content mx-auto max-w-4xl space-y-5">
           {opened.noteFormat === 'flashcards' && list(opened.flashcards).length > 0 && <section className="kv-playstudio">
             <div className="kv-playstudio-head">
-              <div><span className="kv-playstudio-eyebrow"><Sparkles size={14}/> KNOWVA PLAY STUDIO</span><h2>Collect a little knowledge.</h2><p>Every card is a new idea. Flip it, learn it, keep moving.</p></div>
+              <div><span className="kv-playstudio-eyebrow"><Sparkles size={14}/> KNOWVA PLAY DECK</span><h2>Collect a little knowledge.</h2><p>Every card is a new idea. Flip it, learn it, keep moving.</p></div>
               <div className="kv-playstudio-counter"><strong>{String(activeFlashcard + 1).padStart(2,'0')}</strong><span> / {String(list(opened.flashcards).length).padStart(2,'0')}</span></div>
             </div>
             <div className="kv-playstudio-track"><span style={{width:`${((activeFlashcard + 1) / list(opened.flashcards).length) * 100}%`}}/></div>

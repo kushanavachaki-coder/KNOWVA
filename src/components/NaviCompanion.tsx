@@ -106,16 +106,14 @@ export default function NaviCompanion({user,activeTab,materials,notes,recentMess
     <AnimatePresence initial={false}>
     {open&&<motion.section
         key="pico-panel"
-        initial={{ opacity: 0, y: 10, scale: 0.985, filter: "blur(2px)" }}
-        animate={{ opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }}
-        exit={{ opacity: 0, y: 8, scale: 0.99, filter: "blur(1px)" }}
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: 8 }}
         transition={{
-          opacity: { duration: 0.28, ease: [0.22, 1, 0.36, 1] },
-          y: { duration: 0.34, ease: [0.22, 1, 0.36, 1] },
-          scale: { duration: 0.34, ease: [0.22, 1, 0.36, 1] },
-          filter: { duration: 0.28, ease: "easeOut" }
+          opacity: { duration: 0.24, ease: "easeOut" },
+          y: { duration: 0.28, ease: [0.22, 1, 0.36, 1] }
         }}
-        style={{ transformOrigin: "bottom right", willChange: "transform, opacity, filter" }}
+        style={{ transformOrigin: "bottom right" }}
         className="pico-panel mb-3 flex h-[min(590px,calc(100dvh-130px))] w-[min(390px,calc(100vw-28px))] flex-col overflow-hidden rounded-[28px] border border-sky-100 bg-white shadow-[0_24px_80px_rgba(24,92,150,0.24)]"
         role="dialog" aria-label="Pico study companion"
       >

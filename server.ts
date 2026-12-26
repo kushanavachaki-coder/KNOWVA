@@ -2017,9 +2017,12 @@ REQUIREMENTS:
       }
 
       const questionText = String(questionResult.question).trim();
-      // Return the question immediately; the client requests teacher audio separately
-      // so speech generation does not delay displaying the question.
-      const questionVoice: any = null;
+      // Prepare the teacher audio before returning the question so playback can
+      // begin as soon as the question appears, without a separate TTS network wait.
+      const questionVoice = await generateVivaTeacherAudio(
+        questionText,
+        "warm, patient school teacher asking a student a question; natural conversational delivery, curious and attentive, gentle pauses, clear and friendly, not announcer-like"
+      );
 
       return res.json({
         success: true,

@@ -372,6 +372,24 @@ function chunkText(text: string, maxChunkSize = 800, overlap = 150): string[] {
 
 const app = express();
 
+// Apply conservative browser security headers to API and app responses.
+// Keep microphone available for the Viva voice experience; do not enable cross-origin access.
+app.use((req: express.Request, res: express.Response, next: express.NextFunction) => {
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("X-Frame-Options", "SAMEORIGIN");
+  res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
+  res.setHeader("Permissions-Policy", "camera=(), geolocation=(), microphone=(self), payment=(), usb=()");
+  res.setHeader("X-XSS-Protection", "0");
+
+  // Only advertise HTTPS enforcement on production requests already arriving over HTTPS.
+  const forwardedProto = req.get("x-forwarded-proto")?.split(",")[0]?.trim();
+  if (process.env.NODE_ENV === "production" && (req.secure || forwardedProto === "https")) {
+    res.setHeader("Strict-Transport-Security", "max-age=31536000; includeSubDomains");
+  }
+
+  next();
+});
+
 // Preserve the existing document-size allowance while rejecting malformed request bodies safely.
 app.use(express.json({ limit: "50mb" }));
 app.use(express.urlencoded({ limit: "50mb", extended: true }));

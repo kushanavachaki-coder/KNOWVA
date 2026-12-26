@@ -70,6 +70,10 @@ export default function HomeSection({
     hidden: { opacity: 0, y: 16 },
     show: { opacity: 1, y: 0, transition: isMobile ? { duration: 0.14, ease: 'easeOut' as const } : { type: 'spring' as const, stiffness: 280, damping: 24 } }
   };
+  const welcomeVariants = {
+    hidden: { opacity: 0, y: 16 },
+    show: { opacity: 1, y: 0, transition: { type: 'spring' as const, stiffness: 280, damping: 24 } }
+  };
 
   return (
     <motion.div
@@ -81,12 +85,12 @@ export default function HomeSection({
     >
       {/* Branded welcome panel */}
       <motion.section
-        variants={itemVariants}
-        className="relative isolate overflow-hidden rounded-[26px] bg-gradient-to-br from-[#1677D2] via-[#258DE5] to-[#55B6F2] px-5 pb-5 pt-5 text-white shadow-lg shadow-sky-200/60"
+        variants={welcomeVariants}
+        className="home-welcome-banner relative isolate overflow-hidden rounded-[26px] bg-gradient-to-br from-[#1677D2] via-[#258DE5] to-[#55B6F2] px-5 pb-5 pt-5 text-white shadow-lg shadow-sky-200/60"
       >
         <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-14 h-48 w-48 rounded-full border border-white/15" />
         <div aria-hidden="true" className="pointer-events-none absolute -right-1 -top-5 h-32 w-32 rounded-full border border-white/15" />
-        <div aria-hidden="true" className="pointer-events-none absolute right-8 top-8 h-16 w-16 rounded-full bg-white/10 blur-[1px]" />
+        <div aria-hidden="true" className="home-welcome-glow pointer-events-none absolute right-8 top-8 h-16 w-16 rounded-full bg-white/10 blur-[1px]" />
         <div className="relative flex items-start justify-between gap-3">
           <div className="min-w-0">
             <div className="mb-2 flex items-center gap-1.5 text-[10px] font-extrabold tracking-[0.15em] text-sky-100">
@@ -103,7 +107,9 @@ export default function HomeSection({
           </div>
           <motion.div
             whileHover={{ rotate: [-4, 5, 0], scale: 1.05 }}
-            className="home-streak-card relative mt-1 flex shrink-0 flex-col items-center rounded-2xl border border-white/20 bg-white/15 px-3 py-2.5 backdrop-blur-sm"
+            animate={isMobile ? { y: [0, -3, 0], rotate: [0, 1, -1, 0] } : undefined}
+            transition={isMobile ? { duration: 3.2, repeat: Infinity, ease: 'easeInOut' } : undefined}
+            className="home-streak-card relative mt-1 flex shrink-0 flex-col items-center rounded-2xl border border-white/25 bg-white/20 px-3 py-2.5 backdrop-blur-sm shadow-[0_5px_18px_rgba(255,255,255,0.18)]"
           >
             <Flame className="mb-1 h-5 w-5 fill-amber-300 text-amber-100" />
             <span className="text-lg leading-none font-extrabold tabular-nums">{studyStreak}</span>

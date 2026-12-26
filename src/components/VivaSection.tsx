@@ -660,7 +660,7 @@ export default function VivaSection({
           >
             <Mic className="h-5.5 w-5.5 drop-shadow-[0_3px_3px_rgba(14,165,233,0.22)]" />
           </motion.div>
-          <h1 className="text-lg font-bold text-slate-800 tracking-tight">Adaptive Oral Viva Drill</h1>
+          <h1 className="text-[22px] leading-tight sm:text-2xl font-extrabold text-slate-800 tracking-tight">Adaptive Oral Viva Drill</h1>
           <p className="text-xs text-slate-500 max-w-sm mx-auto leading-relaxed font-semibold">
             Test your understanding through a 5-question oral examination grounded strictly in your syllabus.
           </p>

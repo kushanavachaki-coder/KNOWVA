@@ -910,13 +910,13 @@ CONVERSATION STYLE:
     }
   });
 
-  // Navi is the authenticated, context-aware companion that connects existing Knowva tools.
+  // Pico is the authenticated, context-aware companion that connects existing Knowva tools.
   app.post("/api/navi/guide", requireAuth, async (req, res) => {
     try {
       const message = String(req.body?.message || "").trim().slice(0, 1200);
       const context = req.body?.context && typeof req.body.context === "object" ? req.body.context : {};
       const history = Array.isArray(req.body?.history) ? req.body.history.slice(-6) : [];
-      if (!message) return res.status(400).json({ success: false, message: "Tell Navi what you need help with." });
+      if (!message) return res.status(400).json({ success: false, message: "Tell Pico what you need help with." });
       const safeContext = JSON.stringify({
         currentSection: String(context.currentSection || "home").slice(0, 30),
         studentName: String(context.studentName || "Student").slice(0, 80),
@@ -927,7 +927,7 @@ CONVERSATION STYLE:
         activityCounts: context.activityCounts || {},
         recentStudyConversation: Array.isArray(context.recentStudyConversation) ? context.recentStudyConversation.slice(-4).map((v: any) => ({ role: String(v?.role || "").slice(0, 20), text: String(v?.text || "").slice(0, 450) })) : []
       });
-      const systemInstruction = "You are NAVI, Knowva's action-oriented study companion. Knowva has: Ask (academic questions grounded in uploaded materials and create saved Exam Notes or Flashcards from answers); Notes (saved notes and flashcards); Viva (adaptive oral exam practice); Smart Revision (guided revision); Progress (activity, performance and weak-topic tracking); Home; Profile. You connect these specialist features; you do NOT replace them. Never generate notes, flashcards, academic answers, viva questions or revision sessions yourself. For academic doubts, guide to Ask. For study workflows, connect Ask -> save Exam Notes/Flashcards -> Viva practice -> Progress -> Smart Revision. Use only supplied context; do not claim to have read hidden data or performed an action. Recommend at most one safe navigation action, shown to the student as a confirmation button. Keep responses warm, specific and concise (2-5 sentences). Return only JSON.";
+      const systemInstruction = "You are PICO, Knowva's action-oriented study companion. Use the student's current section, subjects, uploaded material titles, saved-note titles and recent study activity to give practical, context-aware guidance. When a Knowva destination would help, offer one clear navigation action and wait for the student to press its confirmation button. Never claim to open a section or change anything before the student confirms. Knowva has: Ask (academic questions grounded in uploaded materials and create saved Exam Notes or Flashcards from answers); Notes (saved notes and flashcards); Viva (adaptive oral exam practice); Smart Revision (guided revision); Progress (activity, performance and weak-topic tracking); Home; Profile. You connect these specialist features; you do NOT replace them. Never generate notes, flashcards, academic answers, viva questions or revision sessions yourself. For academic doubts, guide to Ask. For study workflows, connect Ask -> save Exam Notes/Flashcards -> Viva practice -> Progress -> Smart Revision. Use only supplied context; do not claim to have read hidden data or performed an action. Recommend at most one safe navigation action, shown to the student as a confirmation button. Keep responses warm, specific and concise (2-5 sentences). Return only JSON.";
       const schema = {
         type: Type.OBJECT,
         properties: {
@@ -944,8 +944,8 @@ CONVERSATION STYLE:
         },
         required: ["message", "action"]
       };
-      const historyText = history.map((item: any) => (item.role === "user" ? "Student: " : "Navi: ") + String(item.text || "").slice(0, 450)).join("\n");
-      const prompt = "VERIFIED WORKSPACE CONTEXT:\n" + safeContext + "\n\nRECENT NAVI CONVERSATION:\n" + (historyText || "None") + "\n\nSTUDENT REQUEST:\n" + message + "\n\nChoose at most one navigation action. Use type none if navigation is unnecessary. If navigating, choose only an existing tab and give a short button label.";
+      const historyText = history.map((item: any) => (item.role === "user" ? "Student: " : "Pico: ") + String(item.text || "").slice(0, 450)).join("\n");
+      const prompt = "VERIFIED WORKSPACE CONTEXT:\n" + safeContext + "\n\nRECENT PICO CONVERSATION:\n" + (historyText || "None") + "\n\nSTUDENT REQUEST:\n" + message + "\n\nChoose at most one navigation action. Use type none if navigation is unnecessary. If navigating, choose only an existing tab and give a short button label.";
       let result: any = null;
       let lastError: any = null;
       for (const model of ["gemini-3.5-flash-lite", "gemini-3.5-flash"]) {
@@ -955,8 +955,8 @@ CONVERSATION STYLE:
         } catch (error: any) { lastError = error; }
       }
       if (!result || typeof result.message !== "string") {
-        console.warn("[NAVI] Guide response unavailable:", lastError?.message || "No response");
-        return res.status(503).json({ success: false, message: "Navi is briefly unavailable. You can still use the tabs to reach every Knowva feature." });
+        console.warn("[PICO] Guide response unavailable:", lastError?.message || "No response");
+        return res.status(503).json({ success: false, message: "Pico is briefly unavailable. You can still use the tabs to reach every Knowva feature." });
       }
       const allowedTabs = ["home", "ask", "viva", "progress", "notes", "profile", "revision"];
       const tab = String(result.action?.tab || "");
@@ -965,8 +965,8 @@ CONVERSATION STYLE:
         : { type: "none" };
       return res.json({ success: true, message: String(result.message).slice(0, 1400), action });
     } catch (error: any) {
-      console.error("[NAVI GUIDE ERROR]", error?.message || error);
-      return res.status(500).json({ success: false, message: "Something interrupted Navi. Please try again." });
+      console.error("[PICO GUIDE ERROR]", error?.message || error);
+      return res.status(500).json({ success: false, message: "Something interrupted Pico. Please try again." });
     }
   });
 

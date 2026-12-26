@@ -4,7 +4,7 @@
  */
 
 import React, { useState } from 'react';
-import { AnimatePresence, motion } from 'motion/react';
+import { motion } from 'motion/react';
 import { 
   User as UserIcon, 
   Settings as SettingsIcon, 
@@ -106,11 +106,8 @@ export default function ProfileSection({
 
   // Stagger configurations
   return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.2, ease: "easeOut" }}
-      id="profile-section-container" className="knowva-profile-page w-full max-w-2xl mx-auto space-y-5 pb-24 text-left"
+    <div
+      id="profile-section-container" className="knowva-profile-page kv-profile-enter w-full max-w-2xl mx-auto space-y-5 pb-24 text-left"
     >
       <div className="knowva-profile-hero relative isolate overflow-hidden rounded-[26px] bg-gradient-to-br from-[#1677D2] via-[#258DE5] to-[#55B6F2] px-5 py-5 text-white shadow-[0_14px_32px_rgba(28,117,190,0.18)]">
         <div className="pointer-events-none absolute -right-8 -top-12 h-40 w-40 rounded-full border border-white/20 shadow-[0_0_0_20px_rgba(255,255,255,0.04),0_0_0_42px_rgba(255,255,255,0.03)]" />
@@ -127,15 +124,7 @@ export default function ProfileSection({
         </div>
       </div>
 
-      <AnimatePresence mode="wait" initial={false}>
-        <motion.div
-          key={currentSubView}
-          initial={{ opacity: 0, y: 4 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -2 }}
-          transition={{ duration: 0.17, ease: [0.22, 1, 0.36, 1] }}
-          className="space-y-4"
-        >
+      <div className="space-y-4">
       {/* 1. EDIT PROFILE VIEW */}
       {currentSubView === 'edit_profile' && (
         <div className="bg-white border border-slate-100 rounded-2xl p-5 space-y-4 shadow-sm">
@@ -592,8 +581,7 @@ export default function ProfileSection({
 
         </div>
       )}
-        </motion.div>
-      </AnimatePresence>
-    </motion.div>
+        </div>
+    </div>
   );
 }

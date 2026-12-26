@@ -136,27 +136,15 @@ export default function Header({ activeTab, onTabChange, materialsCount }: Heade
           {/* Quick Notification Bell */}
           <motion.button
             onClick={() => onTabChange('settings')}
-            whileHover={{ y: -1, scale: 1.08 }}
-            whileTap={{ scale: 0.92 }}
-            animate={{
-              boxShadow: [
-                "0 0 0 rgba(14,165,233,0)",
-                "0 0 12px rgba(14,165,233,0.22)",
-                "0 0 0 rgba(14,165,233,0)"
-              ]
-            }}
-            transition={{ boxShadow: { duration: 2.8, repeat: Infinity, ease: "easeInOut" }, default: { type: "spring", stiffness: 360, damping: 20 } }}
-            className="relative rounded-xl p-1.5 text-slate-400 hover:text-sky-600 hover:bg-sky-50/70 transition-colors cursor-pointer"
+            whileHover={{ y: -2, scale: 1.08, rotate: -3 }}
+            whileTap={{ scale: 0.92, rotate: 2 }}
+            transition={{ type: "spring", stiffness: 420, damping: 18 }}
+            style={{ transformPerspective: 600 }}
+            className="p-2 bg-gradient-to-br from-sky-500 via-blue-600 to-cyan-500 text-white rounded-xl flex items-center justify-center cursor-pointer shrink-0 shadow-[0_6px_14px_rgba(14,165,233,0.28)] border border-sky-400/60"
             title="Notification Hub"
             aria-label="Open notifications"
           >
-            <Bell className="h-4 w-4" />
-            <motion.span
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 rounded-xl border border-sky-300/50"
-              animate={{ opacity: [0, 0.65, 0], scale: [0.82, 1.18, 1.18] }}
-              transition={{ duration: 2.8, repeat: Infinity, ease: "easeOut" }}
-            />
+            <Bell className="h-4 w-4 drop-shadow-[0_2px_2px_rgba(0,0,0,0.18)]" />
           </motion.button>
 
 
@@ -165,36 +153,15 @@ export default function Header({ activeTab, onTabChange, materialsCount }: Heade
           <motion.button
             id="profile-avatar-button"
             onClick={() => onTabChange('profile')}
-            whileHover={{ scale: 1.1, y: -1 }}
-            whileTap={{ scale: 0.92 }}
-            animate={{
-              boxShadow: activeTab === 'profile' || activeTab === 'settings'
-                ? ["0 0 0 3px rgba(14,165,233,0.14)", "0 0 15px 4px rgba(14,165,233,0.38)", "0 0 0 3px rgba(14,165,233,0.14)"]
-                : ["0 0 0 rgba(14,165,233,0)", "0 0 10px rgba(14,165,233,0.24)", "0 0 0 rgba(14,165,233,0)"]
-            }}
-            transition={{ boxShadow: { duration: 2.6, repeat: Infinity, ease: "easeInOut" }, default: { type: "spring", stiffness: 380, damping: 20 } }}
-            className={`relative h-8 w-8 rounded-full bg-white border flex items-center justify-center transition-colors cursor-pointer focus:outline-none overflow-visible ${
-              activeTab === 'profile' || activeTab === 'settings'
-                ? 'border-sky-500 text-sky-600'
-                : 'border-sky-200 text-slate-500 hover:border-sky-400 hover:text-sky-600'
-            }`}
+            whileHover={{ y: -2, scale: 1.08, rotate: -3 }}
+            whileTap={{ scale: 0.92, rotate: 2 }}
+            transition={{ type: "spring", stiffness: 420, damping: 18 }}
+            style={{ transformPerspective: 600 }}
+            className="p-2 bg-gradient-to-br from-sky-500 via-blue-600 to-cyan-500 text-white rounded-xl flex items-center justify-center cursor-pointer shrink-0 shadow-[0_6px_14px_rgba(14,165,233,0.28)] border border-sky-400/60"
             title="My Profile"
             aria-label="Open my profile"
           >
-            <motion.span
-              initial={false}
-              animate={{ scale: [1, 1.08, 1], rotate: [0, 4, 0, -4, 0] }}
-              transition={{ duration: 3.2, repeat: Infinity, ease: "easeInOut" }}
-              className="flex items-center justify-center"
-            >
-              <UserIcon className="h-4 w-4" />
-            </motion.span>
-            <motion.span
-              aria-hidden="true"
-              className="pointer-events-none absolute -inset-1 rounded-full border border-sky-300/60"
-              animate={{ opacity: [0, 0.7, 0], scale: [0.86, 1.2, 1.2] }}
-              transition={{ duration: 2.8, repeat: Infinity, ease: "easeOut" }}
-            />
+            <UserIcon className="h-4 w-4 drop-shadow-[0_2px_2px_rgba(0,0,0,0.18)]" />
           </motion.button>
         </div>
       </header>

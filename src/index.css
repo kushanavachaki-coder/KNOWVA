@@ -1614,3 +1614,9 @@ body {
     to { opacity: 1; transform: translateY(0); }
   }
 }
+
+
+/* Lightweight profile entrance: opacity only, no layout/transform animation. */
+@keyframes kv-profile-fade-in { from { opacity: 0; } to { opacity: 1; } }
+.kv-profile-enter { animation: kv-profile-fade-in 160ms ease-out both; }
+@media (prefers-reduced-motion: reduce) { .kv-profile-enter { animation: none; } }

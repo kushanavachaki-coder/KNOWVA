@@ -108,12 +108,12 @@ export default function NaviCompanion({user,activeTab,materials,notes,recentMess
         key="pico-panel"
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: 8 }}
+        exit={{ opacity: 0, y: 3 }}
         transition={{
-          opacity: { duration: 0.24, ease: "easeOut" },
-          y: { duration: 0.28, ease: [0.22, 1, 0.36, 1] }
+          opacity: { duration: 0.18, ease: "linear" },
+          y: { duration: 0.18, ease: [0.4, 0, 1, 1] }
         }}
-        style={{ transformOrigin: "bottom right" }}
+        style={{ transformOrigin: "bottom right", willChange: "opacity, transform" }}
         className="pico-panel mb-3 flex h-[min(590px,calc(100dvh-130px))] w-[min(390px,calc(100vw-28px))] flex-col overflow-hidden rounded-[28px] border border-sky-100 bg-white shadow-[0_24px_80px_rgba(24,92,150,0.24)]"
         role="dialog" aria-label="Pico study companion"
       >

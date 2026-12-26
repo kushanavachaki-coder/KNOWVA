@@ -129,35 +129,49 @@ export default function Header({ activeTab, onTabChange, materialsCount }: Heade
               animate={{ opacity: 1, scale: 1 }}
               className="px-2 py-1 bg-sky-50 border border-sky-100 rounded-full flex items-center gap-1 text-[10px] font-bold text-sky-700 shadow-sm"
             >
-              <BookOpen className="h-3 w-3 text-sky-500" />
               <span>{materialsCount}</span>
             </motion.div>
           )}
 
           {/* Quick Notification Bell */}
-          <button 
+          <motion.button 
             onClick={() => onTabChange('settings')}
+            whileHover={{ rotate: [0, -10, 10, -6, 0], scale: 1.08 }}
+            whileTap={{ scale: 0.9 }}
+            transition={{ duration: 0.38, ease: "easeInOut" }}
             className="p-1.5 text-slate-400 hover:text-sky-600 hover:bg-sky-50/50 rounded-lg transition-colors cursor-pointer"
             title="Notification Hub"
+            aria-label="Open notifications"
           >
             <Bell className="h-4 w-4" />
-          </button>
+          </motion.button>
 
 
 
           {/* Avatar Profile Trigger */}
-          <button
+          <motion.button
             id="profile-avatar-button"
             onClick={() => onTabChange('profile')}
+            whileHover={{ scale: 1.1, y: -1, rotate: -5 }}
+            whileTap={{ scale: 0.9, rotate: 5 }}
+            transition={{ type: "spring", stiffness: 380, damping: 18 }}
             className={`h-7 w-7 rounded-full bg-slate-100 border flex items-center justify-center transition-all cursor-pointer focus:outline-none overflow-hidden ${
               activeTab === 'profile' || activeTab === 'settings'
                 ? 'border-sky-500 ring-2 ring-sky-500/10 text-sky-600' 
                 : 'border-slate-200 text-slate-400 hover:border-slate-300 hover:text-slate-600'
             }`}
             title="My Profile"
+            aria-label="Open my profile"
           >
-            <UserIcon className="h-3.5 w-3.5" />
-          </button>
+            <motion.span
+              initial={false}
+              animate={{ scale: activeTab === 'profile' ? 1.08 : 1, rotate: activeTab === 'profile' ? 0 : 0 }}
+              transition={{ type: "spring", stiffness: 360, damping: 20 }}
+              className="flex items-center justify-center"
+            >
+              <UserIcon className="h-3.5 w-3.5" />
+            </motion.span>
+          </motion.button>
         </div>
       </header>
 

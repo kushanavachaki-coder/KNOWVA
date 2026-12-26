@@ -863,15 +863,27 @@ export default function App() {
 
         {/* PROGRESS */}
         {activeTab === 'progress' && (
-          <PlaceholderSection 
-            type="progress" 
-            uploadedMaterials={materials}
-            savedStudyNotes={savedStudyNotes}
-            onRemoveStudyNote={handleRemoveStudyNote}
-            onNavigateToAsk={() => setActiveTab('ask')}
-            messagesCount={messages.filter(m => m.sender === 'user').length}
-            messages={messages}
-          />
+          <motion.div
+            key="progress-section-transition"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{
+              opacity: { duration: 0.18, ease: "linear" },
+              y: { duration: 0.18, ease: [0.4, 0, 1, 1] }
+            }}
+            style={{ willChange: "opacity, transform" }}
+            className="flex min-h-0 flex-1 flex-col"
+          >
+            <PlaceholderSection 
+              type="progress" 
+              uploadedMaterials={materials}
+              savedStudyNotes={savedStudyNotes}
+              onRemoveStudyNote={handleRemoveStudyNote}
+              onNavigateToAsk={() => setActiveTab('ask')}
+              messagesCount={messages.filter(m => m.sender === 'user').length}
+              messages={messages}
+            />
+          </motion.div>
         )}
 
         {/* NOTES LIBRARY */}

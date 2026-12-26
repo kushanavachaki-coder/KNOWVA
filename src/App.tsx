@@ -754,15 +754,27 @@ export default function App() {
         
         {/* HOME DASHBOARD */}
         {activeTab === 'home' && (
-          <HomeSection 
-            userName={user.name}
-            materials={materials}
-            savedStudyNotes={savedStudyNotes}
-            messages={messages}
-            onNavigate={setActiveTab}
-            onOpenQuickUpload={() => setActiveTab('ask')}
-            onOpenQuickNote={() => setActiveTab('ask')}
-          />
+          <motion.div
+            key="home-section-transition"
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{
+              opacity: { duration: 0.18, ease: "linear" },
+              y: { duration: 0.18, ease: [0.4, 0, 1, 1] }
+            }}
+            style={{ willChange: "opacity, transform" }}
+            className="flex min-h-0 flex-1 flex-col"
+          >
+            <HomeSection 
+              userName={user.name}
+              materials={materials}
+              savedStudyNotes={savedStudyNotes}
+              messages={messages}
+              onNavigate={setActiveTab}
+              onOpenQuickUpload={() => setActiveTab('ask')}
+              onOpenQuickNote={() => setActiveTab('ask')}
+            />
+          </motion.div>
         )}
 
         {/* ASK INTERACTIVE WORKSPACE */}

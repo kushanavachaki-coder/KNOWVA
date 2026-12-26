@@ -1444,8 +1444,17 @@ body {
   @keyframes pico-robot-attention { 0%,100%{transform:translateY(0) rotate(0)} 30%{transform:translateY(-2px) rotate(-3deg)} 60%{transform:translateY(0) rotate(3deg)} }
   .pico-panel button:focus-visible { outline:3px solid #8bc8ed; outline-offset:2px; }
 }
+/* Give Pico the same gentle personality on touch screens; panel transitions remain untouched. */
+@keyframes pico-mobile-idle-float { 0%,100%{transform:translateY(0) rotate(-1deg)} 50%{transform:translateY(-3px) rotate(1deg)} }
+@keyframes pico-mobile-eye-blink { 0%,45%,48%,78%,81%,100%{transform:scaleY(1)} 46.5%,79.5%{transform:scaleY(.12)} }
+@keyframes pico-mobile-halo { 0%,100%{opacity:.35;transform:scale(.98)} 50%{opacity:.9;transform:scale(1.06)} }
+@keyframes pico-mobile-attention { 0%,100%{transform:translateY(0) rotate(0)} 30%{transform:translateY(-1.5px) rotate(-2deg)} 60%{transform:translateY(0) rotate(2deg)} }
 @media (max-width: 767px) {
-  .pico-face,.pico-eye,.pico-trigger-halo { animation:none !important; }
+  .pico-face { animation:pico-mobile-idle-float 3.6s ease-in-out infinite; }
+  .pico-eye { transform-origin:center; animation:pico-mobile-eye-blink 5.2s infinite; }
+  .pico-eye:nth-child(2) { animation-delay:.08s; }
+  .pico-trigger-halo { animation:pico-mobile-halo 3s ease-in-out infinite; }
+  .pico-panel .pico-face-large { animation:pico-mobile-attention 4.2s ease-in-out infinite; }
 }
 @media (prefers-reduced-motion: reduce) {
   .pico-panel,.pico-face,.pico-eye,.pico-trigger-halo { animation:none !important; }

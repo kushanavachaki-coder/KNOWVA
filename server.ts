@@ -482,42 +482,79 @@ const requireAuth = async (req: express.Request, res: express.Response, next: ex
       const { title, type, content, pages } = req.body;
       const userId = (req as any).user.uid;
 
-      if (!title) {
-        return res.status(400).json({ error: "Title is required" });
-      }
+      // Validate all client-supplied document data before chunking, storage, or AI calls.
+      const MAX_TITLE_LENGTH = 200;
+      const MAX_PDF_PAGES = 300;
+      const MAX_PAGE_TEXT_LENGTH = 50_000;
+      const MAX_DOCUMENT_TEXT_LENGTH = 500_000;
 
-      if (type === "pdf" && (!pages || !Array.isArray(pages))) {
-        return res.status(400).json({ error: "Pages array is required for PDF documents" });
+      if (typeof title !== "string" || !title.trim()) {
+        return res.status(400).json({ error: "A valid document title is required." });
       }
-
-      if (type === "text" && !content) {
-        return res.status(400).json({ error: "Content is required for plain text documents" });
+      if (title.trim().length > MAX_TITLE_LENGTH) {
+        return res.status(400).json({ error: "Document title is too long." });
+      }
+      if (type !== "pdf" && type !== "text") {
+        return res.status(400).json({ error: "Unsupported document type." });
       }
 
       let docFullText = "";
       const rawChunks: { text: string; pageNumber?: number }[] = [];
+      const safeTitle = title.trim();
 
       if (type === "pdf") {
-        for (const p of pages) {
-          docFullText += p.text + "\n";
-          // Chunk each page individually to preserve page mapping precision
-          const pageChunks = chunkText(p.text, 800, 150);
+        if (!Array.isArray(pages) || pages.length === 0) {
+          return res.status(400).json({ error: "Pages array is required for PDF documents." });
+        }
+        if (pages.length > MAX_PDF_PAGES) {
+          return res.status(413).json({ error: "PDF exceeds the 300-page processing limit." });
+        }
+
+        for (let i = 0; i < pages.length; i++) {
+          const page = pages[i];
+          if (!page || typeof page !== "object" || Array.isArray(page)
+            || typeof page.text !== "string"
+            || !Number.isInteger(page.pageNumber)
+            || page.pageNumber !== i + 1) {
+            return res.status(400).json({ error: "PDF page data is invalid. Please re-upload the document." });
+          }
+          if (page.text.length > MAX_PAGE_TEXT_LENGTH) {
+            return res.status(413).json({ error: "A PDF page contains too much extracted text." });
+          }
+          if (docFullText.length + page.text.length + 1 > MAX_DOCUMENT_TEXT_LENGTH) {
+            return res.status(413).json({ error: "Extracted PDF text exceeds the 500,000-character processing limit." });
+          }
+
+          docFullText += page.text + "\n";
+          // Chunk each validated page individually to preserve page mapping precision.
+          const pageChunks = chunkText(page.text, 800, 150);
           for (const chunk of pageChunks) {
             rawChunks.push({
               text: chunk,
-              pageNumber: p.pageNumber
+              pageNumber: page.pageNumber
             });
           }
         }
       } else {
-        docFullText = content;
-        const textChunks = chunkText(content, 800, 150);
+        if (typeof content !== "string" || content.trim().length < 20) {
+          return res.status(400).json({ error: "Plain text content must contain at least 20 characters." });
+        }
+        if (content.length > MAX_DOCUMENT_TEXT_LENGTH) {
+          return res.status(413).json({ error: "Plain text exceeds the 500,000-character processing limit." });
+        }
+
+        docFullText = content.trim();
+        const textChunks = chunkText(docFullText, 800, 150);
         for (const chunk of textChunks) {
           rawChunks.push({
             text: chunk,
             pageNumber: 1
           });
         }
+      }
+
+      if (rawChunks.length > 1000) {
+        return res.status(413).json({ error: "Document creates too many processing chunks. Please split it into smaller documents." });
       }
 
       if (rawChunks.length === 0) {
@@ -533,7 +570,7 @@ const requireAuth = async (req: express.Request, res: express.Response, next: ex
 
       const docRef = await db.collection("documents").add({
         userId,
-        title,
+        title: safeTitle,
         type,
         content: docFullText,
         pageCount: type === "pdf" ? pages.length : 1,
@@ -597,7 +634,7 @@ const requireAuth = async (req: express.Request, res: express.Response, next: ex
       const chunkPromises = processedChunks.map(async (pc, index) => {
         return db.collection("chunks").add({
           documentId: docRef.id,
-          documentTitle: title,
+          documentTitle: safeTitle,
           userId,
           text: pc.text,
           pageNumber: pc.pageNumber,

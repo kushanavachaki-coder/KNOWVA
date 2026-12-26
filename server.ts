@@ -395,6 +395,56 @@ app.use((err: any, req: express.Request, res: express.Response, next: express.Ne
   return next(err);
 });
 
+// Per-user, per-endpoint in-memory rate limits. Buckets are bounded with opportunistic expiry cleanup.
+const rateLimitBuckets = new Map<string, { windowStart: number; count: number }>();
+
+function createUserRateLimiter(bucketName: string, maxRequests: number, windowMs: number) {
+  return (req: express.Request, res: express.Response, next: express.NextFunction) => {
+    const userId = (req as any).user?.uid;
+    if (!userId) {
+      return res.status(401).json({ error: "Authentication required." });
+    }
+
+    const now = Date.now();
+    const key = bucketName + ":" + userId;
+    let bucket = rateLimitBuckets.get(key);
+
+    if (!bucket || now - bucket.windowStart >= windowMs) {
+      bucket = { windowStart: now, count: 0 };
+      rateLimitBuckets.set(key, bucket);
+    }
+
+    if (bucket.count >= maxRequests) {
+      const retryAfter = Math.max(1, Math.ceil((bucket.windowStart + windowMs - now) / 1000));
+      res.setHeader("Retry-After", String(retryAfter));
+      return res.status(429).json({ error: "Too many requests. Please wait a moment and try again." });
+    }
+
+    bucket.count += 1;
+
+    // Prevent abandoned user/endpoint buckets from accumulating indefinitely.
+    if (rateLimitBuckets.size > 5000) {
+      for (const [bucketKey, value] of rateLimitBuckets) {
+        if (now - value.windowStart >= windowMs) rateLimitBuckets.delete(bucketKey);
+      }
+    }
+
+    return next();
+  };
+}
+
+const generalApiRateLimit = createUserRateLimiter("api", 120, 60_000);
+const askRateLimit = createUserRateLimiter("ask", 20, 60_000);
+const picoRateLimit = createUserRateLimiter("pico", 20, 60_000);
+const noteGenerationRateLimit = createUserRateLimiter("note-generation", 10, 60_000);
+const revisionPlanRateLimit = createUserRateLimiter("revision-plan", 8, 60_000);
+const ttsRateLimit = createUserRateLimiter("tts", 20, 60_000);
+const revisionNoteRateLimit = createUserRateLimiter("revision-note", 8, 60_000);
+const revisionQuestionRateLimit = createUserRateLimiter("revision-question", 20, 60_000);
+const revisionEvaluationRateLimit = createUserRateLimiter("revision-evaluation", 30, 60_000);
+const vivaGenerationRateLimit = createUserRateLimiter("viva-generation", 20, 60_000);
+const vivaEvaluationRateLimit = createUserRateLimiter("viva-evaluation", 30, 60_000);
+
 // Authentication middleware to verify Firebase ID tokens securely.
 const requireAuth = async (req: express.Request, res: express.Response, next: express.NextFunction) => {
     const authHeader = req.headers.authorization;
@@ -410,8 +460,11 @@ const requireAuth = async (req: express.Request, res: express.Response, next: ex
         uid: userId,
         email: decodedToken.email
       };
-      authContextStore.run({ token, userId }, () => {
-        next();
+      // Apply the shared authenticated API budget before any route performs work.
+      generalApiRateLimit(req, res, () => {
+        authContextStore.run({ token, userId }, () => {
+          next();
+        });
       });
     } catch (err: any) {
       // Keep detailed diagnostics on the server; never return token-verification internals to clients.
@@ -686,7 +739,7 @@ const requireAuth = async (req: express.Request, res: express.Response, next: ex
   }
 
   // 2. Chat Query & Retrieval (RAG)
-  app.post("/api/chat/ask", requireAuth, async (req, res) => {
+  app.post("/api/chat/ask", requireAuth, askRateLimit, async (req, res) => {
     try {
       const { question, history = [] } = req.body;
       const userId = (req as any).user.uid;
@@ -937,7 +990,7 @@ CONVERSATION STYLE:
   });
 
   // Pico is the authenticated, context-aware companion that connects existing Knowva tools.
-  app.post("/api/navi/guide", requireAuth, async (req, res) => {
+  app.post("/api/navi/guide", requireAuth, picoRateLimit, async (req, res) => {
     try {
       const message = String(req.body?.message || "").trim().slice(0, 1200);
       const context = req.body?.context && typeof req.body.context === "object" ? req.body.context : {};
@@ -996,7 +1049,7 @@ CONVERSATION STYLE:
   });
 
   // 3. Generate Personalized Study Note (based on question + answer + context)
-  app.post("/api/notes/generate", requireAuth, async (req, res) => {
+  app.post("/api/notes/generate", requireAuth, noteGenerationRateLimit, async (req, res) => {
     try {
       const { question, answer, sources = [], noteMode = "focused", noteFormat = "quick", detailLevel = "balanced" } = req.body;
       const requestedMode = ["focused", "topic", "whole"].includes(noteMode) ? noteMode : "focused";
@@ -1418,7 +1471,7 @@ CONVERSATION STYLE:
   }
 
   // 4. Generate Smart Revision Plan
-  app.post("/api/revision/plan", requireAuth, async (req, res) => {
+  app.post("/api/revision/plan", requireAuth, revisionPlanRateLimit, async (req, res) => {
     try {
       const { materialId, duration } = req.body;
       const userId = (req as any).user.uid;
@@ -1540,7 +1593,7 @@ CONVERSATION STYLE:
   });
 
   // 4c. Smart Revision Question TTS Endpoint
-  app.post("/api/revision/tts", requireAuth, async (req, res) => {
+  app.post("/api/revision/tts", requireAuth, ttsRateLimit, async (req, res) => {
     try {
       const { text } = req.body;
       if (!text || typeof text !== "string") {
@@ -1609,7 +1662,7 @@ CONVERSATION STYLE:
   }
 
   // 4d. Viva Teacher Voice TTS Endpoint
-  app.post("/api/viva/tts", requireAuth, async (req, res) => {
+  app.post("/api/viva/tts", requireAuth, ttsRateLimit, async (req, res) => {
     try {
       const { text, style } = req.body;
       if (!text || typeof text !== "string") {
@@ -1651,7 +1704,7 @@ CONVERSATION STYLE:
   });
 
   // 4d. Generate Revision Note from completed Smart Revision session
-  app.post("/api/revision/note/generate", requireAuth, async (req, res) => {
+  app.post("/api/revision/note/generate", requireAuth, revisionNoteRateLimit, async (req, res) => {
     try {
       const { materialId, materialTitle, sessionId, conceptsCovered } = req.body;
       const userId = (req as any).user.uid;
@@ -1717,7 +1770,7 @@ CONVERSATION STYLE:
   });
 
   // 5. Generate Grounded Smart Revision Question
-  app.post("/api/revision/question", requireAuth, async (req, res) => {
+  app.post("/api/revision/question", requireAuth, revisionQuestionRateLimit, async (req, res) => {
     try {
       const { concept, materialId, history = [] } = req.body;
       const userId = (req as any).user.uid;
@@ -1759,7 +1812,7 @@ CONVERSATION STYLE:
   });
 
   // 6. Evaluate Smart Revision Answer
-  app.post("/api/revision/evaluate", requireAuth, async (req, res) => {
+  app.post("/api/revision/evaluate", requireAuth, revisionEvaluationRateLimit, async (req, res) => {
     try {
       const { question, answer, expectedPoints } = req.body;
       const prompt = `Evaluate the student answer for the revision question: "${question}".
@@ -1797,7 +1850,7 @@ CONVERSATION STYLE:
   });
 
   // 1. Generate Grounded & Adaptive Viva Question
-  app.post("/api/viva/generate", requireAuth, async (req, res) => {
+  app.post("/api/viva/generate", requireAuth, vivaGenerationRateLimit, async (req, res) => {
     try {
       const { 
         documentId, 
@@ -2055,7 +2108,7 @@ REQUIREMENTS:
   });
 
   // 2. Evaluate Student Viva Answer
-  app.post("/api/viva/evaluate", requireAuth, async (req, res) => {
+  app.post("/api/viva/evaluate", requireAuth, vivaEvaluationRateLimit, async (req, res) => {
     try {
       const { sessionId, question, studentAnswer, expectedConcepts = [], documentTitle } = req.body;
       const userId = (req as any).user.uid;

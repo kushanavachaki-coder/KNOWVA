@@ -103,7 +103,7 @@ export default function HomeSection({
           </div>
           <motion.div
             whileHover={{ rotate: [-4, 5, 0], scale: 1.05 }}
-            className="relative mt-1 flex shrink-0 flex-col items-center rounded-2xl border border-white/20 bg-white/15 px-3 py-2.5 backdrop-blur-sm"
+            className="home-streak-card relative mt-1 flex shrink-0 flex-col items-center rounded-2xl border border-white/20 bg-white/15 px-3 py-2.5 backdrop-blur-sm"
           >
             <Flame className="mb-1 h-5 w-5 fill-amber-300 text-amber-100" />
             <span className="text-lg leading-none font-extrabold tabular-nums">{studyStreak}</span>

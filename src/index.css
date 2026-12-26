@@ -396,6 +396,16 @@ body {
 
 
 /* Mobile performance pass: keep the same design with lighter paint and motion. */
+/* Keep the Home day-streak tile crisp on mobile GPUs; preserve its translucent look. */
+@media (max-width: 767px) {
+  .home-streak-card {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    background-color: rgba(255,255,255,.18) !important;
+    transform: translateZ(0);
+  }
+}
+
 @media (max-width: 767px) {
   .knowva-app {
     background: #f3f8ff;

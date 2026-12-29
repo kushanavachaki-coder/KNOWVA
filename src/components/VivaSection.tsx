@@ -512,8 +512,7 @@ export default function VivaSection({
 
         setStep('feedback');
 
-        // Display feedback immediately, then request its Gemini teacher narration.
-        // Keep spoken feedback concise so Gemini can synthesize it faster.
+        // Display feedback immediately, then narrate a concise version with Microsoft Emma.
         // Full assessment, ideal answer, and detailed points remain visible in the UI.
         const spokenAssessment = String(evalResult.assessment || "").slice(0, 220);
         const spokenCorrectPoint = evalResult.correctPoints?.[0]

@@ -132,6 +132,18 @@ class SupabaseQueryReference {
     return new SupabaseQueryReference(this.table, this.client, this.userId, this.filters, this.ordering, Math.max(1, Math.floor(count)));
   }
 
+  async delete() {
+    let query: any = this.client.from(this.table).delete();
+    for (const filter of this.filters) {
+      const column = resolveColumn(this.table, filter.field);
+      const operator = filter.op === "==" ? "eq" : filter.op;
+      query = query.filter(column, operator, filter.value);
+    }
+    query = query.eq("user_id", this.userId);
+    const { error } = await query;
+    if (error) throw new Error(`Supabase delete failed for ${this.table}: ${error.message}`);
+  }
+
   async get() {
     let query: any = this.client.from(this.table).select('*');
     for (const filter of this.filters) {

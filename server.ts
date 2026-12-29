@@ -130,41 +130,41 @@ app.use((err: any, req: express.Request, res: express.Response, next: express.Ne
   return next(err);
 });
 
-// Per-user, per-endpoint in-memory rate limits. Buckets are bounded with opportunistic expiry cleanup.
-const rateLimitBuckets = new Map<string, { windowStart: number; count: number }>();
-
+// Shared per-user, per-endpoint rate limits are enforced atomically in Supabase.
+// This works across independent Vercel serverless instances rather than relying on
+// process-local memory. The database function derives the user from auth.uid().
 function createUserRateLimiter(bucketName: string, maxRequests: number, windowMs: number) {
-  return (req: express.Request, res: express.Response, next: express.NextFunction) => {
+  return async (req: express.Request, res: express.Response, next: express.NextFunction) => {
     const userId = (req as any).user?.uid;
+    const supabaseClient = (req as any).supabaseClient;
     if (!userId) {
       return res.status(401).json({ error: "Authentication required." });
     }
-
-    const now = Date.now();
-    const key = bucketName + ":" + userId;
-    let bucket = rateLimitBuckets.get(key);
-
-    if (!bucket || now - bucket.windowStart >= windowMs) {
-      bucket = { windowStart: now, count: 0 };
-      rateLimitBuckets.set(key, bucket);
+    if (!supabaseClient) {
+      return res.status(503).json({ error: "Request protection is temporarily unavailable. Please try again." });
     }
 
-    if (bucket.count >= maxRequests) {
-      const retryAfter = Math.max(1, Math.ceil((bucket.windowStart + windowMs - now) / 1000));
-      res.setHeader("Retry-After", String(retryAfter));
-      return res.status(429).json({ error: "Too many requests. Please wait a moment and try again." });
-    }
+    try {
+      const { data, error } = await supabaseClient.rpc("knowva_consume_rate_limit", {
+        p_bucket: bucketName,
+        p_max_requests: maxRequests,
+        p_window_ms: windowMs,
+      });
+      if (error) throw error;
 
-    bucket.count += 1;
-
-    // Prevent abandoned user/endpoint buckets from accumulating indefinitely.
-    if (rateLimitBuckets.size > 5000) {
-      for (const [bucketKey, value] of rateLimitBuckets) {
-        if (now - value.windowStart >= windowMs) rateLimitBuckets.delete(bucketKey);
+      const retryAfter = Number(data);
+      if (!Number.isFinite(retryAfter) || retryAfter < 0) {
+        throw new Error("Invalid shared rate-limit response.");
       }
+      if (retryAfter > 0) {
+        res.setHeader("Retry-After", String(retryAfter));
+        return res.status(429).json({ error: "Too many requests. Please wait a moment and try again." });
+      }
+      return next();
+    } catch (error: any) {
+      console.error("[Knowva] Shared rate-limit check failed:", error?.message || error);
+      return res.status(503).json({ error: "Request protection is temporarily unavailable. Please try again." });
     }
-
-    return next();
   };
 }
 
@@ -190,6 +190,7 @@ const requireAuth = async (req: express.Request, res: express.Response, next: ex
       uid: context.user.id,
       email: context.user.email,
     };
+    (req as any).supabaseClient = context.client;
 
     generalApiRateLimit(req, res, () => {
       runWithSupabaseContext(context, () => next());

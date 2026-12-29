@@ -26,6 +26,7 @@ import {
 } from 'lucide-react';
 import { StudyMaterial } from '../types';
 import { supabase } from '../lib/supabase';
+import { rowExtras } from '../lib/supabaseData';
 
 interface VivaSectionProps {
   userId: string;
@@ -516,7 +517,7 @@ export default function VivaSection({
           score: evalResult.score,
           topic: evalResult.topic || currentQuestion.topic,
           created_at: responseData.createdAt,
-          data: responseData,
+          data: rowExtras('viva_responses', responseData),
         }).then(({ error }) => {
           if (error) console.warn('[VIVA SUPABASE WARNING] Non-blocking response write failed:', error);
         });
@@ -644,7 +645,7 @@ export default function VivaSection({
         completed_at: completedAt,
         session_status: 'completed',
         final_score: finalScore,
-        data: sessionData,
+        data: rowExtras('viva_sessions', sessionData),
       }, { onConflict: 'id' });
       if (sessionError) throw sessionError;
 
@@ -656,7 +657,7 @@ export default function VivaSection({
         activity_type: 'viva',
         description: activityDescription,
         activity_timestamp: completedAt,
-        data: { userId, type: 'viva', description: activityDescription, timestamp: completedAt },
+        data: {},
       });
       if (activityError) throw activityError;
     } catch (fsErr) {

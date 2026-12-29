@@ -76,7 +76,7 @@ export default function App() {
     chunkCount?: number;
     embeddingsGenerated?: boolean;
     embeddingCount?: number;
-    firestoreStorage?: boolean;
+    databaseStorage?: boolean;
     storageCount?: number;
     retrieval?: boolean;
     chunksRetrievedCount?: number;

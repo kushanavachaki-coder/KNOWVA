@@ -423,7 +423,7 @@ const requireAuth = async (req: express.Request, res: express.Response, next: ex
   });
 
   // Reusable, bounded retry mechanism for transient Gemini failures (429, 500, 502, 503, network timeouts). Max 3 retries, exponential backoff capped at 8s.
-  async function generateContentWithRetry(params: any, maxRetries = 3, initialDelayMs = 2000, retryQuotaErrors = true) {
+  async function generateContentWithRetry(params: any, maxRetries = 3, initialDelayMs = 2000, retryQuotaErrors = false) {
     let lastErr: any = null;
     for (let attempt = 0; attempt <= maxRetries; attempt++) {
       try {

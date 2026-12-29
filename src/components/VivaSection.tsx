@@ -218,30 +218,6 @@ export default function VivaSection({
     }
   };
 
-  // Last-resort voice fallback: use the browser's speech engine if Gemini audio
-  // is unavailable or cannot be played. This prevents a question/feedback turn
-  // from becoming completely silent when the TTS service has a transient failure.
-  const speakWithBrowserFallback = (text: string) => {
-    if (!text || typeof window === 'undefined' || !('speechSynthesis' in window)) return false;
-    try {
-      stopSpeaking();
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = 'en-US';
-      utterance.rate = 0.96;
-      utterance.pitch = 1.02;
-      const voices = window.speechSynthesis.getVoices();
-      const preferredVoice = voices.find((voice) => /^en(-|_)/i.test(voice.lang) && /natural|google|microsoft/i.test(voice.name))
-        || voices.find((voice) => /^en(-|_)/i.test(voice.lang));
-      if (preferredVoice) utterance.voice = preferredVoice;
-      window.speechSynthesis.cancel();
-      window.speechSynthesis.speak(utterance);
-      return true;
-    } catch (error) {
-      console.warn('[VIVA BROWSER VOICE ERROR]', error);
-      return false;
-    }
-  };
-
   useEffect(() => {
     if (step !== 'answering' || !currentQuestion) return;
 
@@ -258,7 +234,7 @@ export default function VivaSection({
           currentQuestion.question,
           'warm, patient school teacher asking a student a question; natural conversational delivery, curious and attentive, gentle pauses, clear and friendly, not announcer-like'
         );
-        if (!generated) speakWithBrowserFallback(currentQuestion.question);
+        // Keep the original Gemini teacher voice; do not switch to browser voices.
       }
     })();
   }, [step, currentQuestionNum, currentQuestion?.question, currentQuestion?.ttsAudioBase64]);
@@ -609,10 +585,6 @@ export default function VivaSection({
             'warm, patient teacher giving complete constructive feedback to a student; conversational, empathetic, encouraging, natural pauses and emphasis, clear explanations, never robotic or announcer-like'
           );
         }
-        if (!feedbackFinished) {
-          feedbackFinished = speakWithBrowserFallback(feedbackText);
-        }
-
         if (feedbackFinished) {
           handleNextQuestion(evalResult, updatedHistory, true);
         } else {

@@ -4,10 +4,7 @@ import { supabase } from './supabase';
 /**
  * Supabase Auth operations for Knowva.
  *
- * This module is deliberately kept separate from the current app entry point
- * until the server API and data layer have been migrated to Supabase as well.
- * Do not switch the UI to these methods while API routes still require
- * Firebase ID tokens.
+ * The app and its API use these methods for Supabase Auth sessions.
  */
 
 export type KnowvaAuthUser = {

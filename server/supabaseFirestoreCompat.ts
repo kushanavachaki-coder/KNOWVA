@@ -78,22 +78,23 @@ class SupabaseCollectionReference {
 
   async add(value: Record<string, any>) {
     const id = typeof value.id === 'string' && value.id ? value.id : randomUUID();
+    const extraData: Record<string, any> = { ...value };
+    delete extraData.id;
+    delete extraData.userId;
     const row: Record<string, any> = {
       id,
       user_id: this.userId,
-      data: value,
+      data: extraData,
     };
 
     for (const [field, column] of Object.entries(columnNames[this.table] || {})) {
       if (field === 'userId' || value[field] === undefined) continue;
       row[column] = value[field];
+      delete extraData[field];
     }
 
-    // Preserve fields that have dedicated columns but may use legacy aliases.
-    if (this.table === 'document_chunks' && value.text !== undefined) row.content = value.text;
-    if (this.table === 'documents' && value.type !== undefined) row.document_type = value.type;
-    if (this.table === 'messages' && value.text !== undefined) row.content = value.text;
-    if (this.table === 'activity' && value.type !== undefined) row.activity_type = value.type;
+    // Keep the JSONB payload limited to fields without dedicated SQL columns.
+    row.data = extraData;
 
     const { error } = await this.client.from(this.table).insert(row);
     if (error) throw new Error(`Supabase insert failed for ${this.table}: ${error.message}`);
@@ -148,10 +149,15 @@ class SupabaseQueryReference {
     const { data, error } = await query;
     if (error) throw new Error(`Supabase query failed for ${this.table}: ${error.message}`);
 
-    const docs = (data || []).map((row: any) => new SupabaseDocumentSnapshot(row.id, {
-      ...(row.data || {}),
-      userId: row.user_id || this.userId,
-    }));
+    const docs = (data || []).map((row: any) => {
+      const restored: Record<string, any> = { ...(row.data || {}) };
+      for (const [field, column] of Object.entries(columnNames[this.table] || {})) {
+        if (row[column] !== null && row[column] !== undefined) restored[field] = row[column];
+      }
+      restored.id = row.id;
+      restored.userId = row.user_id || this.userId;
+      return new SupabaseDocumentSnapshot(row.id, restored);
+    });
     return new SupabaseQuerySnapshot(docs);
   }
 }

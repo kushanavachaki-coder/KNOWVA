@@ -554,19 +554,25 @@ export default function VivaSection({
         setStep('feedback');
 
         // Display feedback immediately, then request its Gemini teacher narration.
+        // Keep spoken feedback concise so Gemini can synthesize it faster.
+        // Full assessment, ideal answer, and detailed points remain visible in the UI.
+        const spokenAssessment = String(evalResult.assessment || "").slice(0, 220);
+        const spokenCorrectPoint = evalResult.correctPoints?.[0]
+          ? String(evalResult.correctPoints[0]).slice(0, 120)
+          : "";
+        const spokenMissingPoint = evalResult.missingPoints?.[0]
+          ? String(evalResult.missingPoints[0]).slice(0, 140)
+          : "";
         const feedbackText = [
-          `Your score is ${evalResult.score} out of 100.`,
-          evalResult.assessment,
-          evalResult.correctPoints?.length ? `What you answered correctly: ${evalResult.correctPoints.join(". ")}.` : "",
-          evalResult.missingPoints?.length ? `Concepts missed or requiring precision: ${evalResult.missingPoints.join(". ")}.` : "",
-          evalResult.incorrectPoints?.length ? `Factual misconceptions identified: ${evalResult.incorrectPoints.join(". ")}.` : "",
-          evalResult.idealAnswer ? `The model ideal answer is: ${evalResult.idealAnswer}` : "",
-          evalResult.importantTerms?.length ? `Key terminology: ${evalResult.importantTerms.join(", ")}.` : "",
+          `You scored ${evalResult.score} out of 100.`,
+          spokenAssessment,
+          spokenCorrectPoint ? `One thing you explained well: ${spokenCorrectPoint}.` : "",
+          spokenMissingPoint ? `One thing to improve: ${spokenMissingPoint}.` : "",
           evalResult.performance === "strong"
-            ? "Good. Let’s take that one step further."
+            ? "Well done. Keep building on that."
             : evalResult.performance === "partial"
-              ? "Good start. Let’s explore that a little further."
-              : "That’s okay. Let’s approach it from another angle."
+              ? "Good start. Keep practising this concept."
+              : "That’s okay. Review this concept and try again."
         ].filter(Boolean).join(" ");
 
         let feedbackFinished = await speakText(

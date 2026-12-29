@@ -42,7 +42,7 @@ export default function App() {
   const [localAuthError, setLocalAuthError] = useState<string | null>(null);
   const [localAuthLoading, setLocalAuthLoading] = useState(false);
 
-  // Real user and settings templates for Firebase readiness
+  // Real user and settings templates for Supabase Auth
   const [user, setUser] = useState<User>({
     id: '',
     name: 'Student',

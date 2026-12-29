@@ -474,31 +474,27 @@ export default function VivaSection({
         // Save the response in the background. Do not delay the examiner's spoken feedback
         // while Firestore writes the history record.
         void addDoc(collection(db, 'vivaResponses'), {
-                  await addDoc(collection(db, 'vivaResponses'), {
-                    sessionId,
-                    userId,
-                    questionNumber: currentQuestionNum,
-                    question: currentQuestion.question,
-                    studentAnswer: studentAnswer.trim(),
-                    score: evalResult.score,
-                    performance: evalResult.performance || (evalResult.score >= 80 ? 'strong' : evalResult.score >= 60 ? 'partial' : 'weak'),
-                    difficulty: currentQuestion.difficulty || currentDifficulty,
-                    targetConcept: currentQuestion.targetConcept || currentQuestion.topic || '',
-                    questionType: currentQuestion.questionType || 'follow_up',
-                    assessment: evalResult.assessment,
-                    correctPoints: evalResult.correctPoints || [],
-                    missingPoints: evalResult.missingPoints || [],
-                    incorrectPoints: evalResult.incorrectPoints || [],
-                    conceptsDemonstrated: evalResult.conceptsDemonstrated || [],
-                    conceptsToReview: evalResult.conceptsToReview || [],
-                    topic: evalResult.topic || currentQuestion.topic,
-                    createdAt: new Date().toISOString(),
-                    documentTitle: selectedMaterial.name,
-                    documentId: selectedMaterial.id,
-                    inputMethod: inputMethodUsed
-                  });
-          
-                  setStep('feedback');
+          sessionId,
+          userId,
+          questionNumber: currentQuestionNum,
+          question: currentQuestion.question,
+          studentAnswer: studentAnswer.trim(),
+          score: evalResult.score,
+          performance: evalResult.performance || (evalResult.score >= 80 ? 'strong' : evalResult.score >= 60 ? 'partial' : 'weak'),
+          difficulty: currentQuestion.difficulty || currentDifficulty,
+          targetConcept: currentQuestion.targetConcept || currentQuestion.topic || '',
+          questionType: currentQuestion.questionType || 'follow_up',
+          assessment: evalResult.assessment,
+          correctPoints: evalResult.correctPoints || [],
+          missingPoints: evalResult.missingPoints || [],
+          incorrectPoints: evalResult.incorrectPoints || [],
+          conceptsDemonstrated: evalResult.conceptsDemonstrated || [],
+          conceptsToReview: evalResult.conceptsToReview || [],
+          topic: evalResult.topic || currentQuestion.topic,
+          createdAt: new Date().toISOString(),
+          documentTitle: selectedMaterial.name,
+          documentId: selectedMaterial.id,
+          inputMethod: inputMethodUsed
         }).catch((fsErr) => {
           console.warn('[VIVA FIRESTORE WARNING] Non-blocking response write failed:', fsErr);
         });

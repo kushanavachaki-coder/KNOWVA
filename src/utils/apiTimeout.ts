@@ -1,18 +1,16 @@
-import { auth } from '../lib/firebase';
+import { supabase } from '../lib/supabase';
 
 export async function fetchWithTimeout(url: string, options: RequestInit = {}, timeoutMs = 60000): Promise<Response> {
   const controller = new AbortController();
   const id = setTimeout(() => controller.abort(), timeoutMs);
 
   const headers = new Headers(options.headers || {});
-  const currentUser = auth.currentUser;
-  if (currentUser) {
-    try {
-      const token = await currentUser.getIdToken();
-      headers.set('Authorization', `Bearer ${token}`);
-    } catch (err) {
-      console.error("Failed to get Firebase ID token:", err);
-    }
+  const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+  if (sessionError) throw sessionError;
+  if (session?.access_token) {
+    headers.set('Authorization', `Bearer ${session.access_token}`);
+  } else {
+    throw new Error('Please sign in again to continue.');
   }
   options.headers = headers;
 

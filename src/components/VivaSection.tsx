@@ -25,8 +25,8 @@ import {
   Volume2
 } from 'lucide-react';
 import { StudyMaterial } from '../types';
-import { collection, addDoc, doc, setDoc } from 'firebase/firestore';
-import { db } from '../lib/firebase';
+import { supabase } from '../lib/supabase';
+import { rowExtras } from '../lib/supabaseData';
 
 interface VivaSectionProps {
   userId: string;
@@ -483,8 +483,8 @@ export default function VivaSection({
         setSessionHistory(updatedHistory);
 
         // Save the response in the background. Do not delay the examiner's spoken feedback
-        // while Firestore writes the history record.
-        void addDoc(collection(db, 'vivaResponses'), {
+        // while Supabase writes the history record.
+        const responseData = {
           sessionId,
           userId,
           questionNumber: currentQuestionNum,
@@ -505,9 +505,21 @@ export default function VivaSection({
           createdAt: new Date().toISOString(),
           documentTitle: selectedMaterial.name,
           documentId: selectedMaterial.id,
-          inputMethod: inputMethodUsed
-        }).catch((fsErr) => {
-          console.warn('[VIVA FIRESTORE WARNING] Non-blocking response write failed:', fsErr);
+          inputMethod: inputMethodUsed,
+        };
+        void supabase.from('viva_responses').insert({
+          id: crypto.randomUUID(),
+          user_id: userId,
+          session_id: sessionId,
+          question_number: currentQuestionNum,
+          question: currentQuestion.question,
+          student_answer: studentAnswer.trim(),
+          score: evalResult.score,
+          topic: evalResult.topic || currentQuestion.topic,
+          created_at: responseData.createdAt,
+          data: rowExtras('viva_responses', responseData),
+        }).then(({ error }) => {
+          if (error) console.warn('[VIVA SUPABASE WARNING] Non-blocking response write failed:', error);
         });
 
         setStep('feedback');
@@ -574,7 +586,7 @@ export default function VivaSection({
     }
   };
 
-  // Complete session and save summary to Firestore
+  // Complete session and save summary to Supabase
   const completeSession = async (historyOverride?: HistoryEntry[]) => {
     if (!selectedMaterial) return;
 
@@ -605,33 +617,51 @@ export default function VivaSection({
     
     setStep('completed');
 
-    // ... existing firestore save ...
+    // Save the completed session and its activity record to Supabase.
 
-    // Save session summary to Firestore
+    // Save session summary to Supabase
     try {
-      await setDoc(doc(db, 'vivaSessions', sessionId), {
+      const completedAt = new Date().toISOString();
+      const sessionData = {
         id: sessionId,
         userId,
         documentId: selectedMaterial.id,
         documentTitle: selectedMaterial.name,
         startedAt: new Date(Date.now() - 300000).toISOString(),
-        completedAt: new Date().toISOString(),
-        totalQuestions: sessionHistory.length,
+        completedAt,
+        totalQuestions: effectiveHistory.length,
         finalScore,
         topics: [selectedMaterial.name],
         strongAreas,
-        weakAreas
-      });
+        weakAreas,
+        status: 'completed',
+      };
+      const { error: sessionError } = await supabase.from('viva_sessions').upsert({
+        id: sessionId,
+        user_id: userId,
+        document_id: selectedMaterial.id,
+        document_title: selectedMaterial.name,
+        started_at: sessionData.startedAt,
+        completed_at: completedAt,
+        session_status: 'completed',
+        final_score: finalScore,
+        data: rowExtras('viva_sessions', sessionData),
+      }, { onConflict: 'id' });
+      if (sessionError) throw sessionError;
 
       // Log activity
-      await addDoc(collection(db, 'activity'), {
-        userId,
-        type: 'viva',
-        description: `Completed Viva drill on "${selectedMaterial.name}" (Score: ${finalScore}%)`,
-        timestamp: new Date().toISOString()
+      const activityDescription = `Completed Viva drill on "${selectedMaterial.name}" (Score: ${finalScore}%)`;
+      const { error: activityError } = await supabase.from('activity').insert({
+        id: crypto.randomUUID(),
+        user_id: userId,
+        activity_type: 'viva',
+        description: activityDescription,
+        activity_timestamp: completedAt,
+        data: {},
       });
+      if (activityError) throw activityError;
     } catch (fsErr) {
-      console.warn('[VIVA FIRESTORE WARNING] Non-blocking session completion write failed:', fsErr);
+      console.warn('[VIVA SUPABASE WARNING] Non-blocking session completion write failed:', fsErr);
     }
   };
 

@@ -17,22 +17,15 @@ import ProfileSection from './components/ProfileSection';
 import SmartRevisionSection from './components/SmartRevisionSection';
 import { TabType, StudyMaterial, Message, StudyNote, User, UserSettings } from './types';
 import { Sparkles, Activity, CheckCircle2, AlertTriangle, ChevronDown, ChevronUp, Database, Cpu, Brain, Check, Info, Trash2 } from 'lucide-react';
-import { onAuthStateChanged, signInWithPopup, GoogleAuthProvider, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut } from 'firebase/auth';
-import { db, auth, handleFirestoreError, OperationType } from './lib/firebase';
-import { 
-  collection, 
-  query, 
-  where, 
-  orderBy, 
-  onSnapshot, 
-  addDoc, 
-  deleteDoc, 
-  doc, 
-  getDocs, 
-  updateDoc,
-  getDoc,
-  setDoc
-} from 'firebase/firestore';
+import {
+  signInWithEmail,
+  signInWithGoogle,
+  signOutFromSupabase,
+  signUpWithEmail,
+  subscribeToSupabaseAuth,
+} from './lib/supabaseAuth';
+import { supabase } from './lib/supabase';
+import { rowExtras, subscribeToOwnedTable } from './lib/supabaseData';
 
 export default function App() {
   // Default active tab is HOME
@@ -49,7 +42,7 @@ export default function App() {
   const [localAuthError, setLocalAuthError] = useState<string | null>(null);
   const [localAuthLoading, setLocalAuthLoading] = useState(false);
 
-  // Real user and settings templates for Firebase readiness
+  // Real user and settings templates for Supabase Auth
   const [user, setUser] = useState<User>({
     id: '',
     name: 'Student',
@@ -83,7 +76,7 @@ export default function App() {
     chunkCount?: number;
     embeddingsGenerated?: boolean;
     embeddingCount?: number;
-    firestoreStorage?: boolean;
+    databaseStorage?: boolean;
     storageCount?: number;
     retrieval?: boolean;
     chunksRetrievedCount?: number;
@@ -100,9 +93,9 @@ export default function App() {
   const [showDiagPanel, setShowDiagPanel] = useState<boolean>(true);
   const [showChunkPreviews, setShowChunkPreviews] = useState<boolean>(false);
 
-  // Listen for real Firebase auth state changes
+  // Listen for Supabase Auth state changes.
   useEffect(() => {
-    const unsubscribeAuth = onAuthStateChanged(auth, async (currentUser) => {
+    const unsubscribeAuth = subscribeToSupabaseAuth((currentUser) => {
       try {
         if (currentUser) {
           let cachedUser: any = {};
@@ -112,28 +105,24 @@ export default function App() {
           } catch (e) {}
 
           setUser({
-            id: currentUser.uid,
-            name: currentUser.displayName || cachedUser.name || 'Student',
-            email: currentUser.email || cachedUser.email || 'kushanavachaki@gmail.com',
+            id: currentUser.id,
+            name: currentUser.name || cachedUser.name || 'Student',
+            email: currentUser.email || cachedUser.email || '',
             studyLevel: cachedUser.studyLevel || 'Student',
             subjects: cachedUser.subjects || [],
             bio: cachedUser.bio || '',
-            createdAt: cachedUser.createdAt ? new Date(cachedUser.createdAt) : new Date()
+            createdAt: cachedUser.createdAt ? new Date(cachedUser.createdAt) : new Date(),
           });
-          setSettings(prev => ({ ...prev, userId: currentUser.uid }));
-          setAuthError(null);
-          setAuthLoading(false);
+          setSettings(prev => ({ ...prev, userId: currentUser.id }));
         } else {
           setUser(prev => ({ ...prev, id: '' }));
           setSettings(prev => ({ ...prev, userId: '' }));
-          setAuthError(null);
-          setAuthLoading(false);
         }
+        setAuthError(null);
       } catch (err: any) {
-        if (import.meta.env.DEV) {
-          console.log("Firebase Auth state info:", err);
-        }
+        if (import.meta.env.DEV) console.log("Supabase Auth state info:", err);
         setAuthError("An unexpected authentication error occurred. Please check your connection and reload.");
+      } finally {
         setAuthLoading(false);
       }
     });
@@ -145,66 +134,38 @@ export default function App() {
     try {
       setLocalAuthError(null);
       setLocalAuthLoading(true);
-      const provider = new GoogleAuthProvider();
-      const cred = await signInWithPopup(auth, provider);
-      setUser(prev => ({
-        ...prev,
-        id: cred.user.uid,
-        email: cred.user.email || prev.email,
-        name: cred.user.displayName || prev.name
-      }));
-      setSettings(prev => ({ ...prev, userId: cred.user.uid }));
-      setAuthError(null);
+      await signInWithGoogle();
     } catch (err: any) {
       console.error("Google Sign-In failed:", err);
       setLocalAuthError(err.message || "Google Authentication failed. Please try again.");
-    } finally {
       setLocalAuthLoading(false);
     }
   };
 
-  // Live real-time Firestore synchronization listeners
+  // Live Supabase Realtime synchronization for the signed-in student's data.
   useEffect(() => {
     if (authLoading || !user.id) return;
 
-    // 1. Documents Sync
-    const qDocs = query(collection(db, "documents"), where("userId", "==", user.id));
-    const unsubscribeDocs = onSnapshot(qDocs, (snapshot) => {
-      const docs: StudyMaterial[] = [];
-      snapshot.forEach((docSnap) => {
-        const data = docSnap.data();
-        docs.push({
-          id: docSnap.id,
-          userId: data.userId,
-          type: data.type,
-          name: data.title,
-          content: data.content,
-          fileSize: data.fileSize || `${Math.round((data.content || '').length / 1024)} KB`,
-          pageCount: data.pageCount,
-          uploadedAt: new Date(data.createdAt || Date.now())
-        });
-      });
+    const unsubscribeDocs = subscribeToOwnedTable<any>('documents', user.id, (rows) => {
+      const docs: StudyMaterial[] = rows.map((data) => ({
+        id: data.id,
+        userId: data.userId,
+        type: data.type,
+        name: data.title,
+        content: data.content || '',
+        fileSize: data.fileSize || `${Math.round((data.content || '').length / 1024)} KB`,
+        pageCount: data.pageCount,
+        uploadedAt: new Date(data.createdAt || Date.now()),
+      }));
       docs.sort((a, b) => b.uploadedAt.getTime() - a.uploadedAt.getTime());
       setMaterials(docs);
-    }, (err) => {
-      handleFirestoreError(err, OperationType.LIST, "documents");
-    });
+    }, (err) => console.error('[SUPABASE] Documents subscription failed:', err));
 
-    // 2. Study Notes Sync
-    if (import.meta.env.DEV) {
-      console.log("[DIAGNOSTIC] Initiating notes collection subscription...");
-    }
-    const qNotes = query(collection(db, "notes"), where("userId", "==", user.id));
-    const unsubscribeNotes = onSnapshot(qNotes, (snapshot) => {
-      if (import.meta.env.DEV) {
-        console.log("[DIAGNOSTIC] Notes collection queried ✓ (Snapshot trigger received with " + snapshot.size + " docs)");
-      }
-      const notes: StudyNote[] = [];
-      snapshot.forEach((docSnap) => {
-        const data = docSnap.data();
-        const rawDate = data.createdAt?.toDate ? data.createdAt.toDate() : data.createdAt;
-        notes.push({
-          id: docSnap.id,
+    const unsubscribeNotes = subscribeToOwnedTable<any>('notes', user.id, (rows) => {
+      const notes: StudyNote[] = rows.map((data) => {
+        const rawDate = data.createdAt;
+        return {
+          id: data.id,
           userId: data.userId,
           title: String(data.title || 'Untitled study note'),
           summary: String(data.summary || ''),
@@ -218,102 +179,79 @@ export default function App() {
           memoryCues: Array.isArray(data.memoryCues) ? data.memoryCues : [],
           vivaQuestions: Array.isArray(data.vivaQuestions) ? data.vivaQuestions : [],
           sourceTitle: String(data.sourceTitle || 'General Knowledge'),
-          createdAt: rawDate ? new Date(rawDate) : new Date(Date.now()),
+          createdAt: rawDate ? new Date(rawDate) : new Date(),
           isFavorite: Boolean(data.isFavorite),
           noteFormat: ['flashcards', 'exam', 'diagram', 'quick'].includes(data.noteFormat) ? data.noteFormat : undefined,
           detailLevel: ['short', 'balanced', 'detailed'].includes(data.detailLevel) ? data.detailLevel : undefined,
           flashcards: Array.isArray(data.flashcards) ? data.flashcards : [],
-          sections: Array.isArray(data.sections) ? data.sections : []
-        });
+          sections: Array.isArray(data.sections) ? data.sections : [],
+        };
       });
       const uniqueNotes = Array.from(new Map(notes.map(note => [note.id, note])).values());
       uniqueNotes.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
-      
-      if (import.meta.env.DEV) {
-        if (uniqueNotes.length > 0) {
-          console.log("[DIAGNOSTIC] Saved Study Card found ✓ (Total loaded cards in app state: " + notes.length + ")");
-        } else {
-          console.log("[DIAGNOSTIC] Saved Study Card found ✗ (No cards currently match filters in Firestore collection 'notes')");
-        }
-      }
-
       setSavedStudyNotes(uniqueNotes);
-    }, (err) => {
-      if (import.meta.env.DEV) {
-        console.error("[DIAGNOSTIC] Notes collection queried ✗ (Snapshot subscription failed: " + err.message + ")");
-      }
-      handleFirestoreError(err, OperationType.LIST, "notes");
-    });
+    }, (err) => console.error('[SUPABASE] Notes subscription failed:', err));
 
-    // 3. Conversation Messages Sync
-    const qMessages = query(collection(db, "messages"), where("userId", "==", user.id));
-    const unsubscribeMessages = onSnapshot(qMessages, (snapshot) => {
-      const msgs: Message[] = [];
-      snapshot.forEach((docSnap) => {
-        const data = docSnap.data();
-        msgs.push({
-          id: docSnap.id,
-          sender: data.sender,
-          text: data.text,
-          timestamp: new Date(data.timestamp || Date.now()),
-          sources: data.sources,
-          isExtraInfo: data.isExtraInfo
-        });
-      });
+    const unsubscribeMessages = subscribeToOwnedTable<any>('messages', user.id, (rows) => {
+      const msgs: Message[] = rows.map((data) => ({
+        id: data.id,
+        sender: data.sender,
+        text: data.text || '',
+        timestamp: new Date(data.timestamp || Date.now()),
+        sources: data.sources,
+        isExtraInfo: data.isExtraInfo,
+      }));
       msgs.sort((a, b) => a.timestamp.getTime() - b.timestamp.getTime());
       setMessages(msgs);
-    }, (err) => {
-      handleFirestoreError(err, OperationType.LIST, "messages");
-    });
+    }, (err) => console.error('[SUPABASE] Messages subscription failed:', err));
 
-    // Load account profile and preferences from the signed-in user's Firestore document.
     const loadAccountData = async () => {
       try {
-        const accountRef = doc(db, "users", user.id);
-        const accountSnap = await getDoc(accountRef);
+        const { data: accountData, error } = await supabase
+          .from('profiles')
+          .select('profile, settings')
+          .eq('id', user.id)
+          .maybeSingle();
+        if (error) throw error;
 
-        if (accountSnap.exists()) {
-          const accountData = accountSnap.data();
-          if (accountData.profile) {
-            setUser(prev => ({
-              ...prev,
-              ...accountData.profile,
-              id: user.id,
-              email: auth.currentUser?.email || accountData.profile.email || prev.email,
-              createdAt: accountData.profile.createdAt?.toDate
-                ? accountData.profile.createdAt.toDate()
-                : new Date(accountData.profile.createdAt || prev.createdAt)
-            }));
-          }
-          if (accountData.settings) {
-            setSettings(prev => ({ ...prev, ...accountData.settings, userId: user.id }));
-          }
+        if (accountData) {
+          const profile = accountData.profile || {};
+          const preferences = accountData.settings || {};
+          setUser(prev => ({
+            ...prev,
+            ...profile,
+            id: user.id,
+            email: profile.email || prev.email,
+            createdAt: profile.createdAt ? new Date(profile.createdAt) : prev.createdAt,
+          }));
+          setSettings(prev => ({ ...prev, ...preferences, userId: user.id }));
         } else {
-          // One-time migration: move existing browser-saved values into the user's account.
           const cachedUser = localStorage.getItem('knowva_user_v3');
           const cachedSettings = localStorage.getItem('knowva_settings_v3');
           const profile = cachedUser ? JSON.parse(cachedUser) : user;
           const preferences = cachedSettings ? JSON.parse(cachedSettings) : settings;
           const migratedProfile = {
-            name: profile.name || auth.currentUser?.displayName || user.name,
-            email: auth.currentUser?.email || profile.email || user.email,
+            name: profile.name || user.name,
+            email: profile.email || user.email,
             studyLevel: profile.studyLevel || user.studyLevel,
             subjects: Array.isArray(profile.subjects) ? profile.subjects : user.subjects,
             bio: profile.bio || user.bio,
-            createdAt: profile.createdAt ? new Date(profile.createdAt) : user.createdAt
+            createdAt: profile.createdAt ? new Date(profile.createdAt).toISOString() : user.createdAt.toISOString(),
           };
           const migratedSettings = { ...preferences, userId: user.id };
-          await setDoc(accountRef, {
-            userId: user.id,
+          const { error: saveError } = await supabase.from('profiles').upsert({
+            id: user.id,
             profile: migratedProfile,
             settings: migratedSettings,
-            updatedAt: new Date()
-          });
-          setUser(prev => ({ ...prev, ...migratedProfile, id: user.id }));
+            updated_at: new Date().toISOString(),
+          }, { onConflict: 'id' });
+          if (saveError) throw saveError;
+          setUser(prev => ({ ...prev, ...migratedProfile, id: user.id, createdAt: new Date(migratedProfile.createdAt) }));
           setSettings(prev => ({ ...prev, ...migratedSettings, userId: user.id }));
         }
       } catch (error) {
-        handleFirestoreError(error, OperationType.GET, `users/${user.id}`);
+        console.error('[SUPABASE] Failed to load account profile:', error);
+        setAuthError('Could not load your account settings. Please refresh and try again.');
       }
     };
     void loadAccountData();
@@ -325,118 +263,92 @@ export default function App() {
     };
   }, [user.id, authLoading]);
 
-  // Firestore & API active mutators
+  // Supabase data operations. The existing UI callbacks and component contracts stay unchanged.
   const handleAddMaterial = (newMaterial: StudyMaterial) => {
-    // We already let StudyMaterialSection post the document directly, 
-    // but we can add this fallback updater for maximum consistency.
-    if (import.meta.env.DEV) {
-      console.log("Indexed document synchronized to UI");
-    }
+    if (import.meta.env.DEV) console.log("Indexed document synchronized to UI", newMaterial.id);
   };
 
   const handleRemoveMaterial = async (id: string) => {
-    if (!confirm("Are you sure you want to unindex this study material? This will remove all its semantic search structures.")) {
-      return;
-    }
+    if (!confirm("Are you sure you want to unindex this study material? This will remove all its semantic search structures.")) return;
     try {
-      // Delete document metadata
-      await deleteDoc(doc(db, "documents", id));
-
-      // Delete associated vector chunks
-      const qChunks = query(collection(db, "chunks"), where("documentId", "==", id), where("userId", "==", user.id));
-      const chunksSnap = await getDocs(qChunks);
-      const deletePromises: Promise<any>[] = [];
-      chunksSnap.forEach((cSnap) => {
-        deletePromises.push(deleteDoc(doc(db, "chunks", cSnap.id)));
-      });
-      await Promise.all(deletePromises);
-    } catch (e) {
-      handleFirestoreError(e, OperationType.DELETE, `documents/${id}`);
+      const { error: chunkError } = await supabase
+        .from('document_chunks')
+        .delete()
+        .eq('document_id', id)
+        .eq('user_id', user.id);
+      if (chunkError) throw chunkError;
+      const { error } = await supabase.from('documents').delete().eq('id', id).eq('user_id', user.id);
+      if (error) throw error;
+    } catch (error) {
+      console.error('[SUPABASE] Failed to remove study material:', error);
     }
   };
 
   const handleSaveStudyNote = async (newNote: StudyNote): Promise<void> => {
-    const path = "notes";
-    if (import.meta.env.DEV) {
-      console.log("[DIAGNOSTIC] Firestore save attempted ✓ (Path: 'notes')");
-    }
     try {
       const noteId = newNote.id || `note_${Date.now()}_${Math.random().toString(36).slice(2, 10)}`;
-      await setDoc(doc(db, path, noteId), {
+      const noteData = {
+        ...newNote,
+        id: noteId,
         userId: user.id,
-        title: newNote.title,
-        summary: newNote.summary,
-        keyConcepts: newNote.keyConcepts,
-        centralIdea: newNote.centralIdea || '',
-        learningFlow: newNote.learningFlow || [],
-        conceptMap: newNote.conceptMap || { nodes: [] },
-        definitions: newNote.definitions,
-        mechanisms: newNote.mechanisms,
-        examPoints: newNote.examPoints,
-        memoryCues: newNote.memoryCues,
-        vivaQuestions: newNote.vivaQuestions,
-        sourceTitle: newNote.sourceTitle,
         createdAt: newNote.createdAt instanceof Date ? newNote.createdAt.toISOString() : new Date().toISOString(),
         isFavorite: false,
-        noteFormat: newNote.noteFormat || 'quick',
-        detailLevel: newNote.detailLevel || 'balanced',
-        flashcards: newNote.flashcards || [],
-        sections: newNote.sections || []
-      });
-      if (import.meta.env.DEV) {
-        console.log("[DIAGNOSTIC] Firestore save succeeded ✓ (Document ID: " + noteId + ")");
-      }
+      };
+      const { error } = await supabase.from('notes').upsert({
+        id: noteId,
+        user_id: user.id,
+        title: newNote.title,
+        summary: newNote.summary,
+        key_concepts: newNote.keyConcepts || [],
+        created_at: noteData.createdAt,
+        is_favorite: false,
+        data: rowExtras('notes', noteData),
+      }, { onConflict: 'id' });
+      if (error) throw error;
 
-      // Log activity
-      void addDoc(collection(db, "activity"), {
-        userId: user.id,
-        type: "note_created",
+      void supabase.from('activity').insert({
+        id: crypto.randomUUID(),
+        user_id: user.id,
+        activity_type: 'note_created',
         description: `Created study note "${newNote.title}"`,
-        timestamp: new Date().toISOString()
-      }).catch(activityError => console.warn('Note saved; activity log failed:', activityError));
-    } catch (e: any) {
-      if (import.meta.env.DEV) {
-        console.error("[DIAGNOSTIC] Firestore save attempted ✗ (Failed to add doc to collection: " + e.message + ")");
-      }
-      handleFirestoreError(e, OperationType.CREATE, path);
-      throw e;
+        activity_timestamp: new Date().toISOString(),
+        data: {},
+      }).then(({ error: activityError }) => {
+        if (activityError) console.warn('Note saved; activity log failed:', activityError);
+      });
+    } catch (error) {
+      console.error('[SUPABASE] Failed to save study note:', error);
+      throw error;
     }
   };
 
   const handleRemoveStudyNote = async (id: string) => {
-    try {
-      await deleteDoc(doc(db, "notes", id));
-    } catch (e) {
-      handleFirestoreError(e, OperationType.DELETE, `notes/${id}`);
-    }
+    const { error } = await supabase.from('notes').delete().eq('id', id).eq('user_id', user.id);
+    if (error) console.error('[SUPABASE] Failed to remove study note:', error);
   };
 
   const handleToggleFavoriteNote = async (id: string) => {
-    try {
-      const noteSnap = savedStudyNotes.find(n => n.id === id);
-      if (noteSnap) {
-        await updateDoc(doc(db, "notes", id), {
-          isFavorite: !noteSnap.isFavorite
-        });
-      }
-    } catch (e) {
-      handleFirestoreError(e, OperationType.UPDATE, `notes/${id}`);
-    }
+    const note = savedStudyNotes.find(item => item.id === id);
+    if (!note) return;
+    const isFavorite = !note.isFavorite;
+    const { error } = await supabase.from('notes').update({
+      is_favorite: isFavorite,
+      data: rowExtras('notes', { ...note, isFavorite }),
+    }).eq('id', id).eq('user_id', user.id);
+    if (error) console.error('[SUPABASE] Failed to update study note:', error);
   };
 
-  // Profile and preferences are stored per authenticated account in Firestore.
   const handleUpdateUser = (updatedUserFields: Partial<User>) => {
     const updated = { ...user, ...updatedUserFields, id: user.id };
     setUser(updated);
     localStorage.setItem('knowva_user_v3', JSON.stringify(updated));
     if (!user.id) return;
     const { id: _id, ...profile } = updated;
-    void setDoc(doc(db, "users", user.id), {
-      userId: user.id,
+    void supabase.from('profiles').update({
       profile,
-      updatedAt: new Date()
-    }, { merge: true }).catch(error => {
-      handleFirestoreError(error, OperationType.UPDATE, `users/${user.id}`);
+      updated_at: new Date().toISOString(),
+    }).eq('id', user.id).then(({ error }) => {
+      if (error) console.error('[SUPABASE] Failed to update profile:', error);
     });
   };
 
@@ -445,22 +357,21 @@ export default function App() {
     setSettings(updated);
     localStorage.setItem('knowva_settings_v3', JSON.stringify(updated));
     if (!user.id) return;
-    void setDoc(doc(db, "users", user.id), {
-      userId: user.id,
+    void supabase.from('profiles').update({
       settings: updated,
-      updatedAt: new Date()
-    }, { merge: true }).catch(error => {
-      handleFirestoreError(error, OperationType.UPDATE, `users/${user.id}`);
+      updated_at: new Date().toISOString(),
+    }).eq('id', user.id).then(({ error }) => {
+      if (error) console.error('[SUPABASE] Failed to update settings:', error);
     });
   };
 
   const handleSignOut = async () => {
     if (confirm("Are you sure you want to sign out of your Knowva study session?")) {
       try {
-        await signOut(auth);
+        await signOutFromSupabase();
         setActiveTab('home');
-      } catch (e: any) {
-        console.error("Sign-out failed:", e);
+      } catch (error) {
+        console.error("Sign-out failed:", error);
       }
     }
   };
@@ -468,34 +379,39 @@ export default function App() {
   // Real-time Chat RAG Pipeline Action
   const handleSendMessage = async (text: string) => {
     if (!text.trim() || isAiAnswering) return;
-
     setIsAiAnswering(true);
 
     try {
-      // 1. Instantly post User question to Firestore
       const userMsgDoc = {
+        id: crypto.randomUUID(),
         userId: user.id,
         sender: 'user',
         text: text.trim(),
-        timestamp: new Date().toISOString()
+        timestamp: new Date().toISOString(),
       };
-      await addDoc(collection(db, "messages"), userMsgDoc);
+      const { error: userMessageError } = await supabase.from('messages').insert({
+        id: userMsgDoc.id,
+        user_id: user.id,
+        sender: userMsgDoc.sender,
+        content: userMsgDoc.text,
+        message_timestamp: userMsgDoc.timestamp,
+        data: rowExtras('messages', userMsgDoc),
+      });
+      if (userMessageError) throw userMessageError;
 
-      // 2. Fetch history of last 4 chat logs for conversation contextual flow
       const conversationHistory = messages.slice(-4).map((m) => ({
         sender: m.sender,
-        text: m.text
+        text: m.text,
       }));
 
-      // 3. Post to custom Express backend API with 60s timeout
       const res = await fetchWithTimeout("/api/chat/ask", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           question: text.trim(),
           history: conversationHistory,
-          userId: user.id
-        })
+          userId: user.id,
+        }),
       }, 60000);
 
       if (!res.ok) {
@@ -504,43 +420,54 @@ export default function App() {
           setRagDiagnostics(prev => ({
             ...prev,
             errorStage: errData.errorStage,
-            errorMessage: errData.error
+            errorMessage: errData.error,
           }));
         }
         throw new Error(errData.error || `RAG answering request failed at stage: ${errData.errorStage || "UNKNOWN"}`);
       }
 
       const data = await res.json();
-
       if (data.diagnostics) {
         setRagDiagnostics(prev => ({
           ...prev,
           ...data.diagnostics,
           errorStage: undefined,
-          errorMessage: undefined
+          errorMessage: undefined,
         }));
       }
 
-      // 4. Post Assistant response to Firestore
       const assistantMsgDoc = {
+        id: crypto.randomUUID(),
         userId: user.id,
         sender: 'assistant',
         text: data.answer,
         sources: data.sources || [],
         isExtraInfo: !!data.isExtraInfo,
-        timestamp: new Date().toISOString()
+        timestamp: new Date().toISOString(),
       };
-      await addDoc(collection(db, "messages"), assistantMsgDoc);
-
+      const { error: assistantMessageError } = await supabase.from('messages').insert({
+        id: assistantMsgDoc.id,
+        user_id: user.id,
+        sender: assistantMsgDoc.sender,
+        content: assistantMsgDoc.text,
+        sources: assistantMsgDoc.sources,
+        is_extra_info: assistantMsgDoc.isExtraInfo,
+        message_timestamp: assistantMsgDoc.timestamp,
+        data: rowExtras('messages', assistantMsgDoc),
+      });
+      if (assistantMessageError) throw assistantMessageError;
     } catch (err: any) {
       console.error("RAG pipeline chat error: ", err);
-      // Post error notification directly to stream
-      await addDoc(collection(db, "messages"), {
-        userId: user.id,
+      const message = `Pipeline Error: ${err.message || "Failed to query study content. Check system connection."}`;
+      const { error } = await supabase.from('messages').insert({
+        id: crypto.randomUUID(),
+        user_id: user.id,
         sender: 'system',
-        text: `Pipeline Error: ${err.message || "Failed to query study content. Check system connection."}`,
-        timestamp: new Date().toISOString()
+        content: message,
+        message_timestamp: new Date().toISOString(),
+        data: {},
       });
+      if (error) console.error('[SUPABASE] Failed to save chat error message:', error);
     } finally {
       setIsAiAnswering(false);
     }
@@ -553,15 +480,10 @@ export default function App() {
   const confirmClearChat = async () => {
     setShowClearModal(false);
     try {
-      const q = query(collection(db, "messages"), where("userId", "==", user.id));
-      const snap = await getDocs(q);
-      const deletePromises: Promise<any>[] = [];
-      snap.forEach((docSnap) => {
-        deletePromises.push(deleteDoc(doc(db, "messages", docSnap.id)));
-      });
-      await Promise.all(deletePromises);
-    } catch (e) {
-      console.error("Failed to clear chat stream:", e);
+      const { error } = await supabase.from('messages').delete().eq('user_id', user.id);
+      if (error) throw error;
+    } catch (error) {
+      console.error("Failed to clear chat stream:", error);
     }
   };
 
@@ -611,9 +533,12 @@ export default function App() {
               setLocalAuthLoading(true);
               try {
                 if (isRegisterMode) {
-                  await createUserWithEmailAndPassword(auth, authEmail, authPassword);
+                  const result = await signUpWithEmail(authEmail, authPassword);
+                  if (result.needsEmailConfirmation) {
+                    setLocalAuthError("Account created. Please check your inbox and confirm your email before signing in.");
+                  }
                 } else {
-                  await signInWithEmailAndPassword(auth, authEmail, authPassword);
+                  await signInWithEmail(authEmail, authPassword);
                 }
               } catch (err: any) {
                 console.error("Authentication failed:", err);

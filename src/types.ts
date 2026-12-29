@@ -7,10 +7,10 @@ export type TabType = 'home' | 'ask' | 'viva' | 'progress' | 'notes' | 'profile'
 
 /**
  * User Profile & Account Data
- * Associated with the authenticated Firebase user
+ * Associated with the authenticated Supabase user
  */
 export interface User {
-  id: string; // Firebase Auth UID
+  id: string; // Supabase Auth user ID
   name: string;
   email: string;
   studyLevel: string; // e.g., "Undergraduate", "High School", "Medical Student"

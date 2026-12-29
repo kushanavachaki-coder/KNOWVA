@@ -124,7 +124,7 @@ app.use((err: any, req: express.Request, res: express.Response, next: express.Ne
   if (err?.type === "entity.too.large") {
     return res.status(413).json({ error: "Request payload is too large." });
   }
-  if (err instanceof SyntaxError && err.status === 400 && "body" in err) {
+  if (err instanceof SyntaxError && (err as any).status === 400 && "body" in err) {
     return res.status(400).json({ error: "Malformed request body." });
   }
   return next(err);
@@ -1436,7 +1436,7 @@ CONVERSATION STYLE:
             text,
             speech_metadata: { style }
           }]
-        }],
+        } as any],
         config: {
           responseModalities: ["AUDIO"],
           speechConfig: {
@@ -1475,7 +1475,7 @@ CONVERSATION STYLE:
               style: style || "warm, calm, encouraging teacher speaking naturally to a student; conversational pacing, gentle pauses, clear pronunciation, expressive but not exaggerated"
             }
           }]
-        }],
+        } as any],
         config: {
           responseModalities: ["AUDIO"],
           speechConfig: {

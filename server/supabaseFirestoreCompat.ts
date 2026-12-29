@@ -168,3 +168,10 @@ export const db = {
     return new SupabaseCollectionReference(table, context.client, context.user.id);
   },
 };
+
+/** Compatibility helper for existing route code that records server timestamps. */
+export const FieldValue = {
+  serverTimestamp() {
+    return new Date().toISOString();
+  },
+};

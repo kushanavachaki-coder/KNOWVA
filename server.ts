@@ -147,8 +147,6 @@ function createUserRateLimiter(bucketName: string, maxRequests: number, windowMs
     try {
       const { data, error } = await supabaseClient.rpc("knowva_consume_rate_limit", {
         p_bucket: bucketName,
-        p_max_requests: maxRequests,
-        p_window_ms: windowMs,
       });
       if (error) throw error;
 

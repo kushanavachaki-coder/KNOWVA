@@ -54,6 +54,7 @@ function resolveTable(name: string) {
 }
 
 function resolveColumn(table: string, field: string) {
+  if (field === 'id') return 'id';
   return columnNames[table]?.[field] || `data->>${field}`;
 }
 

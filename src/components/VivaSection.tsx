@@ -123,9 +123,55 @@ export default function VivaSection({
   const playAudioData = async (audioBase64: string | null | undefined, mimeType = 'audio/wav') => {
     if (!audioBase64) return false;
     stopSpeaking();
+
+    // Gemini TTS commonly returns raw 16-bit PCM (audio/L16), not a
+    // browser-playable WAV file. Wrap that PCM in a WAV container before
+    // passing it to HTMLAudioElement; otherwise play() can fail silently.
+    const getPlayableAudioUrl = () => {
+      const normalizedMime = mimeType.toLowerCase();
+      if (!normalizedMime.includes('audio/l16') && !normalizedMime.includes('audio/pcm')) {
+        return `data:${mimeType};base64,${audioBase64}`;
+      }
+
+      const sampleRateMatch = normalizedMime.match(/rate=(\\d+)/);
+      const sampleRate = sampleRateMatch ? Number(sampleRateMatch[1]) : 24000;
+      const pcmBinary = atob(audioBase64);
+      const pcmBytes = new Uint8Array(pcmBinary.length);
+      for (let i = 0; i < pcmBinary.length; i++) pcmBytes[i] = pcmBinary.charCodeAt(i);
+
+      const wav = new ArrayBuffer(44 + pcmBytes.length);
+      const view = new DataView(wav);
+      const writeText = (offset: number, value: string) => {
+        for (let i = 0; i < value.length; i++) view.setUint8(offset + i, value.charCodeAt(i));
+      };
+      writeText(0, 'RIFF');
+      view.setUint32(4, 36 + pcmBytes.length, true);
+      writeText(8, 'WAVE');
+      writeText(12, 'fmt ');
+      view.setUint32(16, 16, true);
+      view.setUint16(20, 1, true); // PCM format
+      view.setUint16(22, 1, true); // mono
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, sampleRate * 2, true);
+      view.setUint16(32, 2, true);
+      view.setUint16(34, 16, true);
+      writeText(36, 'data');
+      view.setUint32(40, pcmBytes.length, true);
+      new Uint8Array(wav, 44).set(pcmBytes);
+
+      let binary = '';
+      const bytes = new Uint8Array(wav);
+      const chunkSize = 0x8000;
+      for (let offset = 0; offset < bytes.length; offset += chunkSize) {
+        binary += String.fromCharCode(...bytes.subarray(offset, Math.min(offset + chunkSize, bytes.length)));
+      }
+      return `data:audio/wav;base64,${btoa(binary)}`;
+    };
+
     return new Promise<boolean>((resolve) => {
       try {
-        const audio = new Audio(`data:${mimeType};base64,${audioBase64}`);
+        const audio = new Audio(getPlayableAudioUrl());
+        audio.preload = 'auto';
         audioRef.current = audio;
         let settled = false;
         const finish = (success: boolean) => {
@@ -140,8 +186,12 @@ export default function VivaSection({
         audio.onended = () => finish(true);
         audio.onerror = () => finish(false);
         setIsSpeaking(true);
-        void audio.play().catch(() => finish(false));
-      } catch {
+        void audio.play().catch((error) => {
+          console.warn('[VIVA AUDIO PLAYBACK ERROR]', error);
+          finish(false);
+        });
+      } catch (error) {
+        console.warn('[VIVA AUDIO PREPARATION ERROR]', error);
         setIsSpeaking(false);
         resolve(false);
       }

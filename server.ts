@@ -705,7 +705,7 @@ const requireAuth = async (req: express.Request, res: express.Response, next: ex
   });
 
   // Reusable, bounded retry mechanism for transient Gemini failures (429, 500, 502, 503, network timeouts). Max 3 retries, exponential backoff capped at 8s.
-  async function generateContentWithRetry(params: any, maxRetries = 3, initialDelayMs = 2000) {
+  async function generateContentWithRetry(params: any, maxRetries = 3, initialDelayMs = 2000, retryQuotaErrors = true) {
     let lastErr: any = null;
     for (let attempt = 0; attempt <= maxRetries; attempt++) {
       try {
@@ -757,7 +757,7 @@ const requireAuth = async (req: express.Request, res: express.Response, next: ex
           errMsg.includes("timeout") ||
           errMsg.includes("network");
 
-        if ((isQuotaExceeded || isTransient) && attempt < maxRetries) {
+        if (((isQuotaExceeded && retryQuotaErrors) || isTransient) && attempt < maxRetries) {
           // Exponential backoff: retry 1 (~2s), retry 2 (~4s), retry 3 (~8s), capped at 8s
           const calculatedDelay = initialDelayMs * Math.pow(2, attempt);
           const delay = Math.min(calculatedDelay, 8000);
@@ -2104,7 +2104,7 @@ REQUIREMENTS:
               responseSchema: vivaQuestionSchema,
               temperature: 0.3
             }
-          });
+          }, 3, 2000, false);
 
           if (response?.text) {
             questionResult = JSON.parse(response.text);
@@ -2131,12 +2131,8 @@ REQUIREMENTS:
       }
 
       const questionText = String(questionResult.question).trim();
-      // Prepare the teacher audio before returning the question so playback can
-      // begin as soon as the question appears, without a separate TTS network wait.
-      const questionVoice = await generateVivaTeacherAudio(
-        questionText,
-        "warm, patient school teacher asking a student a question; natural conversational delivery, curious and attentive, gentle pauses, clear and friendly, not announcer-like"
-      );
+      // Return the question immediately. The client requests Gemini teacher audio
+      // independently so TTS latency or quota cannot delay the question text.
 
       return res.json({
         success: true,
@@ -2148,9 +2144,7 @@ REQUIREMENTS:
           targetConcept: String(questionResult.targetConcept || questionResult.topic || "Core Concept").trim(),
           reason: String(questionResult.reason || "Adaptive examination follow-up").trim(),
           expectedConcepts: Array.isArray(questionResult.expectedConcepts) ? questionResult.expectedConcepts.map(String) : [],
-          sourceReferences: Array.isArray(questionResult.sourceReferences) ? questionResult.sourceReferences : [{ documentTitle: documentTitle || "Syllabus Source" }],
-          ttsAudioBase64: questionVoice?.audioBase64 || null,
-          ttsMimeType: questionVoice?.mimeType || "audio/wav"
+          sourceReferences: Array.isArray(questionResult.sourceReferences) ? questionResult.sourceReferences : [{ documentTitle: documentTitle || "Syllabus Source" }]
         }
       });
     } catch (err: any) {
@@ -2287,7 +2281,7 @@ GRADING CRITERIA:
               responseSchema: vivaEvalSchema,
               temperature: 0.2
             }
-          });
+          }, 3, 2000, false);
 
           if (response?.text) {
             evalResult = JSON.parse(response.text);
@@ -2324,26 +2318,8 @@ GRADING CRITERIA:
       const incorrectPoints = Array.isArray(evalResult.incorrectPoints) ? evalResult.incorrectPoints.map(String) : [];
       const idealAnswer = String(evalResult.idealAnswer || "").trim();
       const importantTerms = Array.isArray(evalResult.importantTerms) ? evalResult.importantTerms.map(String) : [];
-      // Prepare the complete examiner narration with the evaluation response.
-      // This avoids a second client-to-server TTS request after feedback is displayed.
-      const feedbackNarration = [
-        `Your score is ${score} out of 100.`,
-        assessment,
-        correctPoints.length ? `What you answered correctly: ${correctPoints.join(". ")}.` : "",
-        missingPoints.length ? `Concepts missed or requiring precision: ${missingPoints.join(". ")}.` : "",
-        incorrectPoints.length ? `Factual misconceptions identified: ${incorrectPoints.join(". ")}.` : "",
-        idealAnswer ? `The model ideal answer is: ${idealAnswer}` : "",
-        importantTerms.length ? `Key terminology: ${importantTerms.join(", ")}.` : "",
-        performance === "strong"
-          ? "Good. Let’s take that one step further."
-          : performance === "partial"
-            ? "Good start. Let’s explore that a little further."
-            : "That’s okay. Let’s approach it from another angle."
-      ].filter(Boolean).join(" ");
-      const feedbackVoice = await generateVivaTeacherAudio(
-        feedbackNarration,
-        "warm, patient teacher giving complete constructive feedback to a student; conversational, empathetic, encouraging, natural pauses and emphasis, clear explanations, never robotic or announcer-like"
-      );
+      // Return evaluation immediately. The client requests Gemini narration
+      // independently after displaying the feedback.
 
       return res.json({
         success: true,
@@ -2359,9 +2335,7 @@ GRADING CRITERIA:
           recommendedDifficulty,
           idealAnswer,
           importantTerms,
-          topic: String(evalResult.topic || "Syllabus Topic").trim(),
-          ttsAudioBase64: feedbackVoice?.audioBase64 || null,
-          ttsMimeType: feedbackVoice?.mimeType || "audio/wav"
+          topic: String(evalResult.topic || "Syllabus Topic").trim()
         }
       });
     } catch (err: any) {

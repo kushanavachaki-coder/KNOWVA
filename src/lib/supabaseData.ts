@@ -54,6 +54,14 @@ export function rowData<T extends Record<string, any>>(row: any, table: KnowvaTa
   data.userId = row?.user_id ?? data.userId;
   return data as T;
 }
+export function rowExtras(table: KnowvaTable, value: Record<string, any>) {
+  const extras = { ...value };
+  delete extras.id;
+  delete extras.userId;
+  for (const field of Object.keys(rowColumns[table] || {})) delete extras[field];
+  return extras;
+}
+
 
 /**
  * Fetches a user's rows and refreshes the list when Supabase Realtime reports

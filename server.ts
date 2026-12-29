@@ -289,7 +289,7 @@ const requireAuth = async (req: express.Request, res: express.Response, next: ex
         return res.status(400).json({ error: "No readable content extracted from study material" });
       }
 
-      // 1. Save Document record to Firestore
+      // 1. Save Document record to Supabase
       if (process.env.NODE_ENV !== "production") {
         console.log(`[RAG INGEST DIAGNOSTIC 1/5] PDF / Document Received`);
         console.log(`[RAG INGEST DIAGNOSTIC 2/5] PDF Text Extracted successfully. Character count: ${docFullText.length}`);
@@ -307,10 +307,10 @@ const requireAuth = async (req: express.Request, res: express.Response, next: ex
       });
 
       if (process.env.NODE_ENV !== "production") {
-        console.log(`[RAG INGEST DIAGNOSTIC 5/5] Document master metadata written to Firestore collection "documents". ID: ${docRef.id}`);
+        console.log(`[RAG INGEST DIAGNOSTIC 5/5] Document master metadata written to Supabase table "documents". ID: ${docRef.id}`);
       }
 
-      // 2. Generate embeddings for each chunk and save to Firestore
+      // 2. Generate embeddings for each chunk and save to Supabase
       if (process.env.NODE_ENV !== "production") {
         console.log(`[RAG INGEST DIAGNOSTIC 4/5] Initiating Gemini Embeddings. Model: "gemini-embedding-2"`);
       }
@@ -374,7 +374,7 @@ const requireAuth = async (req: express.Request, res: express.Response, next: ex
 
       await Promise.all(chunkPromises);
       if (process.env.NODE_ENV !== "production") {
-        console.log(`[RAG INGEST DIAGNOSTIC] Successfully stored ${chunkPromises.length} chunk documents in Firestore collection "chunks".`);
+        console.log(`[RAG INGEST DIAGNOSTIC] Successfully stored ${chunkPromises.length} chunk documents in Supabase table "chunks".`);
       }
 
       // Log study activity
@@ -395,7 +395,7 @@ const requireAuth = async (req: express.Request, res: express.Response, next: ex
           chunkCount: rawChunks.length,
           embeddingsGenerated: true,
           embeddingCount: processedChunks.length,
-          firestoreStorage: true,
+          databaseStorage: true,
           storageCount: processedChunks.length
         },
         document: {
@@ -541,9 +541,9 @@ const requireAuth = async (req: express.Request, res: express.Response, next: ex
         });
       }
 
-      // B. Retrieve ALL chunks for this user's documents from Firestore
+      // B. Retrieve ALL chunks for this user's documents from Supabase
       if (process.env.NODE_ENV !== "production") {
-        console.log(`[RAG SEARCH STEP 5] Fetching chunks from Firestore...`);
+        console.log(`[RAG SEARCH STEP 5] Fetching chunks from Supabase...`);
       }
       let chunksSnap;
       try {
@@ -551,7 +551,7 @@ const requireAuth = async (req: express.Request, res: express.Response, next: ex
       } catch (err: any) {
         console.error("[RAG SEARCH ERROR Stage: CHUNKS_DB_QUERY_FAILED] ", err);
         return res.status(500).json({ 
-          error: "Failed to fetch study chunks from Firestore. Please check database permissions or connection.",
+          error: "Failed to fetch study chunks from Supabase. Please check database permissions or connection.",
           errorStage: "CHUNKS_DB_QUERY_FAILED"
         });
       }
@@ -722,7 +722,7 @@ CONVERSATION STYLE:
           timestamp: new Date().toISOString()
         });
       } catch (actErr: any) {
-        console.warn("[RAG SEARCH WARNING] Optional activity log write to Firestore failed (non-blocking):", actErr?.message || actErr);
+        console.warn("[RAG SEARCH WARNING] Optional activity log write to Supabase failed (non-blocking):", actErr?.message || actErr);
       }
 
       // Source status is based on retrieval quality, never on phrases emitted by the model.
@@ -843,8 +843,8 @@ CONVERSATION STYLE:
       if (documentIds.length > 0) {
         const seenChunkIds = new Set<string>();
         // Query each referenced document separately because the REST query wrapper
-        // intentionally supports equality filters, not Firestore's "in" operator.
-        // Keep requests sequential to avoid creating a burst of Firestore queries.
+        // intentionally supports equality filters, not Supabase "in" filter.
+        // Keep requests sequential to avoid creating a burst of Supabase queries.
         for (const documentId of documentIds) {
           const matchingChunks = await db.collection("chunks")
             .where("userId", "==", userId)
@@ -1661,7 +1661,7 @@ CONVERSATION STYLE:
         console.log(`[VIVA V2 GENERATE] Question Q#${questionNumber} | Difficulty: ${currentDifficulty}`);
       }
 
-      // Retrieve relevant material content or chunks from Firestore
+      // Retrieve relevant material content or chunks from Supabase
       let materialContext = "";
       let chunksQuery = db.collection("chunks").where("userId", "==", userId);
       if (documentId) {

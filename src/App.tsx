@@ -25,7 +25,7 @@ import {
   subscribeToSupabaseAuth,
 } from './lib/supabaseAuth';
 import { supabase } from './lib/supabase';
-import { subscribeToOwnedTable } from './lib/supabaseData';
+import { rowExtras, subscribeToOwnedTable } from './lib/supabaseData';
 
 export default function App() {
   // Default active tab is HOME
@@ -302,7 +302,7 @@ export default function App() {
         key_concepts: newNote.keyConcepts || [],
         created_at: noteData.createdAt,
         is_favorite: false,
-        data: noteData,
+        data: rowExtras('notes', noteData),
       }, { onConflict: 'id' });
       if (error) throw error;
 
@@ -312,7 +312,7 @@ export default function App() {
         activity_type: 'note_created',
         description: `Created study note "${newNote.title}"`,
         activity_timestamp: new Date().toISOString(),
-        data: { userId: user.id, type: 'note_created', description: `Created study note "${newNote.title}"` },
+        data: {},
       }).then(({ error: activityError }) => {
         if (activityError) console.warn('Note saved; activity log failed:', activityError);
       });
@@ -333,7 +333,7 @@ export default function App() {
     const isFavorite = !note.isFavorite;
     const { error } = await supabase.from('notes').update({
       is_favorite: isFavorite,
-      data: { ...note, isFavorite },
+      data: rowExtras('notes', { ...note, isFavorite }),
     }).eq('id', id).eq('user_id', user.id);
     if (error) console.error('[SUPABASE] Failed to update study note:', error);
   };
@@ -395,7 +395,7 @@ export default function App() {
         sender: userMsgDoc.sender,
         content: userMsgDoc.text,
         message_timestamp: userMsgDoc.timestamp,
-        data: userMsgDoc,
+        data: rowExtras('messages', userMsgDoc),
       });
       if (userMessageError) throw userMessageError;
 
@@ -453,7 +453,7 @@ export default function App() {
         sources: assistantMsgDoc.sources,
         is_extra_info: assistantMsgDoc.isExtraInfo,
         message_timestamp: assistantMsgDoc.timestamp,
-        data: assistantMsgDoc,
+        data: rowExtras('messages', assistantMsgDoc),
       });
       if (assistantMessageError) throw assistantMessageError;
     } catch (err: any) {
@@ -465,7 +465,7 @@ export default function App() {
         sender: 'system',
         content: message,
         message_timestamp: new Date().toISOString(),
-        data: { userId: user.id, sender: 'system', text: message, timestamp: new Date().toISOString() },
+        data: {},
       });
       if (error) console.error('[SUPABASE] Failed to save chat error message:', error);
     } finally {

@@ -4,6 +4,7 @@ import { SmartRevisionSession, StudyMaterial } from '../types';
 import SmartRevisionSetup from './SmartRevisionSetup';
 import { BookOpen, Sparkles, AlertCircle, Loader2, ArrowLeft, Bookmark, CheckCircle2, HelpCircle, XCircle, Mic, MicOff, Volume2, FileText, Save } from 'lucide-react';
 import { supabase } from '../lib/supabase';
+import { rowExtras } from '../lib/supabaseData';
 
 export default function SmartRevisionSection({ userId, materials, onBack }: { userId: string, materials: StudyMaterial[], onBack: () => void }) {
   const [step, setStep] = useState<'setup' | 'loading' | 'focus' | 'session' | 'evaluating' | 'completed' | 'error'>('setup');
@@ -380,7 +381,7 @@ export default function SmartRevisionSection({ userId, materials, onBack }: { us
         key_concepts: noteData.keyConcepts,
         created_at: createdAt,
         is_favorite: true,
-        data: noteData,
+        data: rowExtras('notes', noteData),
       });
       if (error) throw error;
       setNoteSaved(true);

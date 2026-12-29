@@ -2,313 +2,17 @@ import express from "express";
 import path from "path";
 import fs from "fs";
 import { GoogleGenAI, Type } from "@google/genai";
-import * as admin from "firebase-admin";
-import { initializeApp, cert, getApps } from "firebase-admin/app";
-import { getAuth } from "firebase-admin/auth";
-import { AsyncLocalStorage } from "async_hooks";
+import { createAuthenticatedSupabaseContext } from "./server/supabaseRequest";
+import { db, runWithSupabaseContext } from "./server/supabaseFirestoreCompat";
+import { AsyncLocalStorage } from "node:async_hooks";
 
-// Global error handlers to prevent silent Cloud Run crashes
+// Global error handlers to prevent silent server crashes
 process.on('unhandledRejection', (reason, promise) => {
   console.error('Unhandled Rejection at:', promise, 'reason:', reason);
 });
 process.on('uncaughtException', (error) => {
   console.error('Uncaught Exception thrown:', error);
 });
-
-// AsyncLocalStorage to maintain user identity token per request context safely
-const authContextStore = new AsyncLocalStorage<{ token: string; userId: string }>();
-
-// Read Firebase config
-let firebaseConfig: any = {};
-try {
-  let configPath = path.join(process.cwd(), "firebase-applet-config.json");
-  if (!fs.existsSync(configPath)) {
-    configPath = path.join(__dirname, "firebase-applet-config.json");
-  }
-  if (fs.existsSync(configPath)) {
-    try {
-      firebaseConfig = JSON.parse(fs.readFileSync(configPath, "utf-8"));
-    } catch (e) {
-      console.error("Failed to parse firebase-applet-config.json:", e);
-    }
-  }
-} catch (configErr) {
-  console.error("Failed to read firebase config:", configErr);
-}
-
-if (!firebaseConfig.projectId) {
-  firebaseConfig = {
-    projectId: process.env.VITE_FIREBASE_PROJECT_ID || "ai-studio-knowva-fallback",
-    firestoreDatabaseId: "ai-studio-knowva-da295151-ab5e-46d4-908c-7aea652a9874"
-  };
-}
-
-// Custom REST API Firestore engine to communicate securely on behalf of each user
-function toFirestoreValue(val: any): any {
-  if (typeof val === "string") return { stringValue: val };
-  if (typeof val === "boolean") return { booleanValue: val };
-  if (typeof val === "number") {
-    if (Number.isInteger(val)) return { integerValue: String(val) };
-    return { doubleValue: val };
-  }
-  if (Array.isArray(val)) {
-    return { arrayValue: { values: val.map(toFirestoreValue) } };
-  }
-  if (val === null) return { nullValue: null };
-  if (typeof val === "object") {
-    const fields: any = {};
-    for (const [k, v] of Object.entries(val)) {
-      fields[k] = toFirestoreValue(v);
-    }
-    return { mapValue: { fields } };
-  }
-  return { stringValue: String(val) };
-}
-
-function fromFirestoreValue(fVal: any): any {
-  if (!fVal) return null;
-  if ("stringValue" in fVal) return fVal.stringValue;
-  if ("booleanValue" in fVal) return fVal.booleanValue;
-  if ("integerValue" in fVal) return parseInt(fVal.integerValue, 10);
-  if ("doubleValue" in fVal) return fVal.doubleValue;
-  if ("arrayValue" in fVal) {
-    return (fVal.arrayValue.values || []).map(fromFirestoreValue);
-  }
-  if ("mapValue" in fVal) {
-    const obj: any = {};
-    const fields = fVal.mapValue.fields || {};
-    for (const [k, v] of Object.entries(fields)) {
-      obj[k] = fromFirestoreValue(v);
-    }
-    return obj;
-  }
-  if ("nullValue" in fVal) return null;
-  return null;
-}
-
-function buildWhereClause(filters: Array<{ field: string; op: string; value: any }>) {
-  if (filters.length === 0) return undefined;
-  
-  const mapOp = (op: string) => {
-    if (op === "==" || op === "EQUAL") return "EQUAL";
-    if (op === ">") return "GREATER_THAN";
-    if (op === ">=") return "GREATER_THAN_OR_EQUAL";
-    if (op === "<") return "LESS_THAN";
-    if (op === "<=") return "LESS_THAN_OR_EQUAL";
-    return op;
-  };
-
-  const buildFilter = (f: { field: string; op: string; value: any }) => {
-    return {
-      fieldFilter: {
-        field: { fieldPath: f.field },
-        op: mapOp(f.op),
-        value: toFirestoreValue(f.value)
-      }
-    };
-  };
-
-  if (filters.length === 1) {
-    return buildFilter(filters[0]);
-  }
-
-  return {
-    compositeFilter: {
-      op: "AND",
-      filters: filters.map(buildFilter)
-    }
-  };
-}
-
-class RestDocumentSnapshot {
-  constructor(public id: string, private _data: any) {}
-  data() {
-    return this._data;
-  }
-}
-
-class RestQuerySnapshot {
-  constructor(public docs: RestDocumentSnapshot[]) {}
-  get size() {
-    return this.docs.length;
-  }
-  get empty() {
-    return this.docs.length === 0;
-  }
-  forEach(callback: (doc: RestDocumentSnapshot) => void) {
-    this.docs.forEach(callback);
-  }
-}
-
-const FieldValue = {
-  serverTimestamp() {
-    return new Date().toISOString();
-  }
-};
-
-class RestCollectionReference {
-  constructor(private collectionName: string, private token: string) {}
-
-  where(field: string, op: string, value: any) {
-    return new RestQueryReference(this.collectionName, this.token, [{ field, op, value }]);
-  }
-
-  async add(data: any) {
-    const projectId = firebaseConfig.projectId;
-    const databaseId = firebaseConfig.firestoreDatabaseId;
-    const url = `https://firestore.googleapis.com/v1/projects/${projectId}/databases/${databaseId}/documents/${this.collectionName}`;
-    
-    const fields: any = {};
-    for (const [k, v] of Object.entries(data)) {
-      fields[k] = toFirestoreValue(v);
-    }
-
-    const res = await fetch(url, {
-      method: "POST",
-      headers: {
-        "Authorization": `Bearer ${this.token}`,
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({ fields })
-    });
-
-    if (!res.ok) {
-      const errText = await res.text();
-      console.error(`RestCollectionReference.add failed: ${res.status} ${errText}`);
-      throw new Error(`Firestore REST Write failed: ${res.status} ${errText}`);
-    }
-
-    const responseData = await res.json();
-    const id = responseData.name.split("/").pop();
-    return { id };
-  }
-}
-
-class RestQueryReference {
-  constructor(
-    private collectionName: string,
-    private token: string,
-    private filters: Array<{ field: string; op: string; value: any }>,
-    private ordering: { field: string; direction: "ASCENDING" | "DESCENDING" } | null = null,
-    private maxResults: number | null = null
-  ) {}
-
-  where(field: string, op: string, value: any) {
-    return new RestQueryReference(this.collectionName, this.token, [...this.filters, { field, op, value }], this.ordering, this.maxResults);
-  }
-
-  orderBy(field: string, direction: "ASCENDING" | "DESCENDING" = "ASCENDING") {
-    return new RestQueryReference(this.collectionName, this.token, this.filters, { field, direction }, this.maxResults);
-  }
-
-  limit(count: number) {
-    return new RestQueryReference(this.collectionName, this.token, this.filters, this.ordering, Math.max(1, Math.floor(count)));
-  }
-
-  async get() {
-    const projectId = firebaseConfig.projectId;
-    const databaseId = firebaseConfig.firestoreDatabaseId;
-    const url = `https://firestore.googleapis.com/v1/projects/${projectId}/databases/${databaseId}/documents:runQuery`;
-
-    const structuredQuery: any = {
-      from: [{ collectionId: this.collectionName }],
-      where: buildWhereClause(this.filters)
-    };
-    if (this.ordering) {
-      structuredQuery.orderBy = [{ field: { fieldPath: this.ordering.field }, direction: this.ordering.direction }];
-    }
-    if (this.maxResults !== null) {
-      structuredQuery.limit = this.maxResults;
-    }
-    const queryBody = { structuredQuery };
-
-    const res = await fetch(url, {
-      method: "POST",
-      headers: {
-        "Authorization": `Bearer ${this.token}`,
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify(queryBody)
-    });
-
-    if (!res.ok) {
-      const errText = await res.text();
-      console.error(`RestQueryReference.get failed: ${res.status} ${errText}`);
-      throw new Error(`Firestore REST Query failed: ${res.status} ${errText}`);
-    }
-
-    const results = await res.json();
-    if (!Array.isArray(results)) {
-      return new RestQuerySnapshot([]);
-    }
-
-    const docs = results
-      .filter(r => r.document)
-      .map(r => {
-        const id = r.document.name.split("/").pop();
-        const data: any = {};
-        const fields = r.document.fields || {};
-        for (const [k, v] of Object.entries(fields)) {
-          data[k] = fromFirestoreValue(v);
-        }
-        return new RestDocumentSnapshot(id, data);
-      });
-
-    return new RestQuerySnapshot(docs);
-  }
-}
-
-// Global db definition replacing the firebase-admin db instance
-const db = {
-  collection(collectionName: string) {
-    const store = authContextStore.getStore();
-    if (!store?.token) {
-      throw new Error("No active authenticated context found for Firestore access.");
-    }
-    return new RestCollectionReference(collectionName, store.token);
-  }
-};
-
-let authAdmin: any = null;
-try {
-  let app: any;
-  const existingApps = getApps();
-  if (existingApps.length > 0) {
-    app = existingApps[0];
-    if (process.env.NODE_ENV !== "production") {
-      console.log("[Knowva] Reusing existing Firebase Admin App.");
-    }
-  } else {
-    const serviceAccountJson = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
-    if (serviceAccountJson) {
-      const serviceAccount = JSON.parse(serviceAccountJson);
-      
-      // Update firebaseConfig.projectId to match service account project id
-      if (serviceAccount.project_id) {
-        firebaseConfig.projectId = serviceAccount.project_id;
-      }
-      
-      app = initializeApp({
-        credential: cert(serviceAccount),
-        projectId: firebaseConfig.projectId
-      });
-      if (process.env.NODE_ENV !== "production") {
-        console.log("[Knowva] Firebase Admin App initialized with service account from env.");
-      }
-    } else {
-      app = initializeApp({
-        projectId: firebaseConfig.projectId
-      });
-      if (process.env.NODE_ENV !== "production") {
-        console.log("[Knowva] Firebase Admin App initialized for Auth verification.");
-      }
-    }
-  }
-  authAdmin = getAuth(app);
-} catch (fbErr: any) {
-  // Prevent printing credentials or private keys, keep errors clean and safe
-  console.error("[Knowva] Warning: Firebase Admin Auth initialization encountered an issue:", fbErr?.message || fbErr);
-}
 
 // Initialize Gemini SDK (lazily initialized inside handlers or at start)
 const apiKey = process.env.GEMINI_API_KEY;
@@ -479,35 +183,28 @@ const revisionEvaluationRateLimit = createUserRateLimiter("revision-evaluation",
 const vivaGenerationRateLimit = createUserRateLimiter("viva-generation", 20, 60_000);
 const vivaEvaluationRateLimit = createUserRateLimiter("viva-evaluation", 30, 60_000);
 
-// Authentication middleware to verify Firebase ID tokens securely.
+// Authentication middleware verifies Supabase sessions and scopes all data queries
+// to the authenticated user's RLS context.
 const requireAuth = async (req: express.Request, res: express.Response, next: express.NextFunction) => {
-    const authHeader = req.headers.authorization;
-    if (!authHeader || !authHeader.startsWith("Bearer ") || !authHeader.substring(7).trim()) {
-      return res.status(401).json({ error: "Authentication required." });
-    }
+  try {
+    const context = await createAuthenticatedSupabaseContext(req);
+    (req as any).user = {
+      uid: context.user.id,
+      email: context.user.email,
+    };
 
-    const token = authHeader.substring(7).trim();
-    try {
-      const decodedToken = await authAdmin.verifyIdToken(token);
-      const userId = decodedToken.uid;
-      (req as any).user = {
-        uid: userId,
-        email: decodedToken.email
-      };
-      // Apply the shared authenticated API budget before any route performs work.
-      generalApiRateLimit(req, res, () => {
-        authContextStore.run({ token, userId }, () => {
-          next();
-        });
-      });
-    } catch (err: any) {
-      // Keep detailed diagnostics on the server; never return token-verification internals to clients.
-      console.error("Firebase ID token verification failed:", err?.code || "unknown_error");
-      return res.status(401).json({ error: "Authentication required. Please sign in again." });
+    generalApiRateLimit(req, res, () => {
+      runWithSupabaseContext(context, () => next());
+    });
+  } catch (err: any) {
+    if (process.env.NODE_ENV !== "production") {
+      console.warn("[Knowva] Supabase authentication rejected:", err?.message || "unknown_error");
     }
-  };
+    return res.status(401).json({ error: "Authentication required. Please sign in again." });
+  }
+};
 
-  // --- API ENDPOINTS ---
+// --- API ENDPOINTS ---
 
   // 1. Process Uploaded/Pasted Document
   app.post("/api/documents/process", requireAuth, documentProcessRateLimit, async (req, res) => {

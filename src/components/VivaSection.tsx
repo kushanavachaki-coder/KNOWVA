@@ -482,7 +482,7 @@ export default function VivaSection({
         setSessionHistory(updatedHistory);
 
         // Save the response in the background. Do not delay the examiner's spoken feedback
-        // while Firestore writes the history record.
+        // while Supabase writes the history record.
         const responseData = {
           sessionId,
           userId,
@@ -585,7 +585,7 @@ export default function VivaSection({
     }
   };
 
-  // Complete session and save summary to Firestore
+  // Complete session and save summary to Supabase
   const completeSession = async (historyOverride?: HistoryEntry[]) => {
     if (!selectedMaterial) return;
 
@@ -616,9 +616,9 @@ export default function VivaSection({
     
     setStep('completed');
 
-    // ... existing firestore save ...
+    // Save the completed session and its activity record to Supabase.
 
-    // Save session summary to Firestore
+    // Save session summary to Supabase
     try {
       const completedAt = new Date().toISOString();
       const sessionData = {
@@ -660,7 +660,7 @@ export default function VivaSection({
       });
       if (activityError) throw activityError;
     } catch (fsErr) {
-      console.warn('[VIVA FIRESTORE WARNING] Non-blocking session completion write failed:', fsErr);
+      console.warn('[VIVA SUPABASE WARNING] Non-blocking session completion write failed:', fsErr);
     }
   };
 

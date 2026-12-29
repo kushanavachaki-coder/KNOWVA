@@ -1571,8 +1571,8 @@ CONVERSATION STYLE:
       const userId = (req as any).user.uid;
       if (!materialId) return res.status(400).json({ error: "Missing required revision parameters." });
 
-      // Fetch independent study data concurrently to reduce Firestore wait time.
-      // Keep the existing user/material filters and data selection unchanged.
+      // Fetch source material and relevant revision history concurrently.
+      // History collections are ordered and capped in Firestore to avoid reading full user histories.
       const [chunksSnap, prevSessionsResult, msgsSnap, vivaSnap, notesSnap] = await Promise.all([
         db.collection("chunks").where("documentId", "==", materialId).where("userId", "==", userId).get(),
         db.collection("revisionSessions").where("userId", "==", userId).where("materialId", "==", materialId).get().catch((e: any) => {

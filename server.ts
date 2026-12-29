@@ -188,11 +188,21 @@ class RestQueryReference {
   constructor(
     private collectionName: string,
     private token: string,
-    private filters: Array<{ field: string; op: string; value: any }>
+    private filters: Array<{ field: string; op: string; value: any }>,
+    private ordering: { field: string; direction: "ASCENDING" | "DESCENDING" } | null = null,
+    private maxResults: number | null = null
   ) {}
 
   where(field: string, op: string, value: any) {
-    return new RestQueryReference(this.collectionName, this.token, [...this.filters, { field, op, value }]);
+    return new RestQueryReference(this.collectionName, this.token, [...this.filters, { field, op, value }], this.ordering, this.maxResults);
+  }
+
+  orderBy(field: string, direction: "ASCENDING" | "DESCENDING" = "ASCENDING") {
+    return new RestQueryReference(this.collectionName, this.token, this.filters, { field, direction }, this.maxResults);
+  }
+
+  limit(count: number) {
+    return new RestQueryReference(this.collectionName, this.token, this.filters, this.ordering, Math.max(1, Math.floor(count)));
   }
 
   async get() {
@@ -200,12 +210,17 @@ class RestQueryReference {
     const databaseId = firebaseConfig.firestoreDatabaseId;
     const url = `https://firestore.googleapis.com/v1/projects/${projectId}/databases/${databaseId}/documents:runQuery`;
 
-    const queryBody = {
-      structuredQuery: {
-        from: [{ collectionId: this.collectionName }],
-        where: buildWhereClause(this.filters)
-      }
+    const structuredQuery: any = {
+      from: [{ collectionId: this.collectionName }],
+      where: buildWhereClause(this.filters)
     };
+    if (this.ordering) {
+      structuredQuery.orderBy = [{ field: { fieldPath: this.ordering.field }, direction: this.ordering.direction }];
+    }
+    if (this.maxResults !== null) {
+      structuredQuery.limit = this.maxResults;
+    }
+    const queryBody = { structuredQuery };
 
     const res = await fetch(url, {
       method: "POST",
@@ -1564,9 +1579,9 @@ CONVERSATION STYLE:
           console.warn("Could not fetch previous revision sessions:", e);
           return null;
         }),
-        db.collection("messages").where("userId", "==", userId).get(),
-        db.collection("vivaResponses").where("userId", "==", userId).get(),
-        db.collection("notes").where("userId", "==", userId).get()
+        db.collection("messages").where("userId", "==", userId).orderBy("timestamp", "DESCENDING").limit(5).get(),
+        db.collection("vivaResponses").where("userId", "==", userId).orderBy("createdAt", "DESCENDING").limit(5).get(),
+        db.collection("notes").where("userId", "==", userId).orderBy("createdAt", "DESCENDING").limit(5).get()
       ]);
 
       const context = chunksSnap.docs.map((d: any) => d.data().text).join("\n\n").substring(0, 5000);
@@ -1594,9 +1609,9 @@ CONVERSATION STYLE:
       ${JSON.stringify(previousConcepts)}
 
       Student History:
-      - Chat History: ${JSON.stringify(msgs.slice(-5)).substring(0, 500)}
-      - Viva Responses: ${JSON.stringify(viva.slice(-5)).substring(0, 500)}
-      - Existing Notes: ${JSON.stringify(notes.slice(-5)).substring(0, 500)}
+      - Chat History: ${JSON.stringify(msgs).substring(0, 500)}
+      - Viva Responses: ${JSON.stringify(viva).substring(0, 500)}
+      - Existing Notes: ${JSON.stringify(notes).substring(0, 500)}
 
       Requirements:
       1. Identify 3-5 concepts to revise.

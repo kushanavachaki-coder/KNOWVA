@@ -12,9 +12,8 @@ if (!supabaseUrl || !supabasePublishableKey) {
 /**
  * Supabase client foundation.
  *
- * This client is intentionally not wired into the application yet.
- * Firebase remains the active authentication and data provider until
- * the complete Supabase auth + API migration is implemented and tested.
+ * This is the shared browser client for Supabase Auth, Postgres and Realtime.
+ * Row Level Security remains responsible for protecting each user's data.
  */
 export const supabase = createClient(supabaseUrl, supabasePublishableKey, {
   auth: {

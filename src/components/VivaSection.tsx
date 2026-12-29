@@ -108,135 +108,94 @@ export default function VivaSection({
 
   const recognitionRef = useRef<any>(null);
 
-  // Gemini TTS: a warmer, teacher-like voice for Viva.
-  const audioRef = useRef<HTMLAudioElement | null>(null);
+  // Use Microsoft Edge's Emma (English - United States) browser voice.
+  // Viva narration no longer calls the Gemini TTS endpoint.
+  const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
 
   const stopSpeaking = () => {
-    if (audioRef.current) {
-      audioRef.current.pause();
-      audioRef.current.currentTime = 0;
-      audioRef.current = null;
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
     }
+    utteranceRef.current = null;
     setIsSpeaking(false);
   };
 
-  const playAudioData = async (audioBase64: string | null | undefined, mimeType = 'audio/wav') => {
-    if (!audioBase64) return false;
-    stopSpeaking();
+  const getEmmaVoice = async (): Promise<SpeechSynthesisVoice | null> => {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return null;
+    const synthesis = window.speechSynthesis;
+    const findEmma = () => synthesis.getVoices().find((voice) =>
+      /emma/i.test(voice.name) &&
+      voice.lang.toLowerCase() === 'en-us' &&
+      /online.*natural|natural.*online/i.test(voice.name)
+    );
 
-    // Gemini TTS commonly returns raw 16-bit PCM (audio/L16), not a
-    // browser-playable WAV file. Wrap that PCM in a WAV container before
-    // passing it to HTMLAudioElement; otherwise play() can fail silently.
-    const getPlayableAudioUrl = () => {
-      const normalizedMime = mimeType.toLowerCase();
-      if (!normalizedMime.includes('audio/l16') && !normalizedMime.includes('audio/pcm')) {
-        return `data:${mimeType};base64,${audioBase64}`;
-      }
+    let voice = findEmma();
+    if (voice) return voice;
 
-      const sampleRateMatch = normalizedMime.match(/rate=(\d+)/);
-      const sampleRate = sampleRateMatch ? Number(sampleRateMatch[1]) : 24000;
-      const pcmBinary = atob(audioBase64);
-      const pcmBytes = new Uint8Array(pcmBinary.length);
-      for (let i = 0; i < pcmBinary.length; i++) pcmBytes[i] = pcmBinary.charCodeAt(i);
-
-      const wav = new ArrayBuffer(44 + pcmBytes.length);
-      const view = new DataView(wav);
-      const writeText = (offset: number, value: string) => {
-        for (let i = 0; i < value.length; i++) view.setUint8(offset + i, value.charCodeAt(i));
+    // Edge may populate its online voice list asynchronously.
+    await new Promise<void>((resolve) => {
+      let settled = false;
+      const finish = () => {
+        if (settled) return;
+        settled = true;
+        synthesis.removeEventListener?.('voiceschanged', finish);
+        resolve();
       };
-      writeText(0, 'RIFF');
-      view.setUint32(4, 36 + pcmBytes.length, true);
-      writeText(8, 'WAVE');
-      writeText(12, 'fmt ');
-      view.setUint32(16, 16, true);
-      view.setUint16(20, 1, true); // PCM format
-      view.setUint16(22, 1, true); // mono
-      view.setUint32(24, sampleRate, true);
-      view.setUint32(28, sampleRate * 2, true);
-      view.setUint16(32, 2, true);
-      view.setUint16(34, 16, true);
-      writeText(36, 'data');
-      view.setUint32(40, pcmBytes.length, true);
-      new Uint8Array(wav, 44).set(pcmBytes);
-
-      let binary = '';
-      const bytes = new Uint8Array(wav);
-      const chunkSize = 0x8000;
-      for (let offset = 0; offset < bytes.length; offset += chunkSize) {
-        binary += String.fromCharCode(...bytes.subarray(offset, Math.min(offset + chunkSize, bytes.length)));
-      }
-      return `data:audio/wav;base64,${btoa(binary)}`;
-    };
-
-    return new Promise<boolean>((resolve) => {
-      try {
-        const audio = new Audio(getPlayableAudioUrl());
-        audio.preload = 'auto';
-        audioRef.current = audio;
-        let settled = false;
-        const finish = (success: boolean) => {
-          if (settled) return;
-          settled = true;
-          if (audioRef.current === audio) {
-            audioRef.current = null;
-            setIsSpeaking(false);
-          }
-          resolve(success);
-        };
-        audio.onended = () => finish(true);
-        audio.onerror = () => finish(false);
-        setIsSpeaking(true);
-        void audio.play().catch((error) => {
-          console.warn('[VIVA AUDIO PLAYBACK ERROR]', error);
-          finish(false);
-        });
-      } catch (error) {
-        console.warn('[VIVA AUDIO PREPARATION ERROR]', error);
-        setIsSpeaking(false);
-        resolve(false);
-      }
+      synthesis.addEventListener?.('voiceschanged', finish, { once: true });
+      window.setTimeout(finish, 1800);
     });
+
+    voice = findEmma();
+    return voice || null;
   };
 
-  const speakText = async (
-    text: string,
-    style = 'warm, calm, encouraging teacher speaking naturally to a student; conversational pacing, gentle pauses, clear pronunciation, expressive but not exaggerated'
-  ) => {
-    if (!text) return false;
-    try {
-      const res = await fetchWithTimeout('/api/viva/tts', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text, style })
-      }, 60000);
-      const data = await res.json();
-      if (!res.ok || !data.success || !data.audioBase64) return false;
-      return await playAudioData(data.audioBase64, data.mimeType || 'audio/wav');
-    } catch (error) {
-      console.warn('[VIVA TTS FALLBACK] Gemini TTS request failed:', error);
+  const speakText = async (text: string, _style?: string) => {
+    if (!text?.trim() || typeof window === 'undefined' || !('speechSynthesis' in window)) return false;
+
+    stopSpeaking();
+    const voice = await getEmmaVoice();
+    if (!voice) {
+      console.warn('[VIVA VOICE] Microsoft Emma (English - United States) is unavailable in this browser.');
       return false;
     }
+
+    return new Promise<boolean>((resolve) => {
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.voice = voice;
+      utterance.lang = 'en-US';
+      utterance.rate = 0.96;
+      utterance.pitch = 1;
+      utterance.volume = 1;
+
+      let settled = false;
+      const finish = (success: boolean) => {
+        if (settled) return;
+        settled = true;
+        if (utteranceRef.current === utterance) {
+          utteranceRef.current = null;
+          setIsSpeaking(false);
+        }
+        resolve(success);
+      };
+
+      utterance.onstart = () => setIsSpeaking(true);
+      utterance.onend = () => finish(true);
+      utterance.onerror = (event) => {
+        console.warn('[VIVA VOICE] Emma speech synthesis failed:', event.error);
+        finish(false);
+      };
+
+      utteranceRef.current = utterance;
+      setIsSpeaking(true);
+      window.speechSynthesis.speak(utterance);
+    });
   };
 
   useEffect(() => {
     if (step !== 'answering' || !currentQuestion) return;
-
-    // Start the original Gemini teacher voice after the question is visible.
-    // No browser speech fallback is used.
     stopSpeaking();
-    void (async () => {
-      const played = currentQuestion.ttsAudioBase64
-        ? await playAudioData(currentQuestion.ttsAudioBase64, currentQuestion.ttsMimeType || 'audio/wav')
-        : false;
-
-      if (!played) {
-        await speakText(
-          currentQuestion.question,
-          'warm, patient school teacher asking a student a question; natural conversational delivery, curious and attentive, gentle pauses, clear and friendly, not announcer-like'
-        );
-      }
-    })();
-  }, [step, currentQuestionNum, currentQuestion?.question, currentQuestion?.ttsAudioBase64]);
+    void speakText(currentQuestion.question);
+  }, [step, currentQuestionNum, currentQuestion?.question]);
 
   useEffect(() => {
     const SpeechRecognitionAPI = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;

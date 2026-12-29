@@ -29,7 +29,7 @@ export function rowData<T extends Record<string, any>>(row: any): T {
 /**
  * Fetches a user's rows and refreshes the list when Supabase Realtime reports
  * an owned-row change. RLS remains the security boundary; user_id is an
- * additional client-side filter for predictable subscriptions.
+ * the refresh query is scoped to the user; delete events are not reliably filterable by user_id.
  */
 export function subscribeToOwnedTable<T extends Record<string, any>>(
   table: KnowvaTable,

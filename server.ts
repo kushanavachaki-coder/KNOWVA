@@ -1,10 +1,8 @@
 import express from "express";
 import path from "path";
-import fs from "fs";
 import { GoogleGenAI, Type } from "@google/genai";
 import { createAuthenticatedSupabaseContext } from "./server/supabaseRequest";
-import { db, runWithSupabaseContext } from "./server/supabaseFirestoreCompat";
-import { AsyncLocalStorage } from "node:async_hooks";
+import { db, FieldValue, runWithSupabaseContext } from "./server/supabaseFirestoreCompat";
 
 // Global error handlers to prevent silent server crashes
 process.on('unhandledRejection', (reason, promise) => {

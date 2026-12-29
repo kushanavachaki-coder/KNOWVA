@@ -2160,7 +2160,7 @@ REQUIREMENTS:
   // 2. Evaluate Student Viva Answer
   app.post("/api/viva/evaluate", requireAuth, vivaEvaluationRateLimit, async (req, res) => {
     try {
-      const { sessionId, question, studentAnswer, expectedConcepts = [], documentTitle } = req.body;
+      const { sessionId, question, studentAnswer, expectedConcepts = [], documentTitle, documentId } = req.body;
       const userId = (req as any).user.uid;
 
       if (!question || !studentAnswer) {
@@ -2171,9 +2171,14 @@ REQUIREMENTS:
         console.log(`[VIVA V2 EVALUATE] Session: ${sessionId}`);
       }
 
-      // Retrieve document context for grounded grading
+      // Retrieve only the selected document's chunks when its ID is available.
+      // This avoids reading every chunk belonging to the user for each evaluated answer.
       let materialContext = "";
-      const chunksSnap = await db.collection("chunks").where("userId", "==", userId).get();
+      let chunksQuery = db.collection("chunks").where("userId", "==", userId);
+      if (documentId) {
+        chunksQuery = chunksQuery.where("documentId", "==", documentId);
+      }
+      const chunksSnap = await chunksQuery.get();
 
       chunksSnap.forEach((docSnap: any) => {
         const data = docSnap.data();

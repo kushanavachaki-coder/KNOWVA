@@ -1560,7 +1560,7 @@ CONVERSATION STYLE:
       // Keep the existing user/material filters and data selection unchanged.
       const [chunksSnap, prevSessionsResult, msgsSnap, vivaSnap, notesSnap] = await Promise.all([
         db.collection("chunks").where("documentId", "==", materialId).where("userId", "==", userId).get(),
-        db.collection("revisionSessions").where("userId", "==", userId).get().catch((e: any) => {
+        db.collection("revisionSessions").where("userId", "==", userId).where("materialId", "==", materialId).get().catch((e: any) => {
           console.warn("Could not fetch previous revision sessions:", e);
           return null;
         }),

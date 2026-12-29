@@ -3,8 +3,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { SmartRevisionSession, StudyMaterial } from '../types';
 import SmartRevisionSetup from './SmartRevisionSetup';
 import { BookOpen, Sparkles, AlertCircle, Loader2, ArrowLeft, Bookmark, CheckCircle2, HelpCircle, XCircle, Mic, MicOff, Volume2, FileText, Save } from 'lucide-react';
-import { db } from '../lib/firebase';
-import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
+import { supabase } from '../lib/supabase';
 
 export default function SmartRevisionSection({ userId, materials, onBack }: { userId: string, materials: StudyMaterial[], onBack: () => void }) {
   const [step, setStep] = useState<'setup' | 'loading' | 'focus' | 'session' | 'evaluating' | 'completed' | 'error'>('setup');
@@ -354,7 +353,10 @@ export default function SmartRevisionSection({ userId, materials, onBack }: { us
     if (!revisionNote || !session) return;
     setSavingNote(true);
     try {
-      await addDoc(collection(db, "notes"), {
+      const createdAt = new Date().toISOString();
+      const noteId = crypto.randomUUID();
+      const noteData = {
+        id: noteId,
         userId,
         title: revisionNote.topic || `${session.materialTitle} - Revision Note`,
         summary: revisionNote.coreIdea || "",
@@ -367,12 +369,23 @@ export default function SmartRevisionSection({ userId, materials, onBack }: { us
         sourceTitle: session.materialTitle,
         type: "revision",
         revisionData: revisionNote,
-        createdAt: new Date().toISOString(),
-        isFavorite: true
+        createdAt,
+        isFavorite: true,
+      };
+      const { error } = await supabase.from('notes').insert({
+        id: noteId,
+        user_id: userId,
+        title: noteData.title,
+        summary: noteData.summary,
+        key_concepts: noteData.keyConcepts,
+        created_at: createdAt,
+        is_favorite: true,
+        data: noteData,
       });
+      if (error) throw error;
       setNoteSaved(true);
     } catch (err) {
-      console.error("Failed to save revision note to Firestore:", err);
+      console.error("Failed to save revision note to Supabase:", err);
     } finally {
       setSavingNote(false);
     }

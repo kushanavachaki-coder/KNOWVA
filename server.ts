@@ -1689,7 +1689,7 @@ CONVERSATION STYLE:
     if (!text || typeof text !== "string") return null;
     try {
       const response = await ai.models.generateContent({
-        model: "gemini-3.8-flash-tts",
+        model: "gemini-3.8-flash-lite-tts",
         contents: [{
           role: "user",
           parts: [{
@@ -1726,7 +1726,7 @@ CONVERSATION STYLE:
       }
 
       const response = await ai.models.generateContent({
-        model: "gemini-3.8-flash-tts",
+        model: "gemini-3.8-flash-lite-tts",
         contents: [{
           role: "user",
           parts: [{

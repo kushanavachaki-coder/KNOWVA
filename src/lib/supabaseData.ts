@@ -11,18 +11,47 @@ export type KnowvaTable =
   | 'viva_responses'
   | 'revision_sessions';
 
-export function rowData<T extends Record<string, any>>(row: any): T {
+const rowColumns: Partial<Record<KnowvaTable, Record<string, string>>> = {
+  documents: {
+    title: 'title', type: 'document_type', content: 'content',
+    pageCount: 'page_count', chunkCount: 'chunk_count', createdAt: 'created_at',
+  },
+  document_chunks: {
+    documentId: 'document_id', documentTitle: 'document_title', text: 'content',
+    pageNumber: 'page_number', indexOrder: 'index_order', createdAt: 'created_at',
+  },
+  messages: {
+    sender: 'sender', text: 'content', sources: 'sources',
+    isExtraInfo: 'is_extra_info', timestamp: 'message_timestamp',
+  },
+  notes: {
+    title: 'title', summary: 'summary', keyConcepts: 'key_concepts',
+    createdAt: 'created_at', isFavorite: 'is_favorite',
+  },
+  activity: {
+    type: 'activity_type', description: 'description', timestamp: 'activity_timestamp',
+  },
+  revision_sessions: {
+    sessionId: 'session_id', materialId: 'material_id', materialTitle: 'material_title',
+    startedAt: 'started_at', completedAt: 'completed_at', status: 'session_status',
+  },
+  viva_responses: {
+    sessionId: 'session_id', questionNumber: 'question_number', question: 'question',
+    studentAnswer: 'student_answer', score: 'score', topic: 'topic', createdAt: 'created_at',
+  },
+  viva_sessions: {
+    documentId: 'document_id', documentTitle: 'document_title', startedAt: 'started_at',
+    completedAt: 'completed_at', status: 'session_status', finalScore: 'final_score',
+  },
+};
+
+export function rowData<T extends Record<string, any>>(row: any, table: KnowvaTable): T {
   const data = { ...(row?.data || {}) } as Record<string, any>;
+  for (const [field, column] of Object.entries(rowColumns[table] || {})) {
+    if (row?.[column] !== null && row?.[column] !== undefined) data[field] = row[column];
+  }
   data.id = row?.id ?? data.id;
   data.userId = row?.user_id ?? data.userId;
-
-  if (row?.created_at && data.createdAt === undefined) data.createdAt = row.created_at;
-  if (row?.message_timestamp && data.timestamp === undefined) data.timestamp = row.message_timestamp;
-  if (row?.activity_timestamp && data.timestamp === undefined) data.timestamp = row.activity_timestamp;
-  if (row?.content !== undefined && data.text === undefined && row?.sender) data.text = row.content;
-  if (row?.document_type !== undefined && data.type === undefined) data.type = row.document_type;
-  if (row?.is_favorite !== undefined) data.isFavorite = row.is_favorite;
-
   return data as T;
 }
 
@@ -50,7 +79,7 @@ export function subscribeToOwnedTable<T extends Record<string, any>>(
         .select('*')
         .eq('user_id', userId);
       if (error) throw error;
-      if (active) onRows((data || []).map(row => rowData<T>(row)));
+      if (active) onRows((data || []).map(row => rowData<T>(row, table)));
     } catch (error: any) {
       if (active) onError?.(error instanceof Error ? error : new Error(String(error)));
     } finally {

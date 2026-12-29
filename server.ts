@@ -206,6 +206,7 @@ const requireAuth = async (req: express.Request, res: express.Response, next: ex
 
   // 1. Process Uploaded/Pasted Document
   app.post("/api/documents/process", requireAuth, documentProcessRateLimit, async (req, res) => {
+    let createdDocumentId: string | null = null;
     try {
       const { title, type, content, pages } = req.body;
       const userId = (req as any).user.uid;
@@ -305,6 +306,7 @@ const requireAuth = async (req: express.Request, res: express.Response, next: ex
         chunkCount: rawChunks.length,
         createdAt: new Date().toISOString()
       });
+      createdDocumentId = docRef.id;
 
       if (process.env.NODE_ENV !== "production") {
         console.log(`[RAG INGEST DIAGNOSTIC 5/5] Document master metadata written to Supabase table "documents". ID: ${docRef.id}`);
@@ -351,11 +353,8 @@ const requireAuth = async (req: express.Request, res: express.Response, next: ex
         console.log(`[RAG INGEST DIAGNOSTIC] Successfully generated embeddings for ${processedChunks.length}/${rawChunks.length} chunks.`);
       }
 
-      if (processedChunks.length === 0) {
-        return res.status(500).json({ 
-          error: "Failed to generate embeddings for document content",
-          errorStage: "EMBEDDING_FAILED"
-        });
+      if (processedChunks.length !== rawChunks.length) {
+        throw new Error(`Embedding generation incomplete (${processedChunks.length}/${rawChunks.length} chunks). Please retry the upload.`);
       }
 
       // Write chunks to chunks collection
@@ -409,8 +408,17 @@ const requireAuth = async (req: express.Request, res: express.Response, next: ex
         }
       });
     } catch (error: any) {
+      // Remove any partial chunks and the parent document so failed uploads are not left visible.
+      if (createdDocumentId) {
+        try {
+          await db.collection("chunks").where("documentId", "==", createdDocumentId).delete();
+          await db.collection("documents").where("id", "==", createdDocumentId).delete();
+        } catch (cleanupError: any) {
+          console.error("[RAG INGEST CLEANUP ERROR] Could not fully remove failed upload:", cleanupError?.message || cleanupError);
+        }
+      }
       console.error("Error processing document: ", error);
-      return res.status(500).json({ error: error.message || "Document processing failed" });
+      return res.status(500).json({ error: "Document processing failed. Please retry the upload." });
     }
   });
 

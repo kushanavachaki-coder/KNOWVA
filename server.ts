@@ -2324,8 +2324,26 @@ GRADING CRITERIA:
       const incorrectPoints = Array.isArray(evalResult.incorrectPoints) ? evalResult.incorrectPoints.map(String) : [];
       const idealAnswer = String(evalResult.idealAnswer || "").trim();
       const importantTerms = Array.isArray(evalResult.importantTerms) ? evalResult.importantTerms.map(String) : [];
-      // Return evaluation immediately; the client generates/plays narration separately.
-      const feedbackVoice: any = null;
+      // Prepare the complete examiner narration with the evaluation response.
+      // This avoids a second client-to-server TTS request after feedback is displayed.
+      const feedbackNarration = [
+        `Your score is ${score} out of 100.`,
+        assessment,
+        correctPoints.length ? `What you answered correctly: ${correctPoints.join(". ")}.` : "",
+        missingPoints.length ? `Concepts missed or requiring precision: ${missingPoints.join(". ")}.` : "",
+        incorrectPoints.length ? `Factual misconceptions identified: ${incorrectPoints.join(". ")}.` : "",
+        idealAnswer ? `The model ideal answer is: ${idealAnswer}` : "",
+        importantTerms.length ? `Key terminology: ${importantTerms.join(", ")}.` : "",
+        performance === "strong"
+          ? "Good. Let’s take that one step further."
+          : performance === "partial"
+            ? "Good start. Let’s explore that a little further."
+            : "That’s okay. Let’s approach it from another angle."
+      ].filter(Boolean).join(" ");
+      const feedbackVoice = await generateVivaTeacherAudio(
+        feedbackNarration,
+        "warm, patient teacher giving complete constructive feedback to a student; conversational, empathetic, encouraging, natural pauses and emphasis, clear explanations, never robotic or announcer-like"
+      );
 
       return res.json({
         success: true,

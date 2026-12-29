@@ -159,7 +159,7 @@ export default function StudyMaterialSection({
 
       const data = await res.json();
       if (data.success) {
-        // Trigger callback to parent (local Firestore snapshot handles sync, but adding to state ensures instant preview robustness)
+        // Trigger callback to parent (Supabase Realtime handles synchronization, but adding to state ensures instant preview robustness)
         onAddMaterial(data.document, data.diagnostics);
         setTimeout(() => {
           setUploadProgress(null);

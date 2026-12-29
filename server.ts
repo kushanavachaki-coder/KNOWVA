@@ -1126,20 +1126,43 @@ CONVERSATION STYLE:
         sourceList.map((source: any) => source?.documentId).filter((id: any) => typeof id === "string" && id.trim())
       ));
 
-      // Resolve the exact uploaded documents represented by the Ask answer.
-      // Prefer stable document IDs; use exact titles only for older source records.
-      const allUserChunks = await db.collection("chunks").where("userId", "==", userId).get();
+      // Resolve only the uploaded documents represented by the Ask answer.
+      // Stable document IDs allow Firestore to filter before returning chunk data,
+      // avoiding a full read of every chunk belonging to this user.
       let documentChunks: any[] = [];
-      allUserChunks.forEach((doc: any) => {
-        const chunk = doc.data();
-        const idMatch = documentIds.length > 0 && documentIds.includes(chunk.documentId);
-        const titleMatch = documentIds.length === 0 && sourceTitles.some((title: string) =>
-          title.toLowerCase() === String(chunk.documentTitle || "").trim().toLowerCase()
-        );
-        if ((idMatch || titleMatch) && typeof chunk.text === "string" && chunk.text.trim()) {
-          documentChunks.push(chunk);
+      if (documentIds.length > 0) {
+        const seenChunkIds = new Set<string>();
+        // Query each referenced document separately because the REST query wrapper
+        // intentionally supports equality filters, not Firestore's "in" operator.
+        // Keep requests sequential to avoid creating a burst of Firestore queries.
+        for (const documentId of documentIds) {
+          const matchingChunks = await db.collection("chunks")
+            .where("userId", "==", userId)
+            .where("documentId", "==", documentId)
+            .get();
+          matchingChunks.forEach((doc: any) => {
+            if (seenChunkIds.has(doc.id)) return;
+            seenChunkIds.add(doc.id);
+            const chunk = doc.data();
+            if (typeof chunk.text === "string" && chunk.text.trim()) {
+              documentChunks.push(chunk);
+            }
+          });
         }
-      });
+      } else {
+        // Preserve compatibility with older Ask source records that contain titles
+        // but no document IDs. This legacy path retains the previous matching rules.
+        const allUserChunks = await db.collection("chunks").where("userId", "==", userId).get();
+        allUserChunks.forEach((doc: any) => {
+          const chunk = doc.data();
+          const titleMatch = sourceTitles.some((title: string) =>
+            title.toLowerCase() === String(chunk.documentTitle || "").trim().toLowerCase()
+          );
+          if (titleMatch && typeof chunk.text === "string" && chunk.text.trim()) {
+            documentChunks.push(chunk);
+          }
+        });
+      }
       documentChunks.sort((a, b) => Number(a.indexOrder || 0) - Number(b.indexOrder || 0));
 
       // Never silently create generic notes when an answer has no verifiable PDF source.

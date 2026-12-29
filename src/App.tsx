@@ -25,7 +25,7 @@ import {
   subscribeToSupabaseAuth,
 } from './lib/supabaseAuth';
 import { supabase } from './lib/supabase';
-import { rowData, subscribeToOwnedTable } from './lib/supabaseData';
+import { subscribeToOwnedTable } from './lib/supabaseData';
 
 export default function App() {
   // Default active tab is HOME

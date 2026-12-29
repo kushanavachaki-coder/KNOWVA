@@ -133,7 +133,7 @@ export default function VivaSection({
         return `data:${mimeType};base64,${audioBase64}`;
       }
 
-      const sampleRateMatch = normalizedMime.match(/rate=(\\d+)/);
+      const sampleRateMatch = normalizedMime.match(/rate=(\d+)/);
       const sampleRate = sampleRateMatch ? Number(sampleRateMatch[1]) : 24000;
       const pcmBinary = atob(audioBase64);
       const pcmBytes = new Uint8Array(pcmBinary.length);

@@ -221,8 +221,8 @@ export default function VivaSection({
   useEffect(() => {
     if (step !== 'answering' || !currentQuestion) return;
 
-    // Play the audio bundled with this question first. If it is missing or fails,
-    // retry through Gemini TTS, then use the browser voice as a final fallback.
+    // Start the original Gemini teacher voice after the question is visible.
+    // No browser speech fallback is used.
     stopSpeaking();
     void (async () => {
       const played = currentQuestion.ttsAudioBase64
@@ -230,11 +230,10 @@ export default function VivaSection({
         : false;
 
       if (!played) {
-        const generated = await speakText(
+        await speakText(
           currentQuestion.question,
           'warm, patient school teacher asking a student a question; natural conversational delivery, curious and attentive, gentle pauses, clear and friendly, not announcer-like'
         );
-        // Keep the original Gemini teacher voice; do not switch to browser voices.
       }
     })();
   }, [step, currentQuestionNum, currentQuestion?.question, currentQuestion?.ttsAudioBase64]);
@@ -554,8 +553,7 @@ export default function VivaSection({
 
         setStep('feedback');
 
-        // Original Viva flow: display feedback -> read ALL feedback -> automatically continue.
-        // If server audio is unavailable, generate the same complete narration through the TTS endpoint.
+        // Display feedback immediately, then request its Gemini teacher narration.
         const feedbackText = [
           `Your score is ${evalResult.score} out of 100.`,
           evalResult.assessment,
@@ -571,20 +569,10 @@ export default function VivaSection({
               : "That’s okay. Let’s approach it from another angle."
         ].filter(Boolean).join(" ");
 
-        let feedbackFinished = false;
-        if (evalResult.ttsAudioBase64) {
-          feedbackFinished = await playAudioData(
-            evalResult.ttsAudioBase64,
-            evalResult.ttsMimeType || 'audio/wav'
-          );
-        }
-
-        if (!feedbackFinished) {
-          feedbackFinished = await speakText(
+        let feedbackFinished = await speakText(
             feedbackText,
             'warm, patient teacher giving complete constructive feedback to a student; conversational, empathetic, encouraging, natural pauses and emphasis, clear explanations, never robotic or announcer-like'
           );
-        }
         if (feedbackFinished) {
           handleNextQuestion(evalResult, updatedHistory, true);
         } else {

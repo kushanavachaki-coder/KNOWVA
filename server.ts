@@ -2131,13 +2131,9 @@ REQUIREMENTS:
       }
 
       const questionText = String(questionResult.question).trim();
-      // Prepare the teacher audio before returning the question so playback can
-      // begin as soon as the question appears, without a separate TTS network wait.
-      const questionVoice = await generateVivaTeacherAudio(
-        questionText,
-        "warm, patient school teacher asking a student a question; natural conversational delivery, curious and attentive, gentle pauses, clear and friendly, not announcer-like"
-      );
-
+      // Return the question as soon as Gemini finishes generating it.
+      // The client starts teacher TTS after rendering the question, so audio generation
+      // does not hold up the next-question transition.
       return res.json({
         success: true,
         data: {
@@ -2149,8 +2145,8 @@ REQUIREMENTS:
           reason: String(questionResult.reason || "Adaptive examination follow-up").trim(),
           expectedConcepts: Array.isArray(questionResult.expectedConcepts) ? questionResult.expectedConcepts.map(String) : [],
           sourceReferences: Array.isArray(questionResult.sourceReferences) ? questionResult.sourceReferences : [{ documentTitle: documentTitle || "Syllabus Source" }],
-          ttsAudioBase64: questionVoice?.audioBase64 || null,
-          ttsMimeType: questionVoice?.mimeType || "audio/wav"
+          ttsAudioBase64: null,
+          ttsMimeType: "audio/wav"
         }
       });
     } catch (err: any) {

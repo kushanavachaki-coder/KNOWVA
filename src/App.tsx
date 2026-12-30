@@ -269,18 +269,50 @@ export default function App() {
   };
 
   const handleRemoveMaterial = async (id: string) => {
-    if (!confirm("Are you sure you want to unindex this study material? This will remove all its semantic search structures.")) return;
+    if (!user.id) return;
+    if (!confirm("Are you sure you want to remove this study material? Its indexed content will also be deleted.")) return;
+
     try {
+      const { data: existingDocument, error: lookupError } = await supabase
+        .from('documents')
+        .select('id')
+        .eq('id', id)
+        .eq('user_id', user.id)
+        .maybeSingle();
+      if (lookupError) throw lookupError;
+
+      if (!existingDocument) {
+        setMaterials((current) => current.filter((material) => material.id !== id));
+        return;
+      }
+
       const { error: chunkError } = await supabase
         .from('document_chunks')
         .delete()
         .eq('document_id', id)
         .eq('user_id', user.id);
       if (chunkError) throw chunkError;
-      const { error } = await supabase.from('documents').delete().eq('id', id).eq('user_id', user.id);
-      if (error) throw error;
+
+      const { error: documentError } = await supabase
+        .from('documents')
+        .delete()
+        .eq('id', id)
+        .eq('user_id', user.id);
+      if (documentError) throw documentError;
+
+      const { count, error: verifyError } = await supabase
+        .from('documents')
+        .select('id', { count: 'exact', head: true })
+        .eq('id', id)
+        .eq('user_id', user.id);
+      if (verifyError) throw verifyError;
+      if ((count ?? 0) > 0) throw new Error('The PDF could not be removed from your account. Please try again.');
+
+      // Update immediately; Realtime may not deliver DELETE events consistently.
+      setMaterials((current) => current.filter((material) => material.id !== id));
     } catch (error) {
       console.error('[SUPABASE] Failed to remove study material:', error);
+      alert(error instanceof Error ? error.message : 'Could not remove this study material. Please try again.');
     }
   };
 
@@ -479,11 +511,28 @@ export default function App() {
 
   const confirmClearChat = async () => {
     setShowClearModal(false);
+    if (!user.id) return;
+
     try {
-      const { error } = await supabase.from('messages').delete().eq('user_id', user.id);
+      const { error } = await supabase
+        .from('messages')
+        .delete()
+        .eq('user_id', user.id);
       if (error) throw error;
+
+      // Confirm the server-side deletion before clearing the visible conversation.
+      const { count, error: verifyError } = await supabase
+        .from('messages')
+        .select('id', { count: 'exact', head: true })
+        .eq('user_id', user.id);
+      if (verifyError) throw verifyError;
+      if ((count ?? 0) > 0) throw new Error('Some messages could not be deleted. Please try again.');
+
+      // Keep the UI in sync immediately instead of waiting for a Realtime DELETE event.
+      setMessages([]);
     } catch (error) {
       console.error("Failed to clear chat stream:", error);
+      alert(error instanceof Error ? error.message : 'Could not clear the conversation. Please try again.');
     }
   };
 

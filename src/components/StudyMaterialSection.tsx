@@ -387,9 +387,11 @@ export default function StudyMaterialSection({
                 <FileText className={`h-3.5 w-3.5 shrink-0 ${m.type === 'pdf' ? 'text-red-500' : 'text-amber-500'}`} />
                 <span className="truncate min-w-0 font-semibold text-slate-700">{m.name}</span>
                 <button
+                  type="button"
+                  aria-label={`Remove ${m.name}`}
                   onClick={() => onRemoveMaterial(m.id)}
                   className="text-slate-400 hover:text-red-600 transition-colors ml-1 font-bold focus:outline-none text-sm cursor-pointer"
-                  title="Unindex material"
+                  title="Remove study material"
                 >
                   &times;
                 </button>

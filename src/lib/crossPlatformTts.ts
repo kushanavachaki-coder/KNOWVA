@@ -8,12 +8,11 @@
 
 let speechGeneration = 0;
 let unlockInstalled = false;
-let unlocked = false;
 
 const isWindowsEdge = (): boolean => {
   if (typeof navigator === 'undefined') return false;
   const ua = navigator.userAgent || '';
-  return /Windows/i.test(ua) && /Edg\//i.test(ua) && !/EdgA|EdgiOS/i.test(ua);
+  return /Windows/i.test(ua) && /Edg\\//i.test(ua) && !/EdgA|EdgiOS/i.test(ua);
 };
 
 const getSynthesis = (): SpeechSynthesis | null => {
@@ -22,61 +21,33 @@ const getSynthesis = (): SpeechSynthesis | null => {
 };
 
 /**
- * A silent utterance on the first real user gesture primes browsers that
- * gate speech synthesis behind user activation. This is best-effort only:
- * browsers may still require the actual speak action to follow a gesture.
+ * Best-effort preparation only. Do not enqueue a silent utterance here:
+ * mobile browsers can treat it as speech and it may interfere with playback.
+ * Actual speech is started synchronously by the user's Speak-button gesture.
  */
 export const installSpeechSynthesisUnlock = (): void => {
   if (typeof window === 'undefined' || unlockInstalled || !getSynthesis()) return;
   unlockInstalled = true;
 
   const unlock = (event: Event) => {
-    if (event.isTrusted === false || unlocked) return;
+    if (event.isTrusted === false) return;
     const synthesis = getSynthesis();
     if (!synthesis) return;
 
-    unlocked = true;
     window.removeEventListener('pointerdown', unlock, true);
     window.removeEventListener('touchend', unlock, true);
     window.removeEventListener('keydown', unlock, true);
 
     try {
-      const silentUtterance = new SpeechSynthesisUtterance(' ');
-      silentUtterance.lang = 'en-US';
-      silentUtterance.volume = 0;
-      silentUtterance.rate = 10;
-      synthesis.speak(silentUtterance);
+      synthesis.resume();
     } catch (error) {
-      // Unlock is an enhancement; normal user-initiated speech can still work.
-      console.debug('[TTS] Browser speech unlock was unavailable:', error);
+      console.debug('[TTS] Browser speech preparation was unavailable:', error);
     }
   };
 
   window.addEventListener('pointerdown', unlock, { capture: true, passive: true });
   window.addEventListener('touchend', unlock, { capture: true, passive: true });
   window.addEventListener('keydown', unlock, { capture: true });
-};
-
-const loadVoices = async (synthesis: SpeechSynthesis): Promise<SpeechSynthesisVoice[]> => {
-  let voices = synthesis.getVoices();
-  if (voices.length > 0) return voices;
-
-  // Chrome and some mobile browsers populate the list asynchronously.
-  await new Promise<void>((resolve) => {
-    let finished = false;
-    const finish = () => {
-      if (finished) return;
-      finished = true;
-      synthesis.removeEventListener?.('voiceschanged', finish);
-      window.clearTimeout(timeout);
-      resolve();
-    };
-    const timeout = window.setTimeout(finish, 700);
-    synthesis.addEventListener?.('voiceschanged', finish, { once: true });
-  });
-
-  voices = synthesis.getVoices();
-  return voices;
 };
 
 const isEnglishVoice = (voice: SpeechSynthesisVoice): boolean =>
@@ -90,8 +61,7 @@ const chooseEnglishVoice = (voices: SpeechSynthesisVoice[]): SpeechSynthesisVoic
     const microsoftVoices = englishVoices.filter((voice) => /microsoft/i.test(voice.name));
     const emma = microsoftVoices.find((voice) =>
       /emma/i.test(voice.name) &&
-      /^en-us$/i.test(voice.lang) &&
-      /online.*natural|natural.*online/i.test(voice.name)
+      /^en-us$/i.test(voice.lang)
     );
     if (emma) return emma;
 
@@ -123,7 +93,8 @@ const chooseEnglishVoice = (voices: SpeechSynthesisVoice[]): SpeechSynthesisVoic
 
 export const cancelSpeech = (): void => {
   speechGeneration += 1;
-  getSynthesis()?.cancel();
+  const synthesis = getSynthesis();
+  synthesis?.cancel();
 };
 
 export interface SpeakOptions {
@@ -135,37 +106,36 @@ export interface SpeakOptions {
 }
 
 /**
- * Speaks one utterance, replacing any previous speech. If no voices are
- * currently exposed, voice remains unset and lang guides browser selection.
+ * Starts speech immediately without awaiting voiceschanged. This is important
+ * on Android/iOS, where awaiting an asynchronous voice list can lose the
+ * transient user activation from the Speak button. If voices are not ready,
+ * leave utterance.voice unset and let the browser use utterance.lang.
  */
-export const speakWithBestAvailableVoice = async (
+export const speakWithBestAvailableVoice = (
   text: string,
   options: SpeakOptions = {},
 ): Promise<boolean> => {
   const cleanText = text?.trim();
   const synthesis = getSynthesis();
-  if (!cleanText || !synthesis || typeof SpeechSynthesisUtterance === 'undefined') return false;
+  if (!cleanText || !synthesis || typeof SpeechSynthesisUtterance === 'undefined') {
+    return Promise.resolve(false);
+  }
 
   synthesis.cancel();
   const requestGeneration = ++speechGeneration;
-  const lang = options.lang || 'en-US';
-  const voices = await loadVoices(synthesis);
-
-  // A newer speak/cancel request arrived while the voice list was loading.
-  if (requestGeneration !== speechGeneration) return false;
 
   const utterance = new SpeechSynthesisUtterance(cleanText);
+  const lang = options.lang || 'en-US';
   utterance.lang = lang;
   utterance.rate = options.rate ?? 0.96;
   utterance.pitch = options.pitch ?? 1;
   utterance.volume = options.volume ?? 1;
 
-  const selectedVoice = chooseEnglishVoice(voices);
+  // getVoices() is synchronous. Never wait for voiceschanged before speak().
+  const selectedVoice = chooseEnglishVoice(synthesis.getVoices());
   if (selectedVoice && /^en(?:-|$)/i.test(lang)) {
     utterance.voice = selectedVoice;
   }
-  // If getVoices() is empty (or no English voice is available), deliberately
-  // leave utterance.voice unset and let the browser use utterance.lang.
 
   return new Promise<boolean>((resolve) => {
     let settled = false;
@@ -175,8 +145,10 @@ export const speakWithBestAvailableVoice = async (
       resolve(success);
     };
 
-    utterance.onstart = () => options.onStart?.();
-    utterance.onend = () => finish(true);
+    utterance.onstart = () => {
+      if (requestGeneration === speechGeneration) options.onStart?.();
+    };
+    utterance.onend = () => finish(requestGeneration === speechGeneration);
     utterance.onerror = (event) => {
       if (event.error !== 'canceled' && event.error !== 'interrupted') {
         console.warn('[TTS] Speech synthesis failed:', event.error);
@@ -185,6 +157,8 @@ export const speakWithBestAvailableVoice = async (
     };
 
     try {
+      // Calling speak synchronously is deliberate: preserve the tap gesture.
+      synthesis.resume();
       synthesis.speak(utterance);
     } catch (error) {
       console.warn('[TTS] Could not start speech synthesis:', error);

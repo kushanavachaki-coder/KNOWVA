@@ -61,9 +61,7 @@ export default function SmartRevisionSection({ userId, materials, onBack }: { us
       if (recognitionRef.current) {
         try { recognitionRef.current.abort(); } catch (e) {}
       }
-      if (window.speechSynthesis) {
-        window.speechSynthesis.cancel();
-      }
+      cancelSpeech();
     };
   }, []);
 

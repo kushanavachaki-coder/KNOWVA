@@ -5,6 +5,7 @@ import SmartRevisionSetup from './SmartRevisionSetup';
 import { BookOpen, Sparkles, AlertCircle, Loader2, ArrowLeft, Bookmark, CheckCircle2, HelpCircle, XCircle, Mic, MicOff, Volume2, FileText, Save } from 'lucide-react';
 import { supabase } from '../lib/supabase';
 import { rowExtras } from '../lib/supabaseData';
+import { cancelSpeech, speakWithBestAvailableVoice } from '../lib/crossPlatformTts';
 
 export default function SmartRevisionSection({ userId, materials, onBack }: { userId: string, materials: StudyMaterial[], onBack: () => void }) {
   const [step, setStep] = useState<'setup' | 'loading' | 'focus' | 'session' | 'evaluating' | 'completed' | 'error'>('setup');
@@ -60,9 +61,7 @@ export default function SmartRevisionSection({ userId, materials, onBack }: { us
       if (recognitionRef.current) {
         try { recognitionRef.current.abort(); } catch (e) {}
       }
-      if (window.speechSynthesis) {
-        window.speechSynthesis.cancel();
-      }
+      cancelSpeech();
     };
   }, []);
 
@@ -118,7 +117,7 @@ export default function SmartRevisionSection({ userId, materials, onBack }: { us
     setStudentAnswer('');
     setEvaluation(null);
     setSpeechError(null);
-    if (window.speechSynthesis) window.speechSynthesis.cancel();
+    cancelSpeech();
 
     try {
       const res = await fetchWithTimeout("/api/revision/question", {
@@ -158,7 +157,7 @@ export default function SmartRevisionSection({ userId, materials, onBack }: { us
     }
 
     setSpeechError(null);
-    if (window.speechSynthesis) window.speechSynthesis.cancel();
+    cancelSpeech();
 
     try {
       const recognition = new SpeechRecognitionAPI();
@@ -216,7 +215,7 @@ export default function SmartRevisionSection({ userId, materials, onBack }: { us
   const handleSpeakQuestion = async () => {
     if (!currentQuestion?.question) return;
     if (isSpeaking) {
-      if (window.speechSynthesis) window.speechSynthesis.cancel();
+      cancelSpeech();
       setIsSpeaking(false);
       return;
     }
@@ -246,18 +245,18 @@ export default function SmartRevisionSection({ userId, materials, onBack }: { us
   };
 
   const fallbackSpeechSynthesis = () => {
-    if (!window.speechSynthesis) {
+    if (!currentQuestion?.question || !('speechSynthesis' in window)) {
       setIsSpeaking(false);
       return;
     }
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(currentQuestion.question);
-    utterance.onstart = () => setIsSpeaking(true);
-    utterance.onend = () => setIsSpeaking(false);
-    utterance.onerror = () => setIsSpeaking(false);
-    utterance.lang = 'en-US';
-    utterance.rate = 0.95;
-    window.speechSynthesis.speak(utterance);
+
+    void speakWithBestAvailableVoice(currentQuestion.question, {
+      lang: 'en-US',
+      rate: 0.95,
+      pitch: 1,
+      volume: 1,
+      onStart: () => setIsSpeaking(true),
+    }).then(() => setIsSpeaking(false));
   };
 
   const handleSubmitAnswer = async () => {
@@ -266,7 +265,7 @@ export default function SmartRevisionSection({ userId, materials, onBack }: { us
       recognitionRef.current.stop();
       setIsListening(false);
     }
-    if (window.speechSynthesis) window.speechSynthesis.cancel();
+    cancelSpeech();
 
     setStep('evaluating');
     try {
@@ -317,7 +316,7 @@ export default function SmartRevisionSection({ userId, materials, onBack }: { us
       recognitionRef.current.stop();
       setIsListening(false);
     }
-    if (window.speechSynthesis) window.speechSynthesis.cancel();
+    cancelSpeech();
     setStep('completed');
   };
 

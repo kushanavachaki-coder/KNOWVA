@@ -27,6 +27,7 @@ import {
 import { StudyMaterial } from '../types';
 import { supabase } from '../lib/supabase';
 import { rowExtras } from '../lib/supabaseData';
+import { cancelSpeech, speakWithBestAvailableVoice } from '../lib/crossPlatformTts';
 
 interface VivaSectionProps {
   userId: string;
@@ -108,87 +109,32 @@ export default function VivaSection({
 
   const recognitionRef = useRef<any>(null);
 
-  // Use Microsoft Edge's Emma (English - United States) browser voice.
-  // Viva narration no longer calls the Gemini TTS endpoint.
-  const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
+  // Cross-platform browser TTS: Microsoft neural voices on Windows Edge,
+  // Google/natural English voices elsewhere, with browser default fallback.
+  const speechRunRef = useRef(0);
 
   const stopSpeaking = () => {
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-    }
-    utteranceRef.current = null;
+    speechRunRef.current += 1;
+    cancelSpeech();
     setIsSpeaking(false);
-  };
-
-  const getEmmaVoice = async (): Promise<SpeechSynthesisVoice | null> => {
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return null;
-    const synthesis = window.speechSynthesis;
-    const findEmma = () => synthesis.getVoices().find((voice) =>
-      /emma/i.test(voice.name) &&
-      voice.lang.toLowerCase() === 'en-us' &&
-      /online.*natural|natural.*online/i.test(voice.name)
-    );
-
-    let voice = findEmma();
-    if (voice) return voice;
-
-    // Edge may populate its online voice list asynchronously.
-    await new Promise<void>((resolve) => {
-      let settled = false;
-      const finish = () => {
-        if (settled) return;
-        settled = true;
-        synthesis.removeEventListener?.('voiceschanged', finish);
-        resolve();
-      };
-      synthesis.addEventListener?.('voiceschanged', finish, { once: true });
-      window.setTimeout(finish, 1800);
-    });
-
-    voice = findEmma();
-    return voice || null;
   };
 
   const speakText = async (text: string, _style?: string) => {
     if (!text?.trim() || typeof window === 'undefined' || !('speechSynthesis' in window)) return false;
 
-    stopSpeaking();
-    const voice = await getEmmaVoice();
-    if (!voice) {
-      console.warn('[VIVA VOICE] Microsoft Emma (English - United States) is unavailable in this browser.');
-      return false;
-    }
-
-    return new Promise<boolean>((resolve) => {
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.voice = voice;
-      utterance.lang = 'en-US';
-      utterance.rate = 0.96;
-      utterance.pitch = 1;
-      utterance.volume = 1;
-
-      let settled = false;
-      const finish = (success: boolean) => {
-        if (settled) return;
-        settled = true;
-        if (utteranceRef.current === utterance) {
-          utteranceRef.current = null;
-          setIsSpeaking(false);
-        }
-        resolve(success);
-      };
-
-      utterance.onstart = () => setIsSpeaking(true);
-      utterance.onend = () => finish(true);
-      utterance.onerror = (event) => {
-        console.warn('[VIVA VOICE] Emma speech synthesis failed:', event.error);
-        finish(false);
-      };
-
-      utteranceRef.current = utterance;
-      setIsSpeaking(true);
-      window.speechSynthesis.speak(utterance);
+    const run = ++speechRunRef.current;
+    const success = await speakWithBestAvailableVoice(text, {
+      lang: 'en-US',
+      rate: 0.96,
+      pitch: 1,
+      volume: 1,
+      onStart: () => {
+        if (speechRunRef.current === run) setIsSpeaking(true);
+      },
     });
+
+    if (speechRunRef.current === run) setIsSpeaking(false);
+    return success;
   };
 
   useEffect(() => {

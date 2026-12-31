@@ -2,6 +2,10 @@ import {StrictMode} from 'react';
 import {createRoot} from 'react-dom/client';
 import App from './App.tsx';
 import './index.css';
+import { installSpeechSynthesisUnlock } from './lib/crossPlatformTts';
+
+// Prime Web Speech API on the user's first interaction across the whole PWA.
+installSpeechSynthesisUnlock();
 
 // Register the PWA service worker only in production.
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {

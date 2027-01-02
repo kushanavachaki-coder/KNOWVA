@@ -1903,3 +1903,46 @@ body {
     animation: none;
   }
 }
+
+
+/* Enhanced Knowva ambient orbs — background-only refinement.
+   Larger glass-like circles drift independently; no DOM, layout, or component
+   changes are needed, so the existing navigation and app motion stay untouched. */
+.knowva-app:not(.knowva-auth) {
+  background-image:
+    radial-gradient(circle at 34% 28%, rgba(255,255,255,.92) 0 3px, rgba(56,164,220,.23) 4px 18px, rgba(56,164,220,.11) 19px 39px, rgba(56,164,220,.035) 40px 61px, transparent 72px),
+    radial-gradient(circle at 36% 30%, rgba(255,255,255,.88) 0 3px, rgba(129,140,248,.21) 4px 24px, rgba(129,140,248,.10) 25px 48px, rgba(129,140,248,.025) 49px 68px, transparent 82px),
+    radial-gradient(circle at 32% 27%, rgba(255,255,255,.9) 0 2px, rgba(45,180,190,.20) 3px 19px, rgba(45,180,190,.09) 20px 40px, rgba(45,180,190,.025) 41px 58px, transparent 70px),
+    radial-gradient(circle at 35% 30%, rgba(255,255,255,.85) 0 3px, rgba(96,165,250,.18) 4px 21px, rgba(96,165,250,.08) 22px 42px, rgba(96,165,250,.02) 43px 58px, transparent 70px),
+    radial-gradient(circle at 34% 28%, rgba(255,255,255,.9) 0 2px, rgba(167,139,250,.18) 3px 16px, rgba(167,139,250,.08) 17px 34px, rgba(167,139,250,.02) 35px 49px, transparent 62px),
+    radial-gradient(circle at 33% 29%, rgba(255,255,255,.88) 0 2px, rgba(45,180,190,.16) 3px 22px, rgba(45,180,190,.07) 23px 42px, transparent 62px);
+  background-repeat: no-repeat;
+  background-size: 150px 150px, 184px 184px, 142px 142px, 168px 168px, 126px 126px, 176px 176px;
+  background-position: 4% 12%, 82% 10%, 60% 43%, 9% 72%, 91% 78%, 39% 94%;
+  animation: knowva-orb-drift 46s ease-in-out infinite alternate;
+}
+
+@keyframes knowva-orb-drift {
+  0% {
+    background-position: 4% 12%, 82% 10%, 60% 43%, 9% 72%, 91% 78%, 39% 94%;
+  }
+  50% {
+    background-position: 17% 24%, 68% 22%, 73% 32%, 20% 58%, 77% 66%, 53% 82%;
+  }
+  100% {
+    background-position: 10% 31%, 89% 26%, 49% 57%, 4% 83%, 84% 91%, 28% 72%;
+  }
+}
+
+@media (max-width: 767px) {
+  .knowva-app:not(.knowva-auth) {
+    background-size: 132px 132px, 164px 164px, 128px 128px, 148px 148px, 116px 116px, 156px 156px;
+    animation-duration: 58s;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .knowva-app:not(.knowva-auth) {
+    animation: none;
+  }
+}
